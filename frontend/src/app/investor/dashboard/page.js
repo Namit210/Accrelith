@@ -5,7 +5,12 @@ import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
-import { formatAssetType, formatCurrency, formatDate } from "@/lib/formatters";
+import {
+  formatAssetType,
+  formatCurrency,
+  formatDate,
+  formatUnits,
+} from "@/lib/formatters";
 
 const SEGMENT_COLORS = ["#6d4aff", "#f59e0b", "#10b981", "#3b82f6", "#8b5cf6"];
 
@@ -39,7 +44,11 @@ export default function InvestorDashboard() {
   }, [user]);
 
   const positions = useMemo(() => overview?.positions ?? [], [overview]);
+  const tokenHoldings = useMemo(() => overview?.tokenHoldings ?? [], [overview]);
   const totalAllocated = overview?.summary?.totalAllocated ?? 0;
+  const totalSimulatedUnits = overview?.summary?.totalSimulatedUnits ?? 0;
+  const activeSimulatedSeriesCount =
+    overview?.summary?.activeSimulatedSeriesCount ?? 0;
 
   const weightedAvgAPY = useMemo(() => {
     if (positions.length === 0 || totalAllocated <= 0) return 0;
@@ -171,6 +180,10 @@ export default function InvestorDashboard() {
                     {overview?.summary?.totalInvestments ?? 0} allocation
                     {overview?.summary?.totalInvestments === 1 ? "" : "s"}
                   </p>
+                  <p className="mt-1 text-xs font-medium text-white/95">
+                    {formatUnits(totalSimulatedUnits)} simulated token unit
+                    {totalSimulatedUnits === 1 ? "" : "s"} ({activeSimulatedSeriesCount} active series)
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-between border-t border-white/15 pt-4 text-xs">
@@ -290,8 +303,140 @@ export default function InvestorDashboard() {
           </div>
         </section>
 
+        {/* Simulated Demo Token Series & Unit Balances */}
+        <section className="mx-auto max-w-6xl px-6 pb-6 pt-4">
+          <div className="rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-lg font-semibold text-[#141416]">
+                    Demo Token Series &amp; Unit Balances
+                  </h2>
+                  <span className="rounded-full bg-[#fef7e0] px-2.5 py-0.5 text-[11px] font-medium text-[#b06000]">
+                    Simulation Only — Not a Live Offer
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs text-[#5c5f66]">
+                  Illustrative unit balances derived from your simulated allocations on deals with confirmed demo token series.
+                </p>
+              </div>
+              <span className="text-xs text-[#757882]">
+                {tokenHoldings.length} series
+              </span>
+            </div>
+
+            {loadingData ? (
+              <p className="mt-5 text-sm text-[#5c5f66]">Loading unit balances...</p>
+            ) : tokenHoldings.length === 0 ? (
+              <div className="mt-5 rounded-2xl bg-[#faf9fd] p-6 text-center">
+                <p className="text-sm font-medium text-[#141416]">
+                  No confirmed demo token series balances yet
+                </p>
+                <p className="mx-auto mt-1 max-w-lg text-xs text-[#5c5f66]">
+                  When an administrator confirms a demo token series on a deal where you hold a simulated allocation, your unit balance will appear here.
+                </p>
+              </div>
+            ) : (
+              <div
+                tabIndex={0}
+                role="region"
+                aria-labelledby="token-holdings-caption"
+                className="mt-5 overflow-x-auto"
+              >
+                <table className="min-w-full border-collapse text-left text-sm">
+                  <caption id="token-holdings-caption" className="visually-hidden">
+                    Simulated demo token series allocations and unit balances
+                  </caption>
+                  <thead>
+                    <tr className="border-b border-[#ececf1] text-xs font-medium text-[#757882]">
+                      <th scope="col" className="py-3 pr-4">Deal &amp; Series</th>
+                      <th scope="col" className="py-3 pr-4">Simulation Status</th>
+                      <th scope="col" className="py-3 pr-4">Simulated Allocation</th>
+                      <th scope="col" className="py-3 pr-4">Unit Denomination</th>
+                      <th scope="col" className="py-3 pr-4">Simulated Unit Balance</th>
+                      <th scope="col" className="py-3">Links</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#f2f2f6]">
+                    {tokenHoldings.map((holding) => {
+                      const series = holding.tokenSeries;
+                      const isPaused = series.status === "paused";
+                      return (
+                        <tr key={series._id} className="hover:bg-[#faf9fd]">
+                          <th scope="row" className="py-4 pr-4 font-medium text-[#141416]">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-mono text-xs text-[#5e3bee]">
+                                {holding.deal.dealCode}
+                              </span>
+                              <span className="rounded-full bg-[#f2ecff] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#4b29d6]">
+                                {series.symbol}
+                              </span>
+                            </div>
+                            <p className="mt-0.5">{holding.deal.title}</p>
+                            <p className="text-[11px] font-normal text-[#757882]">
+                              {series.seriesCode} • v{series.dealVersion}
+                            </p>
+                          </th>
+                          <td className="py-4 pr-4">
+                            <span
+                              className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                isPaused
+                                  ? "bg-[#fff4e5] text-[#9a4b00]"
+                                  : "bg-[#e8f6ee] text-[#16794c]"
+                              }`}
+                            >
+                              {isPaused ? "Paused Simulation" : "Active Simulation"}
+                            </span>
+                            <p className="mt-1 text-[11px] text-[#757882]">
+                              Not a live offer
+                            </p>
+                          </td>
+                          <td className="py-4 pr-4 font-semibold text-[#141416]">
+                            {formatCurrency(holding.totalAllocatedAmount)}
+                            <p className="text-[11px] font-normal text-[#757882]">
+                              {holding.allocationCount} allocation
+                              {holding.allocationCount === 1 ? "" : "s"}
+                            </p>
+                          </td>
+                          <td className="py-4 pr-4 text-[#5c5f66]">
+                            ${Number(series.unitDenomination).toLocaleString()} / unit
+                          </td>
+                          <td className="py-4 pr-4">
+                            <p className="font-semibold text-[#4b29d6]">
+                              {formatUnits(holding.unitBalance)} units
+                            </p>
+                            <p className="text-[11px] text-[#757882]">
+                              of {formatUnits(series.unitCount)} total ({holding.ownershipPercent}%)
+                            </p>
+                          </td>
+                          <td className="py-4">
+                            <div className="flex gap-3">
+                              <Link
+                                href={`/marketplace/${holding.deal._id}`}
+                                className="text-xs font-medium text-[#5e3bee] hover:underline"
+                              >
+                                Details
+                              </Link>
+                              <Link
+                                href={`/marketplace/${holding.deal._id}/data-room`}
+                                className="text-xs font-medium text-[#5c5f66] hover:underline"
+                              >
+                                Data Room
+                              </Link>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+
         {/* Holdings Table Section */}
-        <section className="mx-auto max-w-6xl px-6 pb-14 pt-4">
+        <section className="mx-auto max-w-6xl px-6 pb-14 pt-2">
           <div className="rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold text-[#141416]">
@@ -344,6 +489,7 @@ export default function InvestorDashboard() {
                       <th scope="col" className="py-3 pr-4">Deal</th>
                       <th scope="col" className="py-3 pr-4">Asset Class</th>
                       <th scope="col" className="py-3 pr-4">Simulated Amount</th>
+                      <th scope="col" className="py-3 pr-4">Simulated Units</th>
                       <th scope="col" className="py-3 pr-4">Target APY</th>
                       <th scope="col" className="py-3 pr-4">Status</th>
                       <th scope="col" className="py-3 pr-4">Date</th>
@@ -373,6 +519,25 @@ export default function InvestorDashboard() {
                           <span className="ml-2 rounded-full bg-[#f2ecff] px-2 py-0.5 text-[10px] font-medium text-[#5e3bee]">
                             Simulated
                           </span>
+                        </td>
+                        <td className="py-4 pr-4 text-xs text-[#4b29d6]">
+                          {pos.simulatedUnits !== null && pos.simulatedUnits !== undefined ? (
+                            <div>
+                              <span className="font-semibold">
+                                {formatUnits(pos.simulatedUnits)} units
+                              </span>
+                              {pos.tokenSeries && (
+                                <p className="text-[11px] text-[#757882]">
+                                  {pos.tokenSeries.symbol} •{" "}
+                                  {pos.tokenSeries.status === "paused"
+                                    ? "Paused"
+                                    : "Sim"}
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-[#757882]">—</span>
+                          )}
                         </td>
                         <td className="py-4 pr-4 font-medium text-[#16794c]">
                           {pos.deal ? `${pos.deal.targetAPY}%` : "—"}

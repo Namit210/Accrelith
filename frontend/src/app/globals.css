@@ -91,6 +91,17 @@ h3 {
   color: #3a1ea8;
 }
 
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(20, 20, 22, 0.45);
+  backdrop-filter: blur(2px);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @keyframes credifi-hero-enter {
     from {

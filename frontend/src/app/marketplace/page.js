@@ -438,6 +438,19 @@ function MarketplaceContent() {
 
                   <p className="mt-1.5 text-sm text-[#757882]">{deal.location}</p>
 
+                  {deal.tokenSeries && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-[#fef7e0] px-2.5 py-0.5 text-[11px] font-medium text-[#b06000]">
+                        {deal.tokenSeries.status === "paused"
+                          ? "Demo Series Paused (Sim)"
+                          : "Demo Token Series (Sim)"}
+                      </span>
+                      <span className="font-mono text-[11px] text-[#5e3bee]">
+                        ${Number(deal.tokenSeries.unitDenomination).toLocaleString()}/unit
+                      </span>
+                    </div>
+                  )}
+
                   {deal.description && (
                     <p className="mt-3 line-clamp-2 text-sm text-[#5c5f66]">
                       {deal.description}

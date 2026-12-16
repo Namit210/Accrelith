@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import AdminTokenSeriesPanel from "@/components/AdminTokenSeriesPanel";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
 import {
@@ -107,6 +108,7 @@ export default function AdminDashboard() {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [busyDealId, setBusyDealId] = useState(null);
   const [managingDocsDeal, setManagingDocsDeal] = useState(null);
+  const [managingSeriesDeal, setManagingSeriesDeal] = useState(null);
   const [dealDocs, setDealDocs] = useState([]);
   const [loadingDocs, setLoadingDocs] = useState(false);
   const [docForm, setDocForm] = useState(INITIAL_DOC_FORM);
@@ -202,6 +204,9 @@ export default function AdminDashboard() {
       if (managingDocsDeal?._id === dealId) {
         setManagingDocsDeal(null);
         setDealDocs([]);
+      }
+      if (managingSeriesDeal?._id === dealId) {
+        setManagingSeriesDeal(null);
       }
       setActionNotice({
         type: "success",
@@ -440,7 +445,8 @@ export default function AdminDashboard() {
                     {statusMap.open ?? 0}
                   </p>
                   <p className="mt-1 text-xs text-[#757882]">
-                    of {overview?.summary?.totalDeals ?? 0} total deals
+                    of {overview?.summary?.totalDeals ?? 0} total •{" "}
+                    {overview?.summary?.activeTokenSeriesCount ?? 0} demo token series
                   </p>
                 </div>
 
@@ -603,6 +609,7 @@ export default function AdminDashboard() {
                           <th scope="col" className="py-3 pr-4">Terms</th>
                           <th scope="col" className="py-3 pr-4">Funding</th>
                           <th scope="col" className="py-3 pr-4">Status</th>
+                          <th scope="col" className="py-3 pr-4">Demo Series</th>
                           <th scope="col" className="py-3">Actions</th>
                         </tr>
                       </thead>
@@ -654,6 +661,32 @@ export default function AdminDashboard() {
                                   {deal.status.replace("_", " ")}
                                 </span>
                               </td>
+                              <td className="py-4 pr-4 text-xs">
+                                {deal.tokenSeries ? (
+                                  <div>
+                                    <span
+                                      className={`inline-block rounded-full px-2.5 py-0.5 font-medium capitalize ${
+                                        deal.tokenSeries.status === "active"
+                                          ? "bg-[#e8f6ee] text-[#16794c]"
+                                          : deal.tokenSeries.status === "paused"
+                                            ? "bg-[#fff4e5] text-[#9a4b00]"
+                                            : "bg-[#fef7e0] text-[#b06000]"
+                                      }`}
+                                    >
+                                      {deal.tokenSeries.status === "active"
+                                        ? "Active Sim"
+                                        : deal.tokenSeries.status === "draft"
+                                          ? "Draft"
+                                          : "Paused"}
+                                    </span>
+                                    <p className="mt-1 font-mono text-[11px] text-[#5c5f66]">
+                                      {deal.tokenSeries.symbol}
+                                    </p>
+                                  </div>
+                                ) : (
+                                  <span className="text-[#757882]">None</span>
+                                )}
+                              </td>
                               <td className="py-4">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {deal.status !== "open" && (
@@ -666,6 +699,24 @@ export default function AdminDashboard() {
                                       Publish
                                     </button>
                                   )}
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setManagingSeriesDeal((prev) =>
+                                        prev?._id === deal._id ? null : deal
+                                      )
+                                    }
+                                    className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                                      managingSeriesDeal?._id === deal._id
+                                        ? "border-[#623cea] bg-[#f2ecff] text-[#4b29d6]"
+                                        : "border-[#dadce0] bg-white text-[#444746] hover:bg-[#f1f4f9]"
+                                    }`}
+                                  >
+                                    {managingSeriesDeal?._id === deal._id
+                                      ? "Hide Series"
+                                      : "Demo Tokens"}
+                                  </button>
 
                                   <select
                                     aria-label={`Change status for ${deal.dealCode}`}
@@ -729,6 +780,15 @@ export default function AdminDashboard() {
                   </div>
                 )}
               </div>
+
+              {managingSeriesDeal && (
+                <AdminTokenSeriesPanel
+                  key={managingSeriesDeal._id}
+                  deal={managingSeriesDeal}
+                  onClose={() => setManagingSeriesDeal(null)}
+                  onUpdated={() => setReloadKey((k) => k + 1)}
+                />
+              )}
 
               {managingDocsDeal && (
                 <div className="rounded-3xl border border-[#d3e3fd] bg-white p-6">

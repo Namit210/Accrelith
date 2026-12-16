@@ -9,6 +9,7 @@ import {
   calculateFundingProgress,
   formatAssetType,
   formatCurrency,
+  formatUnits,
 } from "@/lib/formatters";
 
 function DealDetailsContent() {
@@ -93,11 +94,16 @@ function DealDetailsContent() {
           : prev
       );
       setInvestNote("");
+      const unitsText =
+        res.simulatedUnits !== null && res.simulatedUnits !== undefined
+          ? ` (≈ ${formatUnits(res.simulatedUnits)} simulated units)`
+          : "";
+
       setInvestFeedback({
         type: "success",
         message: `Simulated allocation of ${formatCurrency(
           res.investment.amount
-        )} recorded! Updated funding: ${formatCurrency(
+        )}${unitsText} recorded! Updated funding: ${formatCurrency(
           res.deal.fundedAmount
         )} of ${formatCurrency(res.deal.targetAmount)}.`,
       });
@@ -292,6 +298,72 @@ function DealDetailsContent() {
             </div>
           </section>
 
+          {/* Demo Token Series (Visible Only After Admin Confirmation) */}
+          {deal.tokenSeries && (
+            <section
+              aria-label="Demo token series simulation"
+              className="mt-10 rounded-3xl border border-[#d6c9ff] bg-[#faf8ff] p-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-[#5e3bee]">
+                      {deal.tokenSeries.seriesCode}
+                    </span>
+                    <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-medium text-[#141416]">
+                      {deal.tokenSeries.symbol}
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        deal.tokenSeries.status === "paused"
+                          ? "bg-[#fff4e5] text-[#9a4b00]"
+                          : "bg-[#e8f6ee] text-[#16794c]"
+                      }`}
+                    >
+                      {deal.tokenSeries.status === "paused"
+                        ? "Simulation Paused"
+                        : "Active Simulation"}
+                    </span>
+                  </div>
+                  <h2 className="mt-1.5 text-lg font-semibold text-[#141416]">
+                    Demo Token Series — {deal.tokenSeries.seriesName}
+                  </h2>
+                </div>
+
+                <span className="rounded-full bg-[#fef7e0] px-3 py-1 text-xs font-medium text-[#b06000]">
+                  Simulation Only — Not a Live Offer
+                </span>
+              </div>
+
+              <p className="mt-2 text-xs text-[#5c5f66]">
+                {deal.tokenSeries.simulationDisclaimer}
+              </p>
+
+              <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl border border-[#ececf1] bg-white p-4">
+                  <dt className="text-xs text-[#757882]">
+                    Total Illustrative Principal
+                  </dt>
+                  <dd className="mt-1 text-xl font-semibold text-[#141416]">
+                    {formatCurrency(deal.tokenSeries.totalIllustrativePrincipal)}
+                  </dd>
+                </div>
+                <div className="rounded-2xl border border-[#ececf1] bg-white p-4">
+                  <dt className="text-xs text-[#757882]">Illustrative Unit Count</dt>
+                  <dd className="mt-1 text-xl font-semibold text-[#141416]">
+                    {formatUnits(deal.tokenSeries.unitCount)} units
+                  </dd>
+                </div>
+                <div className="rounded-2xl border border-[#ececf1] bg-white p-4">
+                  <dt className="text-xs text-[#757882]">Unit Denomination</dt>
+                  <dd className="mt-1 text-xl font-semibold text-[#5e3bee]">
+                    ${Number(deal.tokenSeries.unitDenomination).toLocaleString()} / unit
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          )}
+
           {/* Simulated Demo Allocation Widget */}
           <section
             aria-label="Simulated demo investment"
@@ -341,6 +413,18 @@ function DealDetailsContent() {
                   <strong className="text-[#141416]">
                     {formatCurrency(deal.minimumInvestment)}
                   </strong>
+                  {deal.tokenSeries?.status === "active" && Number(investAmount) > 0 && (
+                    <>
+                      {" "}
+                      • Estimated simulated units:{" "}
+                      <strong className="text-[#4b29d6]">
+                        {formatUnits(
+                          Number(investAmount) / Number(deal.tokenSeries.unitDenomination)
+                        )}{" "}
+                        {deal.tokenSeries.symbol}
+                      </strong>
+                    </>
+                  )}
                 </p>
 
                 <div className="grid gap-4 sm:grid-cols-2">

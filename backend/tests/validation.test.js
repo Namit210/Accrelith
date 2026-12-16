@@ -3,10 +3,14 @@ import assert from "node:assert/strict";
 
 import {
   calculateFundingProgress,
+  computeSimulatedUnits,
+  createTokenSeriesSchema,
   dealsQuerySchema,
   escapeRegex,
+  isDealEligibleForTokenSeries,
   isValidObjectId,
   loginSchema,
+  reconcileTokenSeriesValues,
   registerSchema,
 } from "../utils/validation.js";
 import { getCookieOptions } from "../controllers/authController.js";
@@ -111,4 +115,51 @@ test("getCookieOptions switches to SameSite=None and Secure for HTTPS/Render dep
       process.env.RENDER = prevRender;
     }
   }
+});
+
+test("isDealEligibleForTokenSeries allows open/funded deals and rejects others", () => {
+  assert.equal(isDealEligibleForTokenSeries({ status: "open" }).eligible, true);
+  assert.equal(isDealEligibleForTokenSeries({ status: "funded" }).eligible, true);
+  assert.equal(isDealEligibleForTokenSeries({ status: "pending_review" }).eligible, false);
+  assert.equal(isDealEligibleForTokenSeries({ status: "draft" }).eligible, false);
+  assert.equal(isDealEligibleForTokenSeries({ status: "declined" }).eligible, false);
+  assert.equal(isDealEligibleForTokenSeries({ status: "closed" }).eligible, false);
+});
+
+test("createTokenSeriesSchema and reconcileTokenSeriesValues enforce arithmetic and target bounds", () => {
+  const valid = createTokenSeriesSchema.safeParse({
+    totalIllustrativePrincipal: 50000,
+    unitCount: 500,
+    unitDenomination: 100,
+  });
+  assert.equal(valid.success, true);
+
+  const mismatch = createTokenSeriesSchema.safeParse({
+    totalIllustrativePrincipal: 50000,
+    unitCount: 400,
+    unitDenomination: 100,
+  });
+  assert.equal(mismatch.success, false);
+
+  const fractionalUnits = createTokenSeriesSchema.safeParse({
+    totalIllustrativePrincipal: 250,
+    unitCount: 2.5,
+    unitDenomination: 100,
+  });
+  assert.equal(fractionalUnits.success, false);
+
+  const overTarget = reconcileTokenSeriesValues({
+    totalIllustrativePrincipal: 60000,
+    unitCount: 600,
+    unitDenomination: 100,
+    dealTargetAmount: 50000,
+  });
+  assert.equal(overTarget.valid, false);
+});
+
+test("computeSimulatedUnits calculates units safely with zero/invalid guards", () => {
+  assert.equal(computeSimulatedUnits(25000, 1000), 25);
+  assert.equal(computeSimulatedUnits(1500, 1000), 1.5);
+  assert.equal(computeSimulatedUnits(1000, 0), 0);
+  assert.equal(computeSimulatedUnits(-100, 100), 0);
 });

@@ -36,6 +36,27 @@ export function formatDate(value) {
   }).format(date);
 }
 
+export function formatDateTime(value) {
+  if (!value) return "N/A";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "N/A";
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+export function formatUnits(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return "0";
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 4,
+  }).format(num);
+}
+
 const ASSET_TYPE_LABELS = {
   multifamily: "Multifamily",
   commercial: "Commercial",

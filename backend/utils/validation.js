@@ -297,6 +297,139 @@ export const updateDocumentSchema = z
     { message: "Provide at least one field to update" }
   );
 
+export const ELIGIBLE_TOKEN_SERIES_DEAL_STATUSES = new Set(["open", "funded"]);
+
+export function isDealEligibleForTokenSeries(deal) {
+  if (!deal) return { eligible: false, reason: "Deal not found" };
+  if (!ELIGIBLE_TOKEN_SERIES_DEAL_STATUSES.has(deal.status)) {
+    return {
+      eligible: false,
+      reason: `Deal status "${deal.status}" has not passed approval or is not eligible for demo token series creation (must be open or funded)`,
+    };
+  }
+  return { eligible: true, reason: "Deal passed approval workflow" };
+}
+
+export function reconcileTokenSeriesValues({
+  totalIllustrativePrincipal,
+  unitCount,
+  unitDenomination,
+  dealTargetAmount,
+}) {
+  const principal = Number(totalIllustrativePrincipal);
+  const units = Number(unitCount);
+  const denomination = Number(unitDenomination);
+
+  if (
+    !Number.isFinite(principal) ||
+    !Number.isFinite(units) ||
+    !Number.isFinite(denomination) ||
+    principal <= 0 ||
+    units < 1 ||
+    !Number.isInteger(units) ||
+    denomination <= 0
+  ) {
+    return {
+      valid: false,
+      field: "totalIllustrativePrincipal",
+      message:
+        "Principal, whole-number unit count, and unit denomination must all be positive numbers",
+    };
+  }
+
+  const product = units * denomination;
+  if (Math.abs(product - principal) > 1e-4) {
+    return {
+      valid: false,
+      field: "totalIllustrativePrincipal",
+      message: `Values do not reconcile: ${units.toLocaleString()} units × $${denomination.toLocaleString()} = $${product.toLocaleString()}, which does not match total illustrative principal ($${principal.toLocaleString()})`,
+    };
+  }
+
+  if (dealTargetAmount !== undefined) {
+    const target = Number(dealTargetAmount);
+    if (Number.isFinite(target) && principal > target + 1e-4) {
+      return {
+        valid: false,
+        field: "totalIllustrativePrincipal",
+        message: `Total illustrative principal ($${principal.toLocaleString()}) cannot exceed the deal's target amount ($${target.toLocaleString()})`,
+      };
+    }
+  }
+
+  return { valid: true };
+}
+
+export const createTokenSeriesSchema = z
+  .object({
+    totalIllustrativePrincipal: z.coerce
+      .number({ error: "Total illustrative principal must be a valid number" })
+      .finite("Total illustrative principal must be finite")
+      .min(1, "Total illustrative principal must be at least $1")
+      .max(1000000000, "Total illustrative principal exceeds prototype limit"),
+    unitCount: z.coerce
+      .number({ error: "Unit count must be a valid number" })
+      .int("Unit count must be a whole number")
+      .min(1, "Unit count must be at least 1")
+      .max(100000000, "Unit count exceeds prototype limit"),
+    unitDenomination: z.coerce
+      .number({ error: "Unit denomination must be a valid number" })
+      .finite("Unit denomination must be finite")
+      .min(0.01, "Unit denomination must be at least $0.01")
+      .max(1000000000, "Unit denomination exceeds prototype limit"),
+    seriesName: z
+      .string()
+      .trim()
+      .max(120, "Series name must be at most 120 characters")
+      .optional()
+      .default(""),
+    symbol: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9-]{2,24}$/, "Symbol must be 2-24 alphanumeric/hyphen characters")
+      .optional()
+      .or(z.literal("")),
+    notes: z
+      .string()
+      .trim()
+      .max(500, "Notes must be at most 500 characters")
+      .optional()
+      .default(""),
+  })
+  .superRefine((data, ctx) => {
+    const check = reconcileTokenSeriesValues({
+      totalIllustrativePrincipal: data.totalIllustrativePrincipal,
+      unitCount: data.unitCount,
+      unitDenomination: data.unitDenomination,
+    });
+    if (!check.valid) {
+      ctx.addIssue({
+        code: "custom",
+        path: [check.field || "totalIllustrativePrincipal"],
+        message: check.message,
+      });
+    }
+  });
+
+export const tokenSeriesActionSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .max(300, "Reason must be at most 300 characters")
+    .optional()
+    .default(""),
+});
+
+export function computeSimulatedUnits(amount, unitDenomination) {
+  const amt = Number(amount);
+  const denom = Number(unitDenomination);
+  if (!Number.isFinite(amt) || !Number.isFinite(denom) || amt <= 0 || denom <= 0) {
+    return 0;
+  }
+  return Number((amt / denom).toFixed(6));
+}
+
 /**
  * Formats Zod issues into a field-level error map safe for API responses.
  */

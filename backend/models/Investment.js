@@ -34,6 +34,18 @@ const investmentSchema = new mongoose.Schema(
       maxlength: 200,
       default: "",
     },
+
+    tokenSeries: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "TokenSeries",
+      default: null,
+    },
+
+    simulatedUnits: {
+      type: Number,
+      default: null,
+      min: 0,
+    },
   },
   {
     timestamps: true,

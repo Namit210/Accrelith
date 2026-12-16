@@ -1,4 +1,6 @@
 import Deal from "../models/Deal.js";
+import TokenSeries from "../models/TokenSeries.js";
+import { serializePublicTokenSeries } from "./tokenSeriesController.js";
 import {
   dealsQuerySchema,
   escapeRegex,
@@ -7,7 +9,7 @@ import {
 } from "../utils/validation.js";
 
 const PUBLIC_DEAL_PROJECTION =
-  "dealCode title borrowerName assetType location description targetAPY durationMonths minimumInvestment targetAmount fundedAmount LTV status createdAt updatedAt";
+  "dealCode title borrowerName assetType location description targetAPY durationMonths minimumInvestment targetAmount fundedAmount LTV status version createdAt updatedAt";
 
 // Get publicly available open deals with validated filtering, sorting and pagination
 export const getDeals = async (req, res, next) => {
@@ -83,6 +85,7 @@ export const getDeals = async (req, res, next) => {
               fundedAmount: 1,
               LTV: 1,
               status: 1,
+              version: 1,
               createdAt: 1,
               updatedAt: 1,
             },
@@ -112,13 +115,35 @@ export const getDeals = async (req, res, next) => {
       total = totalCount;
     }
 
+    const dealIds = deals.map((d) => d._id);
+    const visibleSeries = dealIds.length
+      ? await TokenSeries.find({
+          deal: { $in: dealIds },
+          status: { $in: ["active", "paused"] },
+        }).lean()
+      : [];
+
+    const seriesByDealAndVersion = new Map(
+      visibleSeries.map((s) => [`${s.deal}:${Number(s.dealVersion || 1)}`, s])
+    );
+
+    const enrichedDeals = deals.map((deal) => {
+      const matched = seriesByDealAndVersion.get(
+        `${deal._id}:${Number(deal.version || 1)}`
+      );
+      return {
+        ...deal,
+        tokenSeries: serializePublicTokenSeries(matched),
+      };
+    });
+
     return res.status(200).json({
       success: true,
-      count: deals.length,
+      count: enrichedDeals.length,
       total,
       page,
       limit,
-      deals,
+      deals: enrichedDeals,
     });
   } catch (error) {
     return next(error);
@@ -153,9 +178,19 @@ export const getDealById = async (req, res, next) => {
       });
     }
 
+    const dealVersion = Number(deal.version || 1);
+    const series = await TokenSeries.findOne({
+      deal: deal._id,
+      dealVersion,
+      status: { $in: ["active", "paused"] },
+    }).lean();
+
     return res.status(200).json({
       success: true,
-      deal,
+      deal: {
+        ...deal,
+        tokenSeries: serializePublicTokenSeries(series),
+      },
     });
   } catch (error) {
     return next(error);

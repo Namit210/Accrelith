@@ -14,6 +14,15 @@ import {
   updateAdminDealStatus,
   updateAdminDocument,
 } from "../controllers/portalController.js";
+import {
+  cancelAdminTokenSeries,
+  confirmAdminTokenSeries,
+  createAdminTokenSeries,
+  getAdminDealTokenSeries,
+  getAdminTokenSeriesEvents,
+  pauseAdminTokenSeries,
+  resumeAdminTokenSeries,
+} from "../controllers/tokenSeriesController.js";
 
 const router = express.Router();
 
@@ -49,5 +58,49 @@ router.post(
   createAdminDealDocument
 );
 router.patch("/admin/documents/:docId", protect, authorize("admin"), updateAdminDocument);
+
+// Admin demo token series routes
+router.get(
+  "/admin/deals/:dealId/token-series",
+  protect,
+  authorize("admin"),
+  getAdminDealTokenSeries
+);
+router.post(
+  "/admin/deals/:dealId/token-series",
+  protect,
+  authorize("admin"),
+  createAdminTokenSeries
+);
+router.post(
+  "/admin/token-series/:seriesId/confirm",
+  protect,
+  authorize("admin"),
+  confirmAdminTokenSeries
+);
+router.post(
+  "/admin/token-series/:seriesId/pause",
+  protect,
+  authorize("admin"),
+  pauseAdminTokenSeries
+);
+router.post(
+  "/admin/token-series/:seriesId/resume",
+  protect,
+  authorize("admin"),
+  resumeAdminTokenSeries
+);
+router.post(
+  "/admin/token-series/:seriesId/cancel",
+  protect,
+  authorize("admin"),
+  cancelAdminTokenSeries
+);
+router.get(
+  "/admin/token-series/:seriesId/events",
+  protect,
+  authorize("admin"),
+  getAdminTokenSeriesEvents
+);
 
 export default router;

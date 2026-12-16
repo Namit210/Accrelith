@@ -92,6 +92,23 @@ const dealSchema = new mongoose.Schema(
       ref: "User",
       default: null,
     },
+
+    version: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+
+    approvedAt: {
+      type: Date,
+      default: null,
+    },
+
+    approvedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
   },
   {
     timestamps: true,

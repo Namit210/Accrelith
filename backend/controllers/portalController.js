@@ -1,10 +1,14 @@
 import crypto from "crypto";
+import AuditEvent from "../models/AuditEvent.js";
 import Deal from "../models/Deal.js";
 import DealDocument from "../models/DealDocument.js";
 import Investment from "../models/Investment.js";
+import TokenSeries from "../models/TokenSeries.js";
 import User from "../models/User.js";
+import { serializePublicTokenSeries } from "./tokenSeriesController.js";
 import {
   adminDealStatusSchema,
+  computeSimulatedUnits,
   createDealSchema,
   createDocumentSchema,
   formatZodErrors,
@@ -44,37 +48,114 @@ export const getInvestorOverview = async (req, res, next) => {
       Investment.find({ investor: req.user._id })
         .populate(
           "deal",
-          "dealCode title borrowerName assetType location targetAPY durationMonths targetAmount fundedAmount status"
+          "dealCode title borrowerName assetType location targetAPY durationMonths targetAmount fundedAmount status version"
         )
         .sort({ createdAt: -1 })
         .lean(),
     ]);
 
-    const totalAllocated = positions.reduce(
-      (sum, pos) => sum + Number(pos.amount || 0),
-      0
+    const uniqueDealIds = Array.from(
+      new Set(
+        positions
+          .map((p) => (p.deal?._id ? String(p.deal._id) : null))
+          .filter(Boolean)
+      )
     );
 
-    const uniqueDealIds = new Set(
-      positions
-        .map((p) => (p.deal?._id ? String(p.deal._id) : null))
-        .filter(Boolean)
+    const visibleSeries = uniqueDealIds.length
+      ? await TokenSeries.find({
+          deal: { $in: uniqueDealIds },
+          status: { $in: ["active", "paused"] },
+        }).lean()
+      : [];
+
+    const seriesByDealAndVersion = new Map(
+      visibleSeries.map((s) => [`${s.deal}:${Number(s.dealVersion || 1)}`, s])
+    );
+
+    const holdingsMap = new Map();
+
+    const enrichedPositions = positions.map((pos) => {
+      const dealObj = pos.deal;
+      const dealKey = dealObj?._id
+        ? `${dealObj._id}:${Number(dealObj.version || 1)}`
+        : null;
+      const rawSeries = dealKey ? seriesByDealAndVersion.get(dealKey) : null;
+      const publicSeries = serializePublicTokenSeries(rawSeries);
+      const simulatedUnits = publicSeries
+        ? computeSimulatedUnits(pos.amount, publicSeries.unitDenomination)
+        : null;
+
+      if (dealObj?._id && publicSeries) {
+        const holdingKey = String(publicSeries._id);
+        const existing = holdingsMap.get(holdingKey) || {
+          deal: {
+            _id: dealObj._id,
+            dealCode: dealObj.dealCode,
+            title: dealObj.title,
+            assetType: dealObj.assetType,
+            targetAPY: dealObj.targetAPY,
+            status: dealObj.status,
+          },
+          tokenSeries: publicSeries,
+          totalAllocatedAmount: 0,
+          unitBalance: 0,
+          ownershipPercent: 0,
+          allocationCount: 0,
+        };
+        existing.totalAllocatedAmount += Number(pos.amount || 0);
+        existing.allocationCount += 1;
+        existing.unitBalance = computeSimulatedUnits(
+          existing.totalAllocatedAmount,
+          publicSeries.unitDenomination
+        );
+        existing.ownershipPercent =
+          publicSeries.unitCount > 0
+            ? Number(((existing.unitBalance / publicSeries.unitCount) * 100).toFixed(2))
+            : 0;
+        holdingsMap.set(holdingKey, existing);
+      }
+
+      return {
+        ...pos,
+        simulatedUnits,
+        tokenSeries: publicSeries,
+      };
+    });
+
+    const tokenHoldings = Array.from(holdingsMap.values());
+    const totalSimulatedUnits = Number(
+      tokenHoldings
+        .filter((h) => h.tokenSeries.status === "active")
+        .reduce((sum, h) => sum + Number(h.unitBalance || 0), 0)
+        .toFixed(6)
+    );
+    const activeSimulatedSeriesCount = tokenHoldings.filter(
+      (h) => h.tokenSeries.status === "active"
+    ).length;
+
+    const totalAllocated = enrichedPositions.reduce(
+      (sum, pos) => sum + Number(pos.amount || 0),
+      0
     );
 
     return res.status(200).json({
       success: true,
       role: "investor",
-      positions,
+      positions: enrichedPositions,
+      tokenHoldings,
       summary: {
-        activePositions: uniqueDealIds.size,
-        totalInvestments: positions.length,
+        activePositions: uniqueDealIds.length,
+        totalInvestments: enrichedPositions.length,
         totalAllocated,
+        totalSimulatedUnits,
+        activeSimulatedSeriesCount,
         openMarketplaceDeals: openDealsCount,
       },
       isSimulated: true,
       isPreview: true,
       notice:
-        "All allocations shown here are simulated demonstration records only. No real funds, securities, or payouts are processed.",
+        "All allocations and demo token unit balances shown here are simulated demonstration records only. No real funds, securities, or payouts are processed.",
     });
   } catch (error) {
     return next(error);
@@ -164,12 +245,24 @@ export const createSimulatedInvestment = async (req, res, next) => {
       );
     }
 
+    const activeSeries = await TokenSeries.findOne({
+      deal: dealId,
+      dealVersion: Number(existingDeal.version || 1),
+      status: "active",
+    }).lean();
+
+    const simulatedUnits = activeSeries
+      ? computeSimulatedUnits(amount, activeSeries.unitDenomination)
+      : null;
+
     const investment = await Investment.create({
       investor: req.user._id,
       deal: dealId,
       amount,
       status: "simulated",
       note,
+      tokenSeries: activeSeries ? activeSeries._id : null,
+      simulatedUnits,
     });
 
     return res.status(201).json({
@@ -177,6 +270,8 @@ export const createSimulatedInvestment = async (req, res, next) => {
       message: "Simulated demo allocation recorded",
       isSimulated: true,
       investment,
+      simulatedUnits,
+      tokenSeries: serializePublicTokenSeries(activeSeries),
       deal: {
         _id: updatedDeal._id,
         dealCode: updatedDeal.dealCode,
@@ -372,6 +467,7 @@ export const getAdminOverview = async (req, res, next) => {
       users,
       deals,
       investmentStats,
+      currentTokenSeries,
     ] = await Promise.all([
       Deal.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
       DealDocument.countDocuments({ isPublished: true }),
@@ -392,7 +488,19 @@ export const getAdminOverview = async (req, res, next) => {
           },
         },
       ]),
+      TokenSeries.find({ status: { $in: ["draft", "active", "paused"] } }).lean(),
     ]);
+
+    const seriesByDealAndVersion = new Map(
+      currentTokenSeries.map((s) => [`${s.deal}:${Number(s.dealVersion || 1)}`, s])
+    );
+
+    const enrichedDeals = deals.map((deal) => ({
+      ...deal,
+      version: Number(deal.version || 1),
+      tokenSeries:
+        seriesByDealAndVersion.get(`${deal._id}:${Number(deal.version || 1)}`) || null,
+    }));
 
     const dealsByStatus = statusCounts.reduce((acc, item) => {
       acc[item._id] = item.count;
@@ -400,23 +508,27 @@ export const getAdminOverview = async (req, res, next) => {
     }, {});
 
     const simStats = investmentStats[0] || { count: 0, totalVolume: 0 };
+    const activeTokenSeriesCount = currentTokenSeries.filter(
+      (s) => s.status === "active"
+    ).length;
 
     return res.status(200).json({
       success: true,
       role: "admin",
-      deals,
+      deals: enrichedDeals,
       users,
       summary: {
         dealsByStatus,
-        totalDeals: deals.length,
+        totalDeals: enrichedDeals.length,
         publishedDocuments: publishedDocsCount,
         registeredUsers: users.length,
         simulatedInvestmentsCount: simStats.count,
         simulatedInvestmentsVolume: simStats.totalVolume,
+        activeTokenSeriesCount,
       },
       isPreview: true,
       notice:
-        "Admin console enables deal review/publishing, placeholder data-room metadata management, and simulated activity monitoring.",
+        "Admin console enables deal review/publishing, demo token series simulation management, data-room metadata management, and simulated activity monitoring.",
     });
   } catch (error) {
     return next(error);
@@ -446,6 +558,7 @@ export const createAdminDeal = async (req, res, next) => {
       });
     }
 
+    const initialStatus = data.status || "open";
     const deal = await Deal.create({
       dealCode,
       title: data.title,
@@ -459,7 +572,10 @@ export const createAdminDeal = async (req, res, next) => {
       targetAmount: data.targetAmount,
       fundedAmount: 0,
       LTV: data.LTV,
-      status: data.status || "open",
+      status: initialStatus,
+      version: 1,
+      approvedAt: initialStatus === "open" ? new Date() : null,
+      approvedBy: initialStatus === "open" ? req.user._id : null,
     });
 
     return res.status(201).json({
@@ -501,9 +617,15 @@ export const updateAdminDealStatus = async (req, res, next) => {
       });
     }
 
+    const updatePayload = { status: parsed.data.status };
+    if (parsed.data.status === "open") {
+      updatePayload.approvedAt = new Date();
+      updatePayload.approvedBy = req.user._id;
+    }
+
     const deal = await Deal.findByIdAndUpdate(
       id,
-      { $set: { status: parsed.data.status } },
+      { $set: updatePayload },
       { returnDocument: "after" }
     )
       .populate("borrowerUser", "name email")
@@ -550,6 +672,8 @@ export const deleteAdminDeal = async (req, res, next) => {
     await Promise.all([
       DealDocument.deleteMany({ deal: id }),
       Investment.deleteMany({ deal: id }),
+      TokenSeries.deleteMany({ deal: id }),
+      AuditEvent.deleteMany({ deal: id }),
     ]);
 
     return res.status(200).json({
