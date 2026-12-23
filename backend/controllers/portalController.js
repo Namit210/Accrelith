@@ -2,10 +2,12 @@ import crypto from "crypto";
 import AuditEvent from "../models/AuditEvent.js";
 import Deal from "../models/Deal.js";
 import DealDocument from "../models/DealDocument.js";
+import DealVerification from "../models/DealVerification.js";
 import Investment from "../models/Investment.js";
 import TokenSeries from "../models/TokenSeries.js";
 import User from "../models/User.js";
 import { serializePublicTokenSeries } from "./tokenSeriesController.js";
+import { resolveVerificationStatus } from "../utils/verificationValidation.js";
 import {
   adminDealStatusSchema,
   computeSimulatedUnits,
@@ -468,6 +470,7 @@ export const getAdminOverview = async (req, res, next) => {
       deals,
       investmentStats,
       currentTokenSeries,
+      verifications,
     ] = await Promise.all([
       Deal.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
       DealDocument.countDocuments({ isPublished: true }),
@@ -489,18 +492,39 @@ export const getAdminOverview = async (req, res, next) => {
         },
       ]),
       TokenSeries.find({ status: { $in: ["draft", "active", "paused"] } }).lean(),
+      DealVerification.find({}, "deal status").lean(),
     ]);
+
+    const verificationByDeal = new Map(
+      verifications.map((v) => [String(v.deal), v])
+    );
+
+    const verificationCounts = {
+      pending_verification: 0,
+      in_review: 0,
+      more_info_required: 0,
+      approved: 0,
+      rejected: 0,
+    };
 
     const seriesByDealAndVersion = new Map(
       currentTokenSeries.map((s) => [`${s.deal}:${Number(s.dealVersion || 1)}`, s])
     );
 
-    const enrichedDeals = deals.map((deal) => ({
-      ...deal,
-      version: Number(deal.version || 1),
-      tokenSeries:
-        seriesByDealAndVersion.get(`${deal._id}:${Number(deal.version || 1)}`) || null,
-    }));
+    const enrichedDeals = deals.map((deal) => {
+      const verification = verificationByDeal.get(String(deal._id)) || null;
+      const effectiveVerificationStatus = resolveVerificationStatus(deal, verification);
+      if (verificationCounts[effectiveVerificationStatus] !== undefined) {
+        verificationCounts[effectiveVerificationStatus] += 1;
+      }
+      return {
+        ...deal,
+        verificationStatus: effectiveVerificationStatus,
+        version: Number(deal.version || 1),
+        tokenSeries:
+          seriesByDealAndVersion.get(`${deal._id}:${Number(deal.version || 1)}`) || null,
+      };
+    });
 
     const dealsByStatus = statusCounts.reduce((acc, item) => {
       acc[item._id] = item.count;
@@ -519,6 +543,7 @@ export const getAdminOverview = async (req, res, next) => {
       users,
       summary: {
         dealsByStatus,
+        verificationCounts,
         totalDeals: enrichedDeals.length,
         publishedDocuments: publishedDocsCount,
         registeredUsers: users.length,
@@ -562,7 +587,7 @@ export const createAdminDeal = async (req, res, next) => {
     const deal = await Deal.create({
       dealCode,
       title: data.title,
-      borrowerName: data.borrowerName || "CrediFi Origination Desk",
+      borrowerName: data.borrowerName || "Accrelith Origination Desk",
       assetType: data.assetType,
       location: data.location,
       description: data.description,
@@ -573,6 +598,7 @@ export const createAdminDeal = async (req, res, next) => {
       fundedAmount: 0,
       LTV: data.LTV,
       status: initialStatus,
+      verificationStatus: initialStatus === "open" ? "approved" : "pending_verification",
       version: 1,
       approvedAt: initialStatus === "open" ? new Date() : null,
       approvedBy: initialStatus === "open" ? req.user._id : null,
@@ -671,6 +697,7 @@ export const deleteAdminDeal = async (req, res, next) => {
 
     await Promise.all([
       DealDocument.deleteMany({ deal: id }),
+      DealVerification.deleteMany({ deal: id }),
       Investment.deleteMany({ deal: id }),
       TokenSeries.deleteMany({ deal: id }),
       AuditEvent.deleteMany({ deal: id }),

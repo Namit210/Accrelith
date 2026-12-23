@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import AdminDealVerificationPanel from "@/components/AdminDealVerificationPanel";
 import AdminTokenSeriesPanel from "@/components/AdminTokenSeriesPanel";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
@@ -48,6 +49,7 @@ const INITIAL_DOC_FORM = {
 
 const SIDEBAR_TABS = [
   { id: "overview", label: "Overview" },
+  { id: "verification", label: "Deal Verification" },
   { id: "deals", label: "Deals Pipeline" },
   { id: "create", label: "Create Deal" },
   { id: "users", label: "Users" },
@@ -58,6 +60,13 @@ function TabIcon({ id }) {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
         <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+      </svg>
+    );
+  }
+  if (id === "verification") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
+        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
       </svg>
     );
   }
@@ -109,6 +118,7 @@ export default function AdminDashboard() {
   const [busyDealId, setBusyDealId] = useState(null);
   const [managingDocsDeal, setManagingDocsDeal] = useState(null);
   const [managingSeriesDeal, setManagingSeriesDeal] = useState(null);
+  const [verificationFocusDealId, setVerificationFocusDealId] = useState(null);
   const [dealDocs, setDealDocs] = useState([]);
   const [loadingDocs, setLoadingDocs] = useState(false);
   const [docForm, setDocForm] = useState(INITIAL_DOC_FORM);
@@ -333,12 +343,20 @@ export default function AdminDashboard() {
               >
                 {SIDEBAR_TABS.map((tab) => {
                   const selected = activeTab === tab.id;
+                  const vc = overview?.summary?.verificationCounts;
+                  const openVerificationCount = vc
+                    ? (vc.pending_verification || 0) +
+                      (vc.in_review || 0) +
+                      (vc.more_info_required || 0)
+                    : 0;
                   const badgeCount =
-                    tab.id === "deals"
-                      ? deals.length
-                      : tab.id === "users"
-                        ? users.length
-                        : null;
+                    tab.id === "verification"
+                      ? openVerificationCount
+                      : tab.id === "deals"
+                        ? deals.length
+                        : tab.id === "users"
+                          ? users.length
+                          : null;
 
                   return (
                     <button
@@ -513,6 +531,16 @@ export default function AdminDashboard() {
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
+                            onClick={() => {
+                              setVerificationFocusDealId(deal._id);
+                              setActiveTab("verification");
+                            }}
+                            className="rounded-full border border-[#d6cef5] bg-[#faf8ff] px-4 py-2 text-xs font-medium text-[#4b29d6] hover:bg-[#f2ecff]"
+                          >
+                            Review & Verify
+                          </button>
+                          <button
+                            type="button"
                             disabled={busyDealId === deal._id}
                             onClick={() => handleStatusChange(deal._id, "open")}
                             className="rounded-full bg-[#141416] px-4 py-2 text-xs font-medium text-white hover:bg-[#2a2a30] disabled:opacity-50"
@@ -535,7 +563,23 @@ export default function AdminDashboard() {
               </div>
             </section>
 
-            {/* TAB 2: DEALS PIPELINE */}
+            {/* TAB 2: DEAL VERIFICATION */}
+            <section
+              role="tabpanel"
+              aria-labelledby="admin-tab-verification"
+              hidden={activeTab !== "verification"}
+              className="space-y-6"
+            >
+              {activeTab === "verification" && (
+                <AdminDealVerificationPanel
+                  selectedDealId={verificationFocusDealId}
+                  onSelectDeal={setVerificationFocusDealId}
+                  onUpdated={() => setReloadKey((k) => k + 1)}
+                />
+              )}
+            </section>
+
+            {/* TAB 3: DEALS PIPELINE */}
             <section
               role="tabpanel"
               aria-labelledby="admin-tab-deals"
@@ -1025,7 +1069,7 @@ export default function AdminDashboard() {
                     onChange={(e) =>
                       setDealForm((p) => ({ ...p, borrowerName: e.target.value }))
                     }
-                    placeholder="CrediFi Series LLC"
+                    placeholder="Accrelith Series LLC"
                     className="w-full rounded-xl border border-[#dadce0] px-3.5 py-2.5 text-sm"
                   />
                 </div>

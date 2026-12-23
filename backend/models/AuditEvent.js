@@ -6,6 +6,12 @@ export const AUDIT_EVENT_TYPES = [
   "TOKEN_SERIES_PAUSED",
   "TOKEN_SERIES_RESUMED",
   "TOKEN_SERIES_CANCELLED",
+  "DEAL_VERIFICATION_UPDATED",
+  "DEAL_VERIFICATION_STATUS_CHANGED",
+  "DEAL_VERIFICATION_AUTHORIZED",
+  "DEAL_VERIFICATION_ISSUE_RECORDED",
+  "DOCUMENT_VERIFICATION_UPDATED",
+  "DOCUMENT_VERSION_ADDED",
 ];
 
 const auditEventSchema = new mongoose.Schema(
@@ -19,7 +25,7 @@ const auditEventSchema = new mongoose.Schema(
 
     entityType: {
       type: String,
-      enum: ["TokenSeries", "Deal"],
+      enum: ["TokenSeries", "Deal", "DealVerification", "DealDocument"],
       default: "TokenSeries",
       required: true,
     },

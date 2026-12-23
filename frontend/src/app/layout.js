@@ -22,7 +22,7 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata = {
-  title: "CrediFi Protocol | Fractional Private Credit & CRE Marketplace",
+  title: "Accrelith | Fractional Private Credit & CRE Marketplace",
   description:
     "Prototype platform for discovering asset-backed private debt and commercial real estate lending opportunities.",
 };

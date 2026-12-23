@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import CrediFiLogo from "@/components/CrediFiLogo";
+import AccrelithLogo from "@/components/AccrelithLogo";
 
 const DASHBOARD_BY_ROLE = {
   investor: "/investor/dashboard",
@@ -69,7 +69,7 @@ export default function Navbar() {
             href="/"
             className="flex items-center rounded-lg focus-visible:outline-offset-4"
           >
-            <CrediFiLogo variant="lockup" size="md" />
+            <AccrelithLogo variant="lockup" size="md" />
           </Link>
           <span className="hidden rounded-full bg-[#f2ecff] px-2.5 py-0.5 text-[11px] font-medium text-[#5e3bee] sm:inline-block">
             Demo

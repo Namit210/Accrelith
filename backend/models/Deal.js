@@ -87,6 +87,19 @@ const dealSchema = new mongoose.Schema(
       index: true,
     },
 
+    verificationStatus: {
+      type: String,
+      enum: [
+        "pending_verification",
+        "in_review",
+        "more_info_required",
+        "approved",
+        "rejected",
+      ],
+      default: "pending_verification",
+      index: true,
+    },
+
     borrowerUser: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

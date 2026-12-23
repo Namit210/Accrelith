@@ -69,6 +69,85 @@ const dealDocumentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
+
+    version: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+
+    verificationStatus: {
+      type: String,
+      enum: ["pending_review", "verified", "rejected", "more_info_required"],
+      default: "pending_review",
+      index: true,
+    },
+
+    adminComments: {
+      type: String,
+      trim: true,
+      maxlength: 2000,
+      default: "",
+    },
+
+    rejectionReason: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: "",
+    },
+
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    reviewedByName: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    reviewedByEmail: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+
+    versionHistory: {
+      type: [
+        new mongoose.Schema(
+          {
+            version: { type: Number, required: true, min: 1 },
+            fileName: { type: String, required: true },
+            fileType: { type: String, default: "PDF" },
+            fileSize: { type: Number, default: 0 },
+            verificationStatus: {
+              type: String,
+              enum: ["pending_review", "verified", "rejected", "more_info_required"],
+              default: "pending_review",
+            },
+            note: { type: String, trim: true, maxlength: 1000, default: "" },
+            updatedBy: {
+              type: mongoose.Schema.Types.ObjectId,
+              ref: "User",
+              default: null,
+            },
+            updatedByName: { type: String, trim: true, default: "" },
+            updatedByEmail: { type: String, trim: true, default: "" },
+            updatedAt: { type: Date, default: Date.now },
+          },
+          { _id: false }
+        ),
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,

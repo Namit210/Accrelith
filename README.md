@@ -1,6 +1,6 @@
-# CrediFi Protocol — Web2 MVP & 45% Demonstration Milestone
+# Accrelith — Web2 MVP & 45% Demonstration Milestone
 
-CrediFi Protocol is a prototype digital platform for presenting and managing fractional Real-World Asset (RWA) private debt and commercial real estate (CRE) lending opportunities.
+Accrelith (formerly CrediFi Protocol) is a prototype digital platform for presenting and managing fractional Real-World Asset (RWA) private debt and commercial real estate (CRE) lending opportunities.
 
 > **Important Prototype Notice:** This repository implements the **Web2 Foundation, Public Marketplace, and Data Room Metadata MVP** (the proposed 45% Demonstration Milestone in the PRD). All deal metrics, target APY figures, and data room records are synthetic demonstration data. No real investment solicitation, payment processing, KYC/AML decisioning, token issuance, or live document file downloads are enabled.
 

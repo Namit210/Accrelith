@@ -23,6 +23,15 @@ import {
   pauseAdminTokenSeries,
   resumeAdminTokenSeries,
 } from "../controllers/tokenSeriesController.js";
+import {
+  addDocumentVersion,
+  downloadAdminDocumentSummary,
+  getAdminVerificationDeals,
+  getAdminVerificationDetail,
+  updateDocumentVerification,
+  updateVerificationDecision,
+  updateVerificationSection,
+} from "../controllers/verificationController.js";
 
 const router = express.Router();
 
@@ -101,6 +110,50 @@ router.get(
   protect,
   authorize("admin"),
   getAdminTokenSeriesEvents
+);
+
+// Admin deal verification routes
+router.get(
+  "/admin/verification/deals",
+  protect,
+  authorize("admin"),
+  getAdminVerificationDeals
+);
+router.get(
+  "/admin/verification/deals/:dealId",
+  protect,
+  authorize("admin"),
+  getAdminVerificationDetail
+);
+router.patch(
+  "/admin/verification/deals/:dealId/sections/:section",
+  protect,
+  authorize("admin"),
+  updateVerificationSection
+);
+router.post(
+  "/admin/verification/deals/:dealId/decision",
+  protect,
+  authorize("admin"),
+  updateVerificationDecision
+);
+router.patch(
+  "/admin/verification/documents/:docId",
+  protect,
+  authorize("admin"),
+  updateDocumentVerification
+);
+router.post(
+  "/admin/verification/documents/:docId/versions",
+  protect,
+  authorize("admin"),
+  addDocumentVersion
+);
+router.get(
+  "/admin/verification/documents/:docId/download",
+  protect,
+  authorize("admin"),
+  downloadAdminDocumentSummary
 );
 
 export default router;

@@ -10,7 +10,7 @@ const sampleDeals = [
   {
     dealCode: "CRD-0042",
     title: "Austin Multifamily Bridge Loan",
-    borrowerName: "CrediFi Series 042 LLC",
+    borrowerName: "Accrelith Series 042 LLC",
     assetType: "multifamily",
     location: "Austin, Texas, USA",
     description:
@@ -26,7 +26,7 @@ const sampleDeals = [
   {
     dealCode: "CRD-0043",
     title: "Dallas Commercial Property Loan",
-    borrowerName: "CrediFi Series 043 LLC",
+    borrowerName: "Accrelith Series 043 LLC",
     assetType: "commercial",
     location: "Dallas, Texas, USA",
     description:
@@ -42,7 +42,7 @@ const sampleDeals = [
   {
     dealCode: "CRD-0044",
     title: "Phoenix Residential Development Loan",
-    borrowerName: "CrediFi Series 044 LLC",
+    borrowerName: "Accrelith Series 044 LLC",
     assetType: "residential",
     location: "Phoenix, Arizona, USA",
     description:

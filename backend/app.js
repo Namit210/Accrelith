@@ -55,7 +55,7 @@ app.use((req, res, next) => {
 app.get("/", (req, res) => {
   res.json({
     success: true,
-    message: "Welcome to CrediFi API!",
+    message: "Welcome to Accrelith API!",
   });
 });
 
@@ -64,7 +64,7 @@ app.get("/api/health", (req, res) => {
   const dbReady = mongoose.connection.readyState === 1;
   res.status(dbReady ? 200 : 503).json({
     success: dbReady,
-    message: dbReady ? "CrediFi backend is running" : "Database unavailable",
+    message: dbReady ? "Accrelith backend is running" : "Database unavailable",
     database: dbReady ? "connected" : "disconnected",
   });
 });

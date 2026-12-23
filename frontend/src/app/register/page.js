@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import CrediFiLogo from "@/components/CrediFiLogo";
+import AccrelithLogo from "@/components/AccrelithLogo";
 
 const DASHBOARD_BY_ROLE = {
   investor: "/investor/dashboard",
@@ -75,12 +75,12 @@ function RegisterFormContent() {
     <main className="flex flex-1 items-center justify-center bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#f5f1ff_45%,_#faf9fd_100%)] px-4 py-12">
       <div className="w-full max-w-md rounded-3xl border border-[#ececf1] bg-white p-8 shadow-[0_20px_50px_rgba(20,20,22,0.06)]">
         <div className="mb-6 flex justify-center border-b border-[#f0f1f5] pb-5">
-          <CrediFiLogo variant="full" className="h-14 w-auto sm:h-16" />
+          <AccrelithLogo variant="full" size="sm" />
         </div>
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-semibold text-[#1f1f1f]">Create Account</h1>
           <p className="mt-2 text-sm text-[#444746]">
-            Register a demo Investor or Borrower account on CrediFi.
+            Register a demo Investor or Borrower account on Accrelith.
           </p>
         </div>
 

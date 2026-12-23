@@ -1,4 +1,4 @@
-# CrediFi Protocol — Architecture Overview
+# Accrelith — Architecture Overview
 
 ## 1. High-Level System Architecture
 

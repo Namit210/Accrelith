@@ -1,69 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 92" fill="none" role="img" aria-label="CrediFi logo mark">
-  <defs>
-    <linearGradient id="cf-mark-navy" x1="15%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#042256" />
-      <stop offset="55%" stop-color="#021944" />
-      <stop offset="100%" stop-color="#0C3B7E" />
-    </linearGradient>
-    <linearGradient id="cf-mark-bar-front" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#052459" />
-      <stop offset="100%" stop-color="#02173D" />
-    </linearGradient>
-    <linearGradient id="cf-mark-bar-side" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#1955AA" />
-      <stop offset="100%" stop-color="#0C3573" />
-    </linearGradient>
-    <linearGradient id="cf-mark-gold" x1="0%" y1="80%" x2="100%" y2="10%">
-      <stop offset="0%" stop-color="#D29B40" />
-      <stop offset="20%" stop-color="#F7D07B" />
-      <stop offset="52%" stop-color="#F1BE61" />
-      <stop offset="82%" stop-color="#D9A348" />
-      <stop offset="100%" stop-color="#F5CA74" />
-    </linearGradient>
-    <mask id="cf-mark-swoosh-cut">
-      <rect x="-20" y="-20" width="160" height="140" fill="white" />
-      <path
-        d="M 101.2,17.83 A 51.5,16.0 -24 1,1 8.56,60.59 L 11.02,57.4 A 47.4,12.6 -24 1,0 96.35,18.21 Z"
-        fill="black"
-        stroke="black"
-        stroke-width="2.5"
-        stroke-linejoin="round"
-      />
-    </mask>
-  </defs>
-
-  <g transform="translate(2, 2)">
-    <!-- Tilted elliptical gold orbital ring (back arc behind the C) -->
-    <path
-      d="M 103.05,20.05 A 51.5,16.0 -24 1,1 8.95,61.95 A 51.5,16.0 -24 1,1 103.05,20.05 Z M 97.9,19.92 A 47.4,12.6 -24 1,0 11.3,58.48 A 47.4,12.6 -24 1,0 97.9,19.92 Z"
-      fill="url(#cf-mark-gold)"
-      fill-rule="evenodd"
-    />
-
-    <!-- Bold geometric C + 3 ascending 3D pillars -->
-    <g mask="url(#cf-mark-swoosh-cut)">
-      <path
-        d="M 88,24.5 A 37,37 0 1,0 87.5,64.2 L 72.0,54.3 A 18.8,18.8 0 1,1 72.4,33.9 Z"
-        fill="url(#cf-mark-navy)"
-      />
-
-      <!-- Pillar 1 (Left, Shortest) -->
-      <polygon points="41.4,46.0 45.1,43.6 45.1,57.8 41.4,58.9" fill="url(#cf-mark-bar-front)" />
-      <polygon points="45.1,43.6 47.0,44.9 47.0,57.3 45.1,57.8" fill="url(#cf-mark-bar-side)" />
-
-      <!-- Pillar 2 (Middle) -->
-      <polygon points="49.0,39.4 53.7,36.2 53.7,54.8 49.0,56.3" fill="url(#cf-mark-bar-front)" />
-      <polygon points="53.7,36.2 55.9,37.8 55.9,54.1 53.7,54.8" fill="url(#cf-mark-bar-side)" />
-
-      <!-- Pillar 3 (Right, Tallest) -->
-      <polygon points="57.9,32.2 63.2,28.5 63.2,50.5 57.9,52.8" fill="url(#cf-mark-bar-front)" />
-      <polygon points="63.2,28.5 65.8,30.5 65.8,49.4 63.2,50.5" fill="url(#cf-mark-bar-side)" />
-    </g>
-
-    <!-- Front sweep of the gold orbital swoosh -->
-    <path
-      d="M 101.2,17.83 A 51.5,16.0 -24 1,1 8.56,60.59 L 11.02,57.4 A 47.4,12.6 -24 1,0 96.35,18.21 Z"
-      fill="url(#cf-mark-gold)"
-    />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 90" fill="none" role="img" aria-label="Accrelith logo mark">
+  <polygon points="48.50,2.00 73.66,48.20 67.16,60.17 48.50,25.79 15.00,87.50 2.00,87.50" fill="#1A8C86" />
+  <polygon points="86.26,71.41 95.00,87.50 82.00,87.50 79.76,83.38" fill="#1A8C86" />
+  <polygon points="54.68,2.00 67.68,2.00 83.21,30.61 76.71,42.58" fill="#111D28" />
+  <polygon points="48.50,37.03 55.00,49.00 49.10,59.88 60.90,59.88 67.15,71.38 42.85,71.38 34.10,87.50 21.10,87.50" fill="#111D28" />
+  <polygon points="86.26,36.22 114.10,87.50 101.10,87.50 86.26,60.17 76.71,77.76 70.21,65.79" fill="#C78C63" />
 </svg>

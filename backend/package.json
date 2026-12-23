@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "CrediFi Protocol Express/MongoDB backend API",
+  "description": "Accrelith Express/MongoDB backend API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

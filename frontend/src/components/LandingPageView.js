@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import CrediFiLogo from "@/components/CrediFiLogo";
+import AccrelithLogo from "@/components/AccrelithLogo";
 
 const PERSONA_CARDS = [
   {
@@ -11,7 +11,7 @@ const PERSONA_CARDS = [
     subtitle: "Private Credit Discovery",
     rating: "5.0",
     quote:
-      "CrediFi turns fragmented deal spreadsheets into clear target APY, LTV, and diligence metadata before any allocation is simulated.",
+      "Accrelith turns fragmented deal spreadsheets into clear target APY, LTV, and diligence metadata before any allocation is simulated.",
     initials: "IN",
   },
   {
@@ -169,7 +169,7 @@ export default function LandingPageView() {
             style={{ "--hero-delay": "290ms" }}
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#efeff3] pb-4">
-              <CrediFiLogo variant="lockup" size="sm" />
+              <AccrelithLogo variant="lockup" size="sm" />
 
               <div className="flex flex-wrap items-center gap-1 rounded-full bg-[#f5f5f8] p-1">
                 {HERO_TABS.map((tab) => {
@@ -315,7 +315,7 @@ export default function LandingPageView() {
         </div>
       </section>
 
-      {/* 3. HOW CREDIFI WORKS */}
+      {/* 3. HOW ACCRELITH WORKS */}
       <section className="bg-white px-6 py-20">
         <div className="mx-auto max-w-5xl text-center">
           <div className="scroll-reveal">
@@ -324,10 +324,10 @@ export default function LandingPageView() {
             </span>
 
             <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#141416] sm:text-5xl">
-              How CrediFi works
+              How Accrelith works
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-base text-[#62646c]">
-              CrediFi replaces disconnected spreadsheets with one structured lending
+              Accrelith replaces disconnected spreadsheets with one structured lending
               lifecycle for borrowers, admins, and investors.
             </p>
           </div>
@@ -407,7 +407,7 @@ export default function LandingPageView() {
         </div>
       </section>
 
-      {/* 4. WHY TEAMS CHOOSE CREDIFI */}
+      {/* 4. WHY TEAMS CHOOSE ACCRELITH */}
       <section className="bg-white px-6 py-20">
         <div className="mx-auto max-w-5xl">
           <div className="scroll-reveal text-center">
@@ -415,7 +415,7 @@ export default function LandingPageView() {
               Platform capabilities
             </span>
             <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#141416] sm:text-5xl">
-              Why teams choose CrediFi
+              Why teams choose Accrelith
             </h2>
           </div>
 
@@ -636,11 +636,11 @@ export default function LandingPageView() {
 
           <div className="relative z-10 mx-auto max-w-xl">
             <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-[#e6e8f0] bg-white p-2 shadow-md">
-              <CrediFiLogo variant="mark" className="h-11 w-auto" decorative />
+              <AccrelithLogo variant="mark" className="h-10 w-auto" decorative />
             </div>
 
             <h2 className="mt-6 text-3xl font-semibold tracking-tight text-[#141416] sm:text-5xl">
-              Your private credit, your clarity. CrediFi
+              Your private credit, your clarity. Accrelith
             </h2>
 
             <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -665,7 +665,7 @@ export default function LandingPageView() {
       <footer className="relative overflow-hidden bg-[linear-gradient(180deg,_#ffffff_0%,_#f2ebff_45%,_#e3d5ff_100%)] px-6 pt-12">
         <div className="scroll-reveal mx-auto max-w-5xl text-center">
           <div className="mb-7 flex justify-center">
-            <CrediFiLogo variant="full" className="h-16 w-auto sm:h-20" />
+            <AccrelithLogo variant="full" size="lg" />
           </div>
           <nav
             aria-label="Footer"
@@ -699,9 +699,9 @@ export default function LandingPageView() {
 
         <div
           aria-hidden="true"
-          className="scroll-reveal mt-10 select-none text-center text-[18vw] font-bold leading-[0.8] tracking-tighter text-white/65 sm:text-[150px]"
+          className="scroll-reveal mt-10 select-none text-center text-[15vw] font-bold leading-[0.8] tracking-tighter text-white/65 sm:text-[140px]"
         >
-          credifi
+          accrelith
         </div>
       </footer>
     </main>
