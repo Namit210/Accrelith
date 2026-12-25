@@ -9,7 +9,8 @@
     "seed": "node seedDeals.js",
     "seed:documents": "node seedDocuments.js",
     "seed:users": "node seedDemoUsers.js",
-    "seed:all": "node seedDeals.js && node seedDocuments.js && node seedDemoUsers.js",
+    "seed:servicing": "node seedServicing.js",
+    "seed:all": "node seedDeals.js && node seedDocuments.js && node seedDemoUsers.js && node seedServicing.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "keywords": [],

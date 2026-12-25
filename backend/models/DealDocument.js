@@ -24,6 +24,13 @@ const dealDocumentSchema = new mongoose.Schema(
         "financial",
         "legal",
         "due_diligence",
+        "monthly_financial",
+        "quarterly_report",
+        "bank_statement",
+        "valuation_update",
+        "insurance",
+        "inspection_report",
+        "compliance_certificate",
         "other",
       ],
       required: true,
@@ -68,6 +75,31 @@ const dealDocumentSchema = new mongoose.Schema(
     uploadedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
+    },
+
+    submittedByName: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    submittedByRole: {
+      type: String,
+      enum: ["", "borrower", "admin", "servicing_officer", "other"],
+      default: "",
+    },
+
+    servicingStage: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    documentHash: {
+      type: String,
+      trim: true,
+      maxlength: 128,
+      default: "",
     },
 
     version: {

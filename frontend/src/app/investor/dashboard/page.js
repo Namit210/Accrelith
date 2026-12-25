@@ -45,6 +45,11 @@ export default function InvestorDashboard() {
 
   const positions = useMemo(() => overview?.positions ?? [], [overview]);
   const tokenHoldings = useMemo(() => overview?.tokenHoldings ?? [], [overview]);
+  const servicingUpdates = useMemo(() => overview?.servicingUpdates ?? [], [overview]);
+  const loanServicingSummaries = useMemo(
+    () => overview?.loanServicingSummaries ?? [],
+    [overview]
+  );
   const totalAllocated = overview?.summary?.totalAllocated ?? 0;
   const totalSimulatedUnits = overview?.summary?.totalSimulatedUnits ?? 0;
   const activeSimulatedSeriesCount =
@@ -430,6 +435,116 @@ export default function InvestorDashboard() {
                     })}
                   </tbody>
                 </table>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Investor Loan Servicing Updates */}
+        <section className="mx-auto max-w-6xl px-6 pb-6 pt-2">
+          <div className="rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-semibold text-[#141416]">
+                  Investor Loan Updates
+                </h2>
+                <p className="mt-0.5 text-xs text-[#5c5f66]">
+                  Ongoing post-funding servicing updates, reviewed report summaries, and risk notifications for your held loans.
+                </p>
+              </div>
+              <span className="text-xs text-[#757882]">
+                {loanServicingSummaries.length} serviced loan
+                {loanServicingSummaries.length === 1 ? "" : "s"}
+              </span>
+            </div>
+
+            {loadingData ? (
+              <p className="mt-4 text-sm text-[#5c5f66]">Loading loan updates...</p>
+            ) : servicingUpdates.length === 0 ? (
+              <div className="mt-4 rounded-2xl bg-[#faf9fd] p-6 text-center">
+                <p className="text-sm font-medium text-[#141416]">
+                  No servicing updates published yet
+                </p>
+                <p className="mx-auto mt-1 max-w-lg text-xs text-[#5c5f66]">
+                  Once a loan you hold enters active post-funding servicing, monitoring updates, collateral changes, and report summaries will appear here automatically.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                {servicingUpdates.slice(0, 6).map((upd) => {
+                  const badgeStyle =
+                    upd.statusBadge === "attention_required"
+                      ? "bg-[#fef7e0] text-[#b06000]"
+                      : upd.statusBadge === "critical"
+                        ? "bg-[#fce8e6] text-[#c5221f]"
+                        : upd.statusBadge === "recovery"
+                          ? "bg-[#fff0e6] text-[#9a4b00]"
+                          : upd.statusBadge === "on_track"
+                            ? "bg-[#e8f6ee] text-[#16794c]"
+                            : "bg-[#f2ecff] text-[#4b29d6]";
+                  const badgeText =
+                    upd.statusBadge === "attention_required"
+                      ? "Attention required"
+                      : upd.statusBadge === "critical"
+                        ? "Action required"
+                        : upd.statusBadge === "recovery"
+                          ? "Recovery update"
+                          : upd.statusBadge === "on_track"
+                            ? "On track"
+                            : "Servicing update";
+
+                  return (
+                    <article
+                      key={upd._id}
+                      className="flex flex-col justify-between rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${badgeStyle}`}
+                          >
+                            {badgeText}
+                          </span>
+                          <span className="font-mono text-xs font-medium text-[#4b29d6]">
+                            Loan ID: {upd.loanId}
+                          </span>
+                        </div>
+                        <h3 className="mt-2.5 text-base font-semibold text-[#141416]">
+                          {upd.dealName}
+                        </h3>
+                        <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-[#757882]">
+                          {upd.title || "Latest servicing update"}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#141416]">
+                          {upd.summary}
+                        </p>
+
+                        {upd.actionsTaken?.length > 0 && (
+                          <div className="mt-3">
+                            <p className="text-[11px] font-semibold text-[#5c5f66]">
+                              Actions taken
+                            </p>
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-[#5c5f66]">
+                              {upd.actionsTaken.map((act, idx) => (
+                                <li key={idx}>{act}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#e8e8ef] pt-3 text-[11px] text-[#757882]">
+                        <span>
+                          Next update:{" "}
+                          <span className="font-medium text-[#141416]">
+                            {upd.nextUpdate || "Next scheduled review"}
+                          </span>
+                        </span>
+                        <span>{formatDate(upd.publishedAt)}</span>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </div>

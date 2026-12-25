@@ -32,6 +32,25 @@ import {
   updateVerificationDecision,
   updateVerificationSection,
 } from "../controllers/verificationController.js";
+import {
+  addAdminCollateral,
+  addAdminCommunication,
+  addAdminCovenant,
+  addAdminPerformanceReport,
+  addAdminServicingDocument,
+  addOnChainAuditRef,
+  createAdminServicingAlert,
+  getAdminServicingLoanDetail,
+  getAdminServicingLoans,
+  initializeAdminServicingProfile,
+  publishInvestorServicingUpdate,
+  reviewAdminServicingDocument,
+  updateAdminCollateral,
+  updateAdminCovenant,
+  updateAdminRepaymentItem,
+  updateAdminServicingAlert,
+  updateAdminServicingStatus,
+} from "../controllers/servicingController.js";
 
 const router = express.Router();
 
@@ -154,6 +173,110 @@ router.get(
   protect,
   authorize("admin"),
   downloadAdminDocumentSummary
+);
+
+// Admin loan servicing routes (post-funding monitoring A-H)
+router.get(
+  "/admin/servicing/loans",
+  protect,
+  authorize("admin"),
+  getAdminServicingLoans
+);
+router.get(
+  "/admin/servicing/loans/:dealId",
+  protect,
+  authorize("admin"),
+  getAdminServicingLoanDetail
+);
+router.post(
+  "/admin/servicing/loans/:dealId/initialize",
+  protect,
+  authorize("admin"),
+  initializeAdminServicingProfile
+);
+router.patch(
+  "/admin/servicing/loans/:dealId/status",
+  protect,
+  authorize("admin"),
+  updateAdminServicingStatus
+);
+router.patch(
+  "/admin/servicing/loans/:dealId/schedule/:itemId",
+  protect,
+  authorize("admin"),
+  updateAdminRepaymentItem
+);
+router.post(
+  "/admin/servicing/loans/:dealId/performance",
+  protect,
+  authorize("admin"),
+  addAdminPerformanceReport
+);
+router.post(
+  "/admin/servicing/loans/:dealId/collateral",
+  protect,
+  authorize("admin"),
+  addAdminCollateral
+);
+router.patch(
+  "/admin/servicing/loans/:dealId/collateral/:itemId",
+  protect,
+  authorize("admin"),
+  updateAdminCollateral
+);
+router.post(
+  "/admin/servicing/loans/:dealId/covenants",
+  protect,
+  authorize("admin"),
+  addAdminCovenant
+);
+router.patch(
+  "/admin/servicing/loans/:dealId/covenants/:itemId",
+  protect,
+  authorize("admin"),
+  updateAdminCovenant
+);
+router.post(
+  "/admin/servicing/loans/:dealId/documents",
+  protect,
+  authorize("admin"),
+  addAdminServicingDocument
+);
+router.patch(
+  "/admin/servicing/documents/:docId",
+  protect,
+  authorize("admin"),
+  reviewAdminServicingDocument
+);
+router.post(
+  "/admin/servicing/loans/:dealId/alerts",
+  protect,
+  authorize("admin"),
+  createAdminServicingAlert
+);
+router.patch(
+  "/admin/servicing/loans/:dealId/alerts/:alertId",
+  protect,
+  authorize("admin"),
+  updateAdminServicingAlert
+);
+router.post(
+  "/admin/servicing/loans/:dealId/communications",
+  protect,
+  authorize("admin"),
+  addAdminCommunication
+);
+router.post(
+  "/admin/servicing/loans/:dealId/investor-updates",
+  protect,
+  authorize("admin"),
+  publishInvestorServicingUpdate
+);
+router.post(
+  "/admin/servicing/loans/:dealId/blockchain-refs",
+  protect,
+  authorize("admin"),
+  addOnChainAuditRef
 );
 
 export default router;

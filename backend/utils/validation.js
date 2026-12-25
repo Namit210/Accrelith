@@ -267,7 +267,21 @@ export const createDocumentSchema = z.object({
     .min(2, "Title must be at least 2 characters")
     .max(120, "Title must be at most 120 characters"),
   category: z.enum(
-    ["loan_summary", "property", "financial", "legal", "due_diligence", "other"],
+    [
+      "loan_summary",
+      "property",
+      "financial",
+      "legal",
+      "due_diligence",
+      "monthly_financial",
+      "quarterly_report",
+      "bank_statement",
+      "valuation_update",
+      "insurance",
+      "inspection_report",
+      "compliance_certificate",
+      "other",
+    ],
     { error: "Please select a valid document category" }
   ),
   description: z

@@ -75,9 +75,34 @@ const DOC_CATEGORY_LABELS = {
   financial: "Financial",
   legal: "Legal",
   due_diligence: "Due Diligence",
+  monthly_financial: "Monthly Financial Statement",
+  quarterly_report: "Quarterly Borrower Report",
+  bank_statement: "Bank Statement / Payment Evidence",
+  valuation_update: "Property Valuation Update",
+  insurance: "Insurance Document",
+  inspection_report: "Inspection Report",
+  compliance_certificate: "Compliance Certificate",
   other: "Other",
 };
 
 export function formatDocCategory(category) {
   return DOC_CATEGORY_LABELS[category] || category || "Other";
+}
+
+export function formatCurrencyExact(amount, currency = "USD") {
+  const num = Number(amount);
+  if (!Number.isFinite(num)) return "$0.00";
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num);
+}
+
+export function formatLabel(value) {
+  if (!value) return "";
+  return String(value)
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
 }

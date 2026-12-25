@@ -146,6 +146,7 @@ export default function BorrowerDashboard() {
   }
 
   const deals = overview?.deals ?? [];
+  const servicingLoans = overview?.servicingLoans ?? [];
 
   return (
     <ProtectedRoute role="borrower">
@@ -486,6 +487,85 @@ export default function BorrowerDashboard() {
           </section>
 
           <section className="rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)] sm:p-8">
+            <h2 className="text-lg font-semibold text-[#141416]">
+              Active Loan Servicing &amp; Requests
+            </h2>
+            <p className="mt-1 text-xs text-[#5c5f66]">
+              Ongoing monitoring status, pending covenant items, and messages from the Accrelith servicing team for your funded loans.
+            </p>
+            {servicingLoans.length === 0 ? (
+              <p className="mt-4 text-sm text-[#5c5f66]">
+                No funded loans are currently in active servicing.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-4">
+                {servicingLoans.map((loan) => (
+                  <article
+                    key={loan.loanId}
+                    className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="font-mono text-xs font-semibold text-[#4b29d6]">
+                          {loan.loanId}
+                        </span>
+                        <h3 className="text-base font-semibold text-[#141416]">
+                          {loan.dealName}
+                        </h3>
+                      </div>
+                      <span className="rounded-full bg-[#f2ecff] px-3 py-0.5 text-xs font-medium capitalize text-[#4b29d6]">
+                        {String(loan.loanStatus || "").replace(/_/g, " ")}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#5c5f66]">
+                      Outstanding Principal: {formatCurrency(loan.outstandingAmount)}
+                    </p>
+
+                    {loan.pendingCovenants?.length > 0 && (
+                      <div className="mt-3">
+                        <p className="text-[11px] font-semibold text-[#5c5f66]">
+                          Covenants Requiring Attention
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap gap-2">
+                          {loan.pendingCovenants.map((cov, idx) => (
+                            <span
+                              key={idx}
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                                cov.status === "violated"
+                                  ? "bg-[#fce8e6] text-[#c5221f]"
+                                  : "bg-[#fef7e0] text-[#b06000]"
+                              }`}
+                            >
+                              {cov.name}: {cov.status}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {loan.communications?.length > 0 && (
+                      <div className="mt-3 space-y-2 border-t border-[#e8e8ef] pt-3">
+                        <p className="text-[11px] font-semibold text-[#5c5f66]">
+                          Recent Servicing Messages
+                        </p>
+                        {loan.communications.map((msg) => (
+                          <div
+                            key={msg._id}
+                            className="rounded-xl border border-[#ececf1] bg-white p-3 text-xs"
+                          >
+                            <p className="font-semibold text-[#141416]">{msg.subject}</p>
+                            <p className="mt-0.5 text-[#5c5f66]">{msg.message}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)] sm:p-8">
             <h2 className="text-lg font-semibold text-[#141416]">My Posted Deals</h2>
 
             {loadingData ? (
@@ -632,6 +712,13 @@ export default function BorrowerDashboard() {
                               <option value="financial">Financial</option>
                               <option value="legal">Legal</option>
                               <option value="due_diligence">Due Diligence</option>
+                              <option value="monthly_financial">Monthly Financial Statement</option>
+                              <option value="quarterly_report">Quarterly Borrower Report</option>
+                              <option value="bank_statement">Bank Statement / Payment Evidence</option>
+                              <option value="valuation_update">Property Valuation Update</option>
+                              <option value="insurance">Insurance Document</option>
+                              <option value="inspection_report">Inspection Report</option>
+                              <option value="compliance_certificate">Compliance Certificate</option>
                               <option value="other">Other</option>
                             </select>
                           </div>

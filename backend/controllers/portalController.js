@@ -4,6 +4,7 @@ import Deal from "../models/Deal.js";
 import DealDocument from "../models/DealDocument.js";
 import DealVerification from "../models/DealVerification.js";
 import Investment from "../models/Investment.js";
+import LoanServicing from "../models/LoanServicing.js";
 import TokenSeries from "../models/TokenSeries.js";
 import User from "../models/User.js";
 import { serializePublicTokenSeries } from "./tokenSeriesController.js";
@@ -141,11 +142,93 @@ export const getInvestorOverview = async (req, res, next) => {
       0
     );
 
+    // Fetch investor-safe Loan Servicing updates for held deals
+    const [servicingProfiles, reviewedServicingDocs] = uniqueDealIds.length
+      ? await Promise.all([
+          LoanServicing.find(
+            { deal: { $in: uniqueDealIds } },
+            "loanId deal dealName borrowerName loanStatus principalAmount outstandingAmount interestRate durationMonths nextPaymentDate lastMonitoredAt investorUpdates"
+          ).lean(),
+          DealDocument.find(
+            {
+              deal: { $in: uniqueDealIds },
+              servicingStage: true,
+              isPublished: true,
+              visibility: { $in: ["public", "investors"] },
+            },
+            "deal title category verificationStatus createdAt reviewedAt"
+          )
+            .sort({ createdAt: -1 })
+            .lean(),
+        ])
+      : [[], []];
+
+    const docCountByDeal = new Map();
+    for (const d of reviewedServicingDocs) {
+      const key = String(d.deal);
+      docCountByDeal.set(key, (docCountByDeal.get(key) || 0) + 1);
+    }
+
+    const servicingUpdates = [];
+    const loanServicingSummaries = servicingProfiles.map((profile) => {
+      const publishedUpdates = (profile.investorUpdates || [])
+        .filter((u) => u.published !== false)
+        .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+
+      for (const upd of publishedUpdates) {
+        servicingUpdates.push({
+          _id: upd._id,
+          loanId: profile.loanId,
+          dealId: profile.deal,
+          dealName: profile.dealName,
+          loanStatus: profile.loanStatus,
+          eventType: upd.eventType,
+          statusBadge: upd.statusBadge,
+          title: upd.title,
+          summary: upd.summary,
+          actionsTaken: upd.actionsTaken || [],
+          nextUpdate: upd.nextUpdate || "",
+          publishedAt: upd.publishedAt,
+        });
+      }
+
+      return {
+        loanId: profile.loanId,
+        dealId: profile.deal,
+        dealName: profile.dealName,
+        loanStatus: profile.loanStatus,
+        principalAmount: profile.principalAmount,
+        outstandingAmount: profile.outstandingAmount,
+        interestRate: profile.interestRate,
+        durationMonths: profile.durationMonths,
+        nextPaymentDate: profile.nextPaymentDate,
+        lastMonitoredAt: profile.lastMonitoredAt,
+        availableReportsCount: docCountByDeal.get(String(profile.deal)) || 0,
+        latestUpdate: publishedUpdates[0]
+          ? {
+              eventType: publishedUpdates[0].eventType,
+              statusBadge: publishedUpdates[0].statusBadge,
+              title: publishedUpdates[0].title,
+              summary: publishedUpdates[0].summary,
+              actionsTaken: publishedUpdates[0].actionsTaken || [],
+              nextUpdate: publishedUpdates[0].nextUpdate || "",
+              publishedAt: publishedUpdates[0].publishedAt,
+            }
+          : null,
+      };
+    });
+
+    servicingUpdates.sort(
+      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    );
+
     return res.status(200).json({
       success: true,
       role: "investor",
       positions: enrichedPositions,
       tokenHoldings,
+      loanServicingSummaries,
+      servicingUpdates: servicingUpdates.slice(0, 20),
       summary: {
         activePositions: uniqueDealIds.length,
         totalInvestments: enrichedPositions.length,
@@ -153,6 +236,10 @@ export const getInvestorOverview = async (req, res, next) => {
         totalSimulatedUnits,
         activeSimulatedSeriesCount,
         openMarketplaceDeals: openDealsCount,
+        servicedLoansCount: loanServicingSummaries.length,
+        attentionRequiredLoansCount: loanServicingSummaries.filter((s) =>
+          ["attention_required", "delinquent"].includes(s.loanStatus)
+        ).length,
       },
       isSimulated: true,
       isPreview: true,
@@ -304,15 +391,53 @@ export const getBorrowerOverview = async (req, res, next) => {
     const openDeals = deals.filter((d) => d.status === "open").length;
     const totalRaised = deals.reduce((sum, d) => sum + Number(d.fundedAmount || 0), 0);
 
+    const dealIds = deals.map((d) => d._id);
+    const servicingProfiles = dealIds.length
+      ? await LoanServicing.find(
+          { deal: { $in: dealIds } },
+          "loanId deal dealName loanStatus outstandingAmount nextPaymentDate covenants communications repaymentSchedule"
+        ).lean()
+      : [];
+
+    const servicingLoans = servicingProfiles.map((profile) => ({
+      loanId: profile.loanId,
+      dealId: profile.deal,
+      dealName: profile.dealName,
+      loanStatus: profile.loanStatus,
+      outstandingAmount: profile.outstandingAmount,
+      nextPaymentDate: profile.nextPaymentDate,
+      pendingCovenants: (profile.covenants || [])
+        .filter((c) => ["pending", "due", "violated"].includes(c.status))
+        .map((c) => ({
+          name: c.name,
+          category: c.category,
+          status: c.status,
+          dueDate: c.dueDate,
+        })),
+      communications: (profile.communications || [])
+        .filter((c) => c.visibleToBorrower !== false && c.direction !== "internal_note")
+        .slice(0, 5)
+        .map((c) => ({
+          _id: c._id,
+          category: c.category,
+          subject: c.subject,
+          message: c.message,
+          status: c.status,
+          loggedAt: c.loggedAt,
+        })),
+    }));
+
     return res.status(200).json({
       success: true,
       role: "borrower",
       deals,
+      servicingLoans,
       summary: {
         associatedFacilities: deals.length,
         pendingDeals,
         openDeals,
         totalRaised,
+        servicedLoans: servicingLoans.length,
       },
       isPreview: true,
       notice:
@@ -422,6 +547,18 @@ export const createBorrowerDealDocument = async (req, res, next) => {
       });
     }
 
+    const SERVICING_DOC_CATS = new Set([
+      "monthly_financial",
+      "quarterly_report",
+      "bank_statement",
+      "valuation_update",
+      "insurance",
+      "inspection_report",
+      "compliance_certificate",
+    ]);
+    const isServicingDoc =
+      deal.status === "funded" || SERVICING_DOC_CATS.has(parsed.data.category);
+
     const doc = await DealDocument.create({
       deal: deal._id,
       title: parsed.data.title,
@@ -433,7 +570,25 @@ export const createBorrowerDealDocument = async (req, res, next) => {
       visibility: parsed.data.visibility === "admin" ? "investors" : parsed.data.visibility,
       isPublished: parsed.data.isPublished,
       uploadedBy: req.user._id,
+      submittedByName: req.user.name || deal.borrowerName,
+      submittedByRole: "borrower",
+      servicingStage: isServicingDoc,
     });
+
+    if (isServicingDoc) {
+      await AuditEvent.create({
+        eventType: "SERVICING_DOCUMENT_UPLOADED",
+        entityType: "DealDocument",
+        entityId: doc._id,
+        deal: deal._id,
+        actor: req.user._id,
+        actorRole: "borrower",
+        actorEmail: req.user.email || "",
+        actorName: req.user.name || "Borrower",
+        summary: `Borrower uploaded ${doc.title} (${doc.category.replace(/_/g, " ")})`,
+        metadata: { category: doc.category, fileName: doc.fileName },
+      });
+    }
 
     return res.status(201).json({
       success: true,
@@ -471,6 +626,7 @@ export const getAdminOverview = async (req, res, next) => {
       investmentStats,
       currentTokenSeries,
       verifications,
+      servicingProfiles,
     ] = await Promise.all([
       Deal.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
       DealDocument.countDocuments({ isPublished: true }),
@@ -493,6 +649,7 @@ export const getAdminOverview = async (req, res, next) => {
       ]),
       TokenSeries.find({ status: { $in: ["draft", "active", "paused"] } }).lean(),
       DealVerification.find({}, "deal status").lean(),
+      LoanServicing.find({}, "deal loanStatus alerts").lean(),
     ]);
 
     const verificationByDeal = new Map(
@@ -536,6 +693,22 @@ export const getAdminOverview = async (req, res, next) => {
       (s) => s.status === "active"
     ).length;
 
+    const servicingSummary = {
+      totalLoans: servicingProfiles.length,
+      active: servicingProfiles.filter((s) => s.loanStatus === "active").length,
+      attentionRequired: servicingProfiles.filter(
+        (s) => s.loanStatus === "attention_required"
+      ).length,
+      delinquent: servicingProfiles.filter((s) => s.loanStatus === "delinquent").length,
+      openAlerts: servicingProfiles.reduce(
+        (sum, s) =>
+          sum +
+          (s.alerts || []).filter((a) => !["resolved", "dismissed"].includes(a.status))
+            .length,
+        0
+      ),
+    };
+
     return res.status(200).json({
       success: true,
       role: "admin",
@@ -544,6 +717,7 @@ export const getAdminOverview = async (req, res, next) => {
       summary: {
         dealsByStatus,
         verificationCounts,
+        servicingSummary,
         totalDeals: enrichedDeals.length,
         publishedDocuments: publishedDocsCount,
         registeredUsers: users.length,
@@ -699,6 +873,7 @@ export const deleteAdminDeal = async (req, res, next) => {
       DealDocument.deleteMany({ deal: id }),
       DealVerification.deleteMany({ deal: id }),
       Investment.deleteMany({ deal: id }),
+      LoanServicing.deleteMany({ deal: id }),
       TokenSeries.deleteMany({ deal: id }),
       AuditEvent.deleteMany({ deal: id }),
     ]);

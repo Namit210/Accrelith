@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AdminDealVerificationPanel from "@/components/AdminDealVerificationPanel";
+import AdminLoanServicingPanel from "@/components/AdminLoanServicingPanel";
+import AdminRepaymentManagementPanel from "@/components/repayments/AdminRepaymentManagementPanel";
 import AdminTokenSeriesPanel from "@/components/AdminTokenSeriesPanel";
 import { useAuth } from "@/context/AuthContext";
 import { apiFetch } from "@/lib/api";
@@ -50,6 +52,8 @@ const INITIAL_DOC_FORM = {
 const SIDEBAR_TABS = [
   { id: "overview", label: "Overview" },
   { id: "verification", label: "Deal Verification" },
+  { id: "servicing", label: "Loan Servicing" },
+  { id: "repayments", label: "Repayment Management" },
   { id: "deals", label: "Deals Pipeline" },
   { id: "create", label: "Create Deal" },
   { id: "users", label: "Users" },
@@ -67,6 +71,20 @@ function TabIcon({ id }) {
     return (
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
         <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
+      </svg>
+    );
+  }
+  if (id === "servicing") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+      </svg>
+    );
+  }
+  if (id === "repayments") {
+    return (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-current">
+        <path d="M21 7H3V5h18v2zm0 4H3v2h18v-2zm-8 4H3v2h10v-2zm5.5 0l-3.5 3.5 1.4 1.4 1.1-1.1V22h2v-3.2l1.1 1.1 1.4-1.4-3.5-3.5z" />
       </svg>
     );
   }
@@ -119,6 +137,7 @@ export default function AdminDashboard() {
   const [managingDocsDeal, setManagingDocsDeal] = useState(null);
   const [managingSeriesDeal, setManagingSeriesDeal] = useState(null);
   const [verificationFocusDealId, setVerificationFocusDealId] = useState(null);
+  const [servicingFocusDealId, setServicingFocusDealId] = useState(null);
   const [dealDocs, setDealDocs] = useState([]);
   const [loadingDocs, setLoadingDocs] = useState(false);
   const [docForm, setDocForm] = useState(INITIAL_DOC_FORM);
@@ -349,14 +368,17 @@ export default function AdminDashboard() {
                       (vc.in_review || 0) +
                       (vc.more_info_required || 0)
                     : 0;
+                  const ss = overview?.summary?.servicingSummary;
                   const badgeCount =
                     tab.id === "verification"
                       ? openVerificationCount
-                      : tab.id === "deals"
-                        ? deals.length
-                        : tab.id === "users"
-                          ? users.length
-                          : null;
+                      : tab.id === "servicing"
+                        ? (ss?.totalLoans ?? 0)
+                        : tab.id === "deals"
+                          ? deals.length
+                          : tab.id === "users"
+                            ? users.length
+                            : null;
 
                   return (
                     <button
@@ -396,16 +418,18 @@ export default function AdminDashboard() {
 
           {/* Main Content Area */}
           <div className="min-w-0 flex-1 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-              <div>
-                <h1 className="text-2xl font-semibold text-[#141416] sm:text-3xl">
-                  {SIDEBAR_TABS.find((t) => t.id === activeTab)?.label}
-                </h1>
-                <p className="mt-1 text-sm text-[#5c5f66]">
-                  Manage deal approvals, data-room metadata, and platform accounts.
-                </p>
+            {activeTab !== "repayments" && (
+              <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+                <div>
+                  <h1 className="text-2xl font-semibold text-[#141416] sm:text-3xl">
+                    {SIDEBAR_TABS.find((t) => t.id === activeTab)?.label}
+                  </h1>
+                  <p className="mt-1 text-sm text-[#5c5f66]">
+                    Manage deal approvals, data-room metadata, and platform accounts.
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
 
             {error && (
               <div
@@ -575,6 +599,48 @@ export default function AdminDashboard() {
                   selectedDealId={verificationFocusDealId}
                   onSelectDeal={setVerificationFocusDealId}
                   onUpdated={() => setReloadKey((k) => k + 1)}
+                />
+              )}
+            </section>
+
+            {/* TAB 3: LOAN SERVICING */}
+            <section
+              role="tabpanel"
+              aria-labelledby="admin-tab-servicing"
+              hidden={activeTab !== "servicing"}
+              className="space-y-6"
+            >
+              {activeTab === "servicing" && (
+                <AdminLoanServicingPanel
+                  selectedDealId={servicingFocusDealId}
+                  onSelectDeal={setServicingFocusDealId}
+                  onUpdated={() => setReloadKey((k) => k + 1)}
+                />
+              )}
+            </section>
+
+            {/* TAB 4: REPAYMENT MANAGEMENT */}
+            <section
+              role="tabpanel"
+              aria-labelledby="admin-tab-repayments"
+              hidden={activeTab !== "repayments"}
+              className="space-y-6"
+            >
+              {activeTab === "repayments" && (
+                <AdminRepaymentManagementPanel
+                  onOpenRecoveryModule={(dealCode) => {
+                    setActionNotice({
+                      type: "error",
+                      message: dealCode
+                        ? `Handoff requested: ${dealCode} has been flagged for Default Management & Recovery (separate from Repayment Management).`
+                        : "Handoff requested to Default Management & Recovery.",
+                    });
+                    const matchingDeal = deals.find((d) => d.dealCode === dealCode);
+                    if (matchingDeal) {
+                      setServicingFocusDealId(matchingDeal._id);
+                      setActiveTab("servicing");
+                    }
+                  }}
                 />
               )}
             </section>

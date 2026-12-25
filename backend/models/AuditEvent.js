@@ -12,6 +12,19 @@ export const AUDIT_EVENT_TYPES = [
   "DEAL_VERIFICATION_ISSUE_RECORDED",
   "DOCUMENT_VERIFICATION_UPDATED",
   "DOCUMENT_VERSION_ADDED",
+  "LOAN_SERVICING_CREATED",
+  "LOAN_SERVICING_STATUS_CHANGED",
+  "REPAYMENT_ITEM_VERIFIED",
+  "PERFORMANCE_REPORT_ADDED",
+  "COLLATERAL_UPDATED",
+  "COVENANT_UPDATED",
+  "SERVICING_DOCUMENT_UPLOADED",
+  "SERVICING_DOCUMENT_REVIEWED",
+  "SERVICING_ALERT_CREATED",
+  "SERVICING_ALERT_UPDATED",
+  "BORROWER_COMMUNICATION_LOGGED",
+  "INVESTOR_UPDATE_PUBLISHED",
+  "BLOCKCHAIN_AUDIT_REF_ADDED",
 ];
 
 const auditEventSchema = new mongoose.Schema(
@@ -25,7 +38,7 @@ const auditEventSchema = new mongoose.Schema(
 
     entityType: {
       type: String,
-      enum: ["TokenSeries", "Deal", "DealVerification", "DealDocument"],
+      enum: ["TokenSeries", "Deal", "DealVerification", "DealDocument", "LoanServicing"],
       default: "TokenSeries",
       required: true,
     },
@@ -63,6 +76,12 @@ const auditEventSchema = new mongoose.Schema(
     },
 
     actorEmail: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    actorName: {
       type: String,
       trim: true,
       default: "",
