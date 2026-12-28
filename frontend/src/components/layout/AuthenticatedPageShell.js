@@ -11,6 +11,7 @@ import {
   FileBarChart2,
   FilePlus2,
   FolderOpen,
+  Globe,
   Layers,
   LayoutDashboard,
   Plus,
@@ -29,6 +30,16 @@ function isSharedPlatformPath(pathname) {
   return (
     pathname === "/" ||
     pathname === "/landing" ||
+    pathname === "/about" ||
+    pathname === "/services" ||
+    pathname === "/blog" ||
+    pathname.startsWith("/blog/") ||
+    pathname === "/careers" ||
+    pathname === "/contact" ||
+    pathname === "/partners" ||
+    pathname === "/testimonials" ||
+    pathname === "/faqs" ||
+    pathname === "/legal" ||
     pathname === "/marketplace" ||
     pathname.startsWith("/marketplace/") ||
     pathname === "/data-room" ||
@@ -42,9 +53,21 @@ function getRoleConfig(role, pathname) {
   const isMarketplace =
     pathname === "/marketplace" ||
     (pathname.startsWith("/marketplace/") && !pathname.endsWith("/data-room"));
+  const isPublicSite = [
+    "/about",
+    "/services",
+    "/blog",
+    "/careers",
+    "/contact",
+    "/partners",
+    "/testimonials",
+    "/faqs",
+    "/legal",
+  ].some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   const sharedQuickLinks = [
-    { href: "/landing", label: "Guide & Features", icon: Sparkles, active: isFeatures },
+    { href: "/landing", label: "Home & Guide", icon: Sparkles, active: isFeatures },
+    { href: "/services", label: "Public Website", icon: Globe, active: isPublicSite },
     { href: "/marketplace", label: "Marketplace", icon: Compass, active: isMarketplace },
     { href: "/data-room", label: "Data Rooms", icon: FolderOpen, active: isDataRoom },
   ];
@@ -73,8 +96,9 @@ function getRoleConfig(role, pathname) {
           ],
         },
         {
-          label: "Governance",
+          label: "Governance & CMS",
           items: [
+            { href: "/admin/dashboard?tab=cms", label: "Website CMS", icon: Globe },
             { href: "/admin/dashboard?tab=investors", label: "Investors", icon: UserCheck },
             { href: "/admin/dashboard?tab=users", label: "Users", icon: Users },
             { href: "/admin/dashboard?tab=reports", label: "Reports & Audit", icon: FileBarChart2 },

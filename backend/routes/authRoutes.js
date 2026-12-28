@@ -6,7 +6,7 @@ import {
   login,
   logout,
 } from "../controllers/authController.js";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, resolveUserPermissions } from "../middleware/authMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimit.js";
 
 const router = express.Router();
@@ -34,6 +34,14 @@ router.get("/me", protect, (req, res) => {
       isEmailVerified: Boolean(req.user.isEmailVerified),
       customerType: req.user.customerType || "individual",
       onboardingCompleted: Boolean(req.user.onboardingCompleted),
+      ...(req.user.role === "admin"
+        ? {
+            adminAccessLevel: req.user.adminAccessLevel || "super_admin",
+            adminPermissions: resolveUserPermissions(req.user),
+            adminDepartment: req.user.adminDepartment || "",
+            adminTitle: req.user.adminTitle || "",
+          }
+        : {}),
     },
   });
 });

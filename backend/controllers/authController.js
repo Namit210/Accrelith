@@ -32,6 +32,10 @@ export const getCookieOptions = (req) => {
   };
 };
 
+import {
+  resolveUserPermissions,
+} from "../middleware/authMiddleware.js";
+
 const sanitizeUser = (user) => ({
   id: user._id,
   name: user.name,
@@ -40,6 +44,14 @@ const sanitizeUser = (user) => ({
   isEmailVerified: Boolean(user.isEmailVerified),
   customerType: user.customerType || "individual",
   onboardingCompleted: Boolean(user.onboardingCompleted),
+  ...(user.role === "admin"
+    ? {
+        adminAccessLevel: user.adminAccessLevel || "super_admin",
+        adminPermissions: resolveUserPermissions(user),
+        adminDepartment: user.adminDepartment || "",
+        adminTitle: user.adminTitle || "",
+      }
+    : {}),
 });
 
 // CHECK EMAIL AVAILABILITY (for onboarding step validation)

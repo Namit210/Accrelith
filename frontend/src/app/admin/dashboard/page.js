@@ -10,6 +10,7 @@ import {
   FileBarChart2,
   FilePlus2,
   FolderOpen,
+  Globe,
   LayoutDashboard,
   Receipt,
   ShieldAlert,
@@ -32,6 +33,7 @@ import AdminReportsAuditPanel from "@/components/reports/AdminReportsAuditPanel"
 import AdminTransactionsPanel from "@/components/admin/AdminTransactionsPanel";
 import AdminDistributionPanel from "@/components/admin/AdminDistributionPanel";
 import AdminTokenSeriesPanel from "@/components/AdminTokenSeriesPanel";
+import AdminCmsPanel from "@/components/cms/AdminCmsPanel";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { apiFetch } from "@/lib/api";
@@ -114,6 +116,10 @@ const TAB_META = {
   reports: {
     title: "Reports & Audit Logs",
     subtitle: "Operational reporting and immutable platform audit events.",
+  },
+  cms: {
+    title: "Website CMS & Content Management",
+    subtitle: "Dynamically manage all 10 public pages, media, services, blog, careers, partners, reviews, FAQs & roles.",
   },
 };
 
@@ -356,8 +362,9 @@ export default function AdminDashboard() {
       ],
     },
     {
-      label: "Governance",
+      label: "Governance & CMS",
       items: [
+        { id: "cms", label: "Website CMS", icon: Globe },
         { id: "investors", label: "Investors", icon: UserCheck, badge: INITIAL_INVESTORS.length },
         { id: "users", label: "Users", icon: Users, badge: users.length },
         { id: "reports", label: "Reports & Audit", icon: FileBarChart2 },
@@ -569,6 +576,12 @@ export default function AdminDashboard() {
           {activeTab === "reports" && (
             <section role="tabpanel" aria-labelledby="portal-tab-reports">
               <AdminReportsAuditPanel overview={overview} currentUser={user} />
+            </section>
+          )}
+
+          {activeTab === "cms" && (
+            <section role="tabpanel" aria-labelledby="portal-tab-cms">
+              <AdminCmsPanel />
             </section>
           )}
 

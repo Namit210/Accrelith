@@ -8,6 +8,7 @@ import dealRoutes from "./routes/dealRoutes.js";
 import documentRoutes from "./routes/documentRoutes.js";
 import portalRoutes from "./routes/portalRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
+import cmsRoutes from "./routes/cmsRoutes.js";
 import {
   attachCorrelationId,
   notFoundHandler,
@@ -19,16 +20,20 @@ const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(attachCorrelationId);
-app.use(
-  express.json({
-    limit: "100kb",
-    verify: (req, _res, buf) => {
-      if (req.originalUrl?.includes("/payments/razorpay/webhook")) {
-        req.rawBody = buf;
-      }
-    },
-  })
-);
+const standardJsonParser = express.json({
+  limit: "100kb",
+  verify: (req, _res, buf) => {
+    if (req.originalUrl?.includes("/payments/razorpay/webhook")) {
+      req.rawBody = buf;
+    }
+  },
+});
+app.use((req, res, next) => {
+  if (req.method === "POST" && req.path === "/api/admin/cms/media/upload") {
+    return next();
+  }
+  return standardJsonParser(req, res, next);
+});
 
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
   .split(",")
@@ -85,6 +90,7 @@ app.use("/api/deals", dealRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api", portalRoutes);
 app.use("/api", paymentRoutes);
+app.use("/api", cmsRoutes);
 
 // 404 & central error handler
 app.use(notFoundHandler);

@@ -109,6 +109,38 @@ const userSchema = new mongoose.Schema(
       default: "investor",
     },
 
+    adminAccessLevel: {
+      type: String,
+      enum: [
+        "super_admin",
+        "content_editor",
+        "hr_manager",
+        "marketing_manager",
+        "compliance_editor",
+        "viewer",
+      ],
+      default: "super_admin",
+    },
+
+    adminPermissions: {
+      type: [String],
+      default: undefined,
+    },
+
+    adminDepartment: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: "",
+    },
+
+    adminTitle: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: "",
+    },
+
     isEmailVerified: {
       type: Boolean,
       default: false,

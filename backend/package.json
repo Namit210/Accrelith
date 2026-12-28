@@ -10,7 +10,8 @@
     "seed:documents": "node seedDocuments.js",
     "seed:users": "node seedDemoUsers.js",
     "seed:servicing": "node seedServicing.js",
-    "seed:all": "node seedDeals.js && node seedDocuments.js && node seedDemoUsers.js && node seedServicing.js",
+    "seed:cms": "node seedCms.js",
+    "seed:all": "node seedDeals.js && node seedDocuments.js && node seedDemoUsers.js && node seedServicing.js && node seedCms.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "keywords": [],
