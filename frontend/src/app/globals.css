@@ -2,13 +2,22 @@
 
 :root {
   --background: #faf9fd;
+  --surface: #ffffff;
+  --surface-variant: #f5f1ff;
   --foreground: #141416;
-  --brand-violet: #623cea;
+  --brand-violet: #6d4aff;
   --brand-violet-deep: #4b29d6;
+  --brand-violet-mid: #5e3bee;
+  --brand-violet-bright: #8b6dff;
   --brand-lavender-soft: #f2ecff;
+  --brand-lavender-glow: #e7dcff;
   --brand-ink: #141416;
   --brand-muted: #5c5f66;
-  --brand-border: #e6e6eb;
+  --brand-border: #ececf1;
+  --brand-amber: #f59e0b;
+  --brand-emerald: #10b981;
+  --brand-sky: #0ea5e9;
+  --brand-rose: #e11d48;
 }
 
 @theme inline {
@@ -27,6 +36,7 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-roboto), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
 }
 
 h1,
@@ -37,7 +47,7 @@ h3 {
 }
 
 :where(a:any-link, button, input, select, textarea):focus-visible {
-  outline: 3px solid #623cea;
+  outline: 3px solid #6d4aff;
   outline-offset: 2px;
 }
 
@@ -66,8 +76,275 @@ h3 {
   font-weight: 500;
 }
 
+/* =====================================================================
+   Material UI 3 Inspired Shining Tactile Buttons (Features Violet Theme)
+   ===================================================================== */
+.btn-m3-primary,
+.btn-m3-navy,
+.btn-m3-razorpay,
+.btn-m3-bronze,
+.btn-m3-tonal,
+.btn-m3-outlined {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    box-shadow 180ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    color 180ms cubic-bezier(0.2, 0, 0, 1),
+    translate 180ms cubic-bezier(0.2, 0, 0, 1),
+    scale 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.btn-m3-primary:disabled,
+.btn-m3-navy:disabled,
+.btn-m3-razorpay:disabled,
+.btn-m3-bronze:disabled,
+.btn-m3-tonal:disabled,
+.btn-m3-outlined:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-m3-primary:hover,
+.btn-m3-navy:hover,
+.btn-m3-razorpay:hover,
+.btn-m3-bronze:hover {
+  translate: 0 -1px;
+}
+
+.btn-m3-primary:active,
+.btn-m3-navy:active,
+.btn-m3-razorpay:active,
+.btn-m3-bronze:active,
+.btn-m3-tonal:active,
+.btn-m3-outlined:active {
+  translate: 0 0;
+  scale: 0.97;
+}
+
+/* Specular light sheen sweep on hover/focus (compositor-only transform) */
+.btn-m3-primary::before,
+.btn-m3-navy::before,
+.btn-m3-razorpay::before,
+.btn-m3-bronze::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgba(255, 255, 255, 0.36) 48%,
+    rgba(255, 255, 255, 0.1) 62%,
+    transparent 82%
+  );
+  transform: translateX(-125%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-m3-primary:hover::before,
+  .btn-m3-primary:focus-visible::before,
+  .btn-m3-navy:hover::before,
+  .btn-m3-navy:focus-visible::before,
+  .btn-m3-razorpay:hover::before,
+  .btn-m3-razorpay:focus-visible::before,
+  .btn-m3-bronze:hover::before,
+  .btn-m3-bronze:focus-visible::before {
+    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateX(125%);
+  }
+}
+
+.btn-m3-primary {
+  background: linear-gradient(135deg, #7c5cff 0%, #5e3bee 55%, #4b29d6 100%);
+  color: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(20, 20, 22, 0.14),
+    0 8px 20px -4px rgba(109, 74, 255, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.btn-m3-primary:hover {
+  box-shadow:
+    0 3px 8px rgba(20, 20, 22, 0.16),
+    0 12px 26px -4px rgba(109, 74, 255, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+
+.btn-m3-navy {
+  background: linear-gradient(135deg, #272730 0%, #141416 100%);
+  color: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(20, 20, 22, 0.18),
+    0 6px 16px -4px rgba(20, 20, 22, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.btn-m3-navy:hover {
+  box-shadow:
+    0 3px 8px rgba(20, 20, 22, 0.22),
+    0 10px 22px -4px rgba(20, 20, 22, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.btn-m3-razorpay {
+  background: linear-gradient(135deg, #6d4aff 0%, #4f46e5 52%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow:
+    0 1px 3px rgba(20, 20, 22, 0.18),
+    0 8px 24px -4px rgba(94, 59, 238, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.btn-m3-razorpay:hover {
+  box-shadow:
+    0 3px 10px rgba(20, 20, 22, 0.22),
+    0 14px 28px -4px rgba(94, 59, 238, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.46);
+}
+
+.btn-m3-bronze {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(20, 20, 22, 0.12),
+    0 6px 18px -4px rgba(245, 158, 11, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.btn-m3-tonal {
+  background-color: #f2ecff;
+  color: #4b29d6;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.btn-m3-tonal:hover {
+  background-color: #e6dcff;
+  box-shadow: 0 4px 12px -2px rgba(109, 74, 255, 0.24);
+}
+
+.btn-m3-outlined {
+  background-color: #ffffff;
+  color: #141416;
+  border: 1px solid #e2e2ea;
+  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04);
+}
+
+.btn-m3-outlined:hover {
+  background-color: #f7f4ff;
+  border-color: #6d4aff;
+  color: #4b29d6;
+  box-shadow: 0 4px 14px -4px rgba(109, 74, 255, 0.22);
+}
+
+/* Elevated Material Surface Card + Hover Lift */
+.m3-card {
+  background-color: #ffffff;
+  border: 1px solid #e8e6f0;
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 3px rgba(20, 20, 22, 0.04),
+    0 8px 24px -10px rgba(94, 59, 238, 0.08);
+  transition:
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .m3-card-interactive:hover {
+    translate: 0 -3px;
+    border-color: #d6c9ff;
+    box-shadow:
+      0 6px 18px rgba(20, 20, 22, 0.06),
+      0 18px 34px -14px rgba(94, 59, 238, 0.2);
+  }
+
+  @keyframes tab-panel-in {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+      scale: 0.992;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  /* Triggers smooth entrance every time a tab panel mounts/switches */
+  [role="tabpanel"] {
+    animation: tab-panel-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes progress-shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(220%);
+    }
+  }
+
+  .progress-shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 100%
+    );
+    animation: progress-shimmer 2.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes nav-pill-pop {
+    from {
+      scale: 0.96;
+    }
+    to {
+      scale: 1;
+    }
+  }
+
+  .nav-active-pill {
+    animation: nav-pill-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
 .deal-card {
   position: relative;
+  transition:
+    translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deal-card:hover {
+    translate: 0 -4px;
+    border-color: #cfc0ff;
+    box-shadow: 0 18px 36px -14px rgba(94, 59, 238, 0.22);
+  }
 }
 
 .deal-card a.card-link::after {
@@ -78,7 +355,7 @@ h3 {
 }
 
 .deal-card:has(a.card-link:focus-visible) {
-  outline: 3px solid #623cea;
+  outline: 3px solid #6d4aff;
   outline-offset: 2px;
 }
 
@@ -98,8 +375,171 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(20, 20, 22, 0.45);
-  backdrop-filter: blur(2px);
+  background-color: rgba(20, 16, 40, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+/* Minimal responsive container-query data tables */
+.dash-table-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.dash-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.dash-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background-color: #faf8ff;
+}
+
+.dash-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background-color: #ffffff;
+}
+
+.dash-table tbody tr {
+  transition: background-color 140ms ease;
+}
+
+.dash-table tbody tr:hover td,
+.dash-table tbody tr:hover th {
+  background-color: #f6f3ff;
+}
+
+@container (width < 600px) {
+  .dash-table,
+  .dash-table thead,
+  .dash-table tbody,
+  .dash-table tr,
+  .dash-table th,
+  .dash-table td {
+    display: block;
+  }
+
+  .dash-table thead {
+    display: none;
+  }
+
+  .dash-table tbody tr {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid #f0edf7;
+  }
+
+  .dash-table tbody th {
+    position: static;
+    padding: 0 0 0.5rem 0;
+    background: transparent;
+  }
+
+  .dash-table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .dash-table tbody td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #757882;
+    text-align: left;
+  }
+}
+
+/* Native dialog & floating toast enter animations */
+.dash-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes dash-dialog-in {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+      scale: 0.975;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  .dash-dialog[open] {
+    animation: dash-dialog-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes toast-float-in {
+    from {
+      opacity: 0;
+      translate: 22px 14px;
+      scale: 0.95;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+
+  @keyframes toast-countdown {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  .toast-float {
+    animation: toast-float-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .toast-progress {
+    animation-name: toast-countdown;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+}
+
+/* Subtle horizontal scrollbar hiding for single-row tablists */
+.dash-tablist {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dash-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.dash-tab {
+  position: relative;
+  flex: none;
+}
+
+.dash-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2.5px solid #5e3bee;
+  border-radius: 9999px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -121,7 +561,6 @@ dialog::backdrop {
     animation-delay: var(--hero-delay, 0ms);
   }
 
-  /* Native CSS Scroll-Driven Reveal (Chrome, Edge, Firefox, Safari 26+) */
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes accrelith-scroll-reveal {
       from {
@@ -183,7 +622,6 @@ dialog::backdrop {
     }
   }
 
-  /* IntersectionObserver Fallback for browsers without animation-timeline: view() */
   .reveal-fallback-pending {
     opacity: 0;
     translate: 0 28px;

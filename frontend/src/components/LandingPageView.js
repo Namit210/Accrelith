@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AccrelithLogo from "@/components/AccrelithLogo";
+import RoleJourneyGuide from "@/components/RoleJourneyGuide";
 
 const PERSONA_CARDS = [
   {
@@ -314,6 +315,9 @@ export default function LandingPageView() {
           <span>HTTP-Only Sessions</span>
         </div>
       </section>
+
+      {/* 2B. INTERACTIVE INVESTOR / BORROWER TUTORIAL GUIDE */}
+      <RoleJourneyGuide />
 
       {/* 3. HOW ACCRELITH WORKS */}
       <section className="bg-white px-6 py-20">

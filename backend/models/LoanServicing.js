@@ -165,6 +165,16 @@ const repaymentItemSchema = new mongoose.Schema(
     },
     verifiedByName: { type: String, trim: true, default: "" },
     verifiedAt: { type: Date, default: null },
+    distributionStatus: {
+      type: String,
+      enum: ["pending", "partial", "distributed"],
+      default: "pending",
+    },
+    distributedAmount: { type: Number, default: 0, min: 0 },
+    platformFeeTotal: { type: Number, default: 0, min: 0 },
+    distributedAt: { type: Date, default: null },
+    distributedByName: { type: String, trim: true, default: "" },
+    distributionBatchId: { type: String, trim: true, default: "" },
   },
   { timestamps: false }
 );
@@ -433,6 +443,21 @@ const loanServicingSchema = new mongoose.Schema(
       enum: LOAN_SERVICING_STATUSES,
       default: "active",
       index: true,
+    },
+
+    servicingFeePercent: {
+      type: Number,
+      default: () => {
+        const val = Number(process.env.PLATFORM_SERVICING_FEE_PERCENT ?? 1.5);
+        return Number.isFinite(val) && val >= 0 && val <= 25 ? val : 1.5;
+      },
+      min: 0,
+      max: 25,
+    },
+
+    autoDistributePayouts: {
+      type: Boolean,
+      default: false,
     },
 
     summaryNotes: { type: String, trim: true, maxlength: 2000, default: "" },

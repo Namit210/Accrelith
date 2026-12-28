@@ -24,8 +24,39 @@ const investmentSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["simulated"],
+      enum: ["simulated", "pending_payment", "confirmed", "failed", "refunded"],
       default: "simulated",
+    },
+
+    paymentProvider: {
+      type: String,
+      enum: ["simulated", "razorpay", "razorpay_sandbox"],
+      default: "simulated",
+    },
+
+    paymentTransaction: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "PaymentTransaction",
+      default: null,
+    },
+
+    razorpayOrderId: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+
+    razorpayPaymentId: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+
+    currency: {
+      type: String,
+      default: "USD",
+      uppercase: true,
+      trim: true,
     },
 
     note: {

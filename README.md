@@ -34,7 +34,8 @@ CrediFi/
 │       └── lib/                  # Centralized apiFetch & formatters
 ├── docs/
 │   ├── ARCHITECTURE.md           # System architecture & API contract summary
-│   └── TRACEABILITY.md           # PRD Requirement-to-Test traceability matrix
+│   ├── TRACEABILITY.md           # PRD Requirement-to-Test traceability matrix
+│   └── USER_JOURNEYS.md          # Investor, Borrower, Admin journeys & Razorpay guide
 └── README.md
 ```
 
@@ -112,6 +113,12 @@ cd frontend
 npm run lint
 npm run build
 ```
+
+## Razorpay Payments & Documentation
+
+Accrelith now includes **Razorpay Checkout integration** for investor deal allocations, borrower loan repayments, admin refunds, and investor payouts (with automatic Sandbox fallback when API keys are omitted in development), plus a unified Material UI–inspired sidebar across all three portals.
+
+See **[docs/USER_JOURNEYS.md](docs/USER_JOURNEYS.md)** for full step-by-step walkthroughs of the **Investor**, **Borrower**, and **Admin** journeys and Razorpay setup instructions.
 
 ## Key API Endpoints
 

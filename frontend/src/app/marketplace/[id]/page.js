@@ -3,8 +3,24 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  CreditCard,
+  FolderOpen,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import RazorpayCheckoutModal from "@/components/payments/RazorpayCheckoutModal";
+import { StatusPill } from "@/components/dashboard/DashboardPrimitives";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
+import {
+  downloadTransactionReceipt,
+  formatMoneyByCurrency,
+  openLiveRazorpayCheckout,
+} from "@/lib/razorpay";
 import {
   calculateFundingProgress,
   formatAssetType,
@@ -16,6 +32,7 @@ function DealDetailsContent() {
   const { id } = useParams();
   const searchParams = useSearchParams();
   const { user } = useAuth();
+  const toast = useToast();
 
   const rawReturnTo = searchParams.get("returnTo");
   const backHref =
@@ -24,25 +41,37 @@ function DealDetailsContent() {
       : "/marketplace";
 
   const [deal, setDeal] = useState(null);
+  const [paymentConfig, setPaymentConfig] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [errorStatus, setErrorStatus] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Simulated investment state
+  // Investment widget state
   const [investAmount, setInvestAmount] = useState("");
   const [investNote, setInvestNote] = useState("");
+  const [checkoutCurrency, setCheckoutCurrency] = useState("INR");
   const [investing, setInvesting] = useState(false);
-  const [investFeedback, setInvestFeedback] = useState({ type: "", message: "" });
+  const [startingRazorpay, setStartingRazorpay] = useState(false);
+  const [sandboxOrder, setSandboxOrder] = useState(null);
+  const [verifyingPayment, setVerifyingPayment] = useState(false);
+  const [lastReceiptTx, setLastReceiptTx] = useState(null);
 
   useEffect(() => {
     if (!id) return;
     let active = true;
-    apiFetch(`/deals/${id}`)
-      .then((data) => {
+    Promise.all([
+      apiFetch(`/deals/${id}`),
+      apiFetch("/payments/config").catch(() => null),
+    ])
+      .then(([data, cfg]) => {
         if (!active) return;
         setDeal(data.deal);
         setInvestAmount(String(data.deal?.minimumInvestment || 100));
+        if (cfg) {
+          setPaymentConfig(cfg);
+          setCheckoutCurrency(cfg.currency || "INR");
+        }
         setError("");
         setErrorStatus(0);
       })
@@ -60,11 +89,121 @@ function DealDetailsContent() {
     };
   }, [id, reloadKey]);
 
-  function handleRetry() {
-    setLoading(true);
-    setError("");
-    setErrorStatus(0);
-    setReloadKey((k) => k + 1);
+  async function handleRazorpayInvest() {
+    if (!deal) return;
+    setStartingRazorpay(true);
+    setLastReceiptTx(null);
+
+    try {
+      const res = await apiFetch("/payments/razorpay/order", {
+        method: "POST",
+        body: JSON.stringify({
+          type: "investment",
+          dealId: deal._id,
+          amount: Number(investAmount),
+          currency: checkoutCurrency,
+          note: investNote,
+        }),
+      });
+
+      const order = res.order;
+      if (order.isLive) {
+        await openLiveRazorpayCheckout({
+          order,
+          onSuccess: async (rzpResp) => {
+            try {
+              const verifyRes = await apiFetch("/payments/razorpay/verify", {
+                method: "POST",
+                body: JSON.stringify({
+                  razorpay_order_id: rzpResp.razorpay_order_id,
+                  razorpay_payment_id: rzpResp.razorpay_payment_id,
+                  razorpay_signature: rzpResp.razorpay_signature,
+                }),
+              });
+              applyVerifiedInvestment(verifyRes);
+            } catch (err) {
+              toast.error(err.message || "Payment verification failed", { title: "Verification failed" });
+            }
+          },
+          onFailure: async (reason) => {
+            await apiFetch("/payments/razorpay/failure", {
+              method: "POST",
+              body: JSON.stringify({ razorpay_order_id: order.orderId, reason }),
+            }).catch(() => {});
+            toast.error(reason, { title: "Payment failed" });
+          },
+          onDismiss: () => {
+            toast.warning("Razorpay checkout closed before completion.", { title: "Checkout cancelled" });
+          },
+        });
+      } else {
+        setSandboxOrder(order);
+      }
+    } catch (err) {
+      toast.error(err.message || "Could not create Razorpay order", { title: "Order error" });
+    } finally {
+      setStartingRazorpay(false);
+    }
+  }
+
+  function applyVerifiedInvestment(verifyRes) {
+    if (verifyRes.deal) {
+      setDeal((prev) =>
+        prev
+          ? {
+              ...prev,
+              fundedAmount: verifyRes.deal.fundedAmount,
+              status: verifyRes.deal.status,
+            }
+          : prev
+      );
+    }
+    setInvestNote("");
+    setLastReceiptTx(verifyRes.transaction || null);
+    const unitsText =
+      verifyRes.simulatedUnits !== null && verifyRes.simulatedUnits !== undefined
+        ? ` (≈ ${formatUnits(verifyRes.simulatedUnits)} ${verifyRes.tokenSeries?.symbol || "units"})`
+        : "";
+    toast.success(
+      `${formatCurrency(verifyRes.transaction?.dealAmount || 0)} allocated${unitsText}. Receipt ${verifyRes.transaction?.receipt || ""}.`,
+      { title: "Payment verified!" }
+    );
+  }
+
+  async function handleSandboxConfirm(method) {
+    if (!sandboxOrder) return;
+    setVerifyingPayment(true);
+    try {
+      const verifyRes = await apiFetch("/payments/razorpay/verify", {
+        method: "POST",
+        body: JSON.stringify({
+          razorpay_order_id: sandboxOrder.orderId,
+          sandboxConfirm: true,
+          method,
+        }),
+      });
+      setSandboxOrder(null);
+      applyVerifiedInvestment(verifyRes);
+    } catch (err) {
+      toast.error(err.message || "Payment verification failed", { title: "Verification failed" });
+    } finally {
+      setVerifyingPayment(false);
+    }
+  }
+
+  async function handleSandboxFailure(reason) {
+    if (!sandboxOrder) return;
+    setVerifyingPayment(true);
+    try {
+      await apiFetch("/payments/razorpay/failure", {
+        method: "POST",
+        body: JSON.stringify({ razorpay_order_id: sandboxOrder.orderId, reason }),
+      });
+      setSandboxOrder(null);
+      toast.error(reason, { title: "Checkout declined" });
+    } finally {
+      setVerifyingPayment(false);
+    }
   }
 
   async function handleSimulateInvest(e) {
@@ -72,7 +211,7 @@ function DealDetailsContent() {
     if (!deal) return;
 
     setInvesting(true);
-    setInvestFeedback({ type: "", message: "" });
+    setLastReceiptTx(null);
 
     try {
       const res = await apiFetch("/investor/investments", {
@@ -83,7 +222,6 @@ function DealDetailsContent() {
           note: investNote,
         }),
       });
-
       setDeal((prev) =>
         prev
           ? {
@@ -98,20 +236,12 @@ function DealDetailsContent() {
         res.simulatedUnits !== null && res.simulatedUnits !== undefined
           ? ` (≈ ${formatUnits(res.simulatedUnits)} simulated units)`
           : "";
-
-      setInvestFeedback({
-        type: "success",
-        message: `Simulated allocation of ${formatCurrency(
-          res.investment.amount
-        )}${unitsText} recorded! Updated funding: ${formatCurrency(
-          res.deal.fundedAmount
-        )} of ${formatCurrency(res.deal.targetAmount)}.`,
-      });
+      toast.success(
+        `Simulated allocation of ${formatCurrency(res.investment.amount)}${unitsText} recorded.`,
+        { title: "Allocation recorded" }
+      );
     } catch (err) {
-      setInvestFeedback({
-        type: "error",
-        message: err.message || "Simulated allocation failed",
-      });
+      toast.error(err.message || "Simulated allocation failed", { title: "Allocation failed" });
     } finally {
       setInvesting(false);
     }
@@ -119,43 +249,29 @@ function DealDetailsContent() {
 
   if (loading) {
     return (
-      <main className="flex-1 bg-slate-50 px-6 py-10">
+      <main className="flex-1 bg-[#faf9fd] px-6 py-10">
         <div className="mx-auto max-w-5xl space-y-6">
-          <p role="status" aria-live="polite" className="text-sm text-slate-600">
-            Loading deal details...
-          </p>
-          <div className="h-96 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+          <p role="status" className="text-sm text-[#757882]">Loading deal details...</p>
+          <div className="m3-card h-96 animate-pulse" />
         </div>
       </main>
     );
   }
 
   if (error || !deal) {
-    const isNotFound = errorStatus === 404 || errorStatus === 400 || !deal;
     return (
-      <main className="flex-1 bg-slate-50 px-6 py-10">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">
-            {isNotFound && errorStatus !== 0 && errorStatus < 500
-              ? "Deal Not Found"
-              : "Unable to Load Deal"}
-          </h1>
-          <p role="alert" className="mt-3 text-sm text-red-700">
-            {error || "The requested deal could not be found or is unavailable."}
+      <main className="flex-1 bg-[#faf9fd] px-6 py-10">
+        <div className="m3-card mx-auto max-w-3xl p-8">
+          <h1 className="text-2xl font-semibold text-[#141416]">Deal Not Found</h1>
+          <p role="alert" className="mt-3 text-sm text-[#b91c1c]">
+            {error || "The requested deal could not be found."}
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href={backHref}
-              className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
-            >
+          <div className="mt-6 flex gap-3">
+            <Link href={backHref} className="btn-m3-primary px-5 py-2.5 text-sm">
               Back to Marketplace
             </Link>
             {(errorStatus === 0 || errorStatus >= 500) && (
-              <button
-                type="button"
-                onClick={handleRetry}
-                className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
+              <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="btn-m3-outlined px-5 py-2.5 text-sm">
                 Retry
               </button>
             )}
@@ -167,276 +283,140 @@ function DealDetailsContent() {
 
   const progress = calculateFundingProgress(deal.fundedAmount, deal.targetAmount);
   const remainingCapacity = Math.max(0, deal.targetAmount - deal.fundedAmount);
+  const usdToInr = paymentConfig?.usdToInrRate || 84;
+  const previewChargeAmount =
+    checkoutCurrency === "INR" ? Number(investAmount || 0) * usdToInr : Number(investAmount || 0);
 
   return (
-    <main className="flex-1 bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#f5f1ff_35%,_#faf9fd_85%)] px-6 py-10">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <Link
-            href={backHref}
-            className="text-sm font-medium text-[#5e3bee] hover:underline"
-          >
-            ← Back to Marketplace
+    <main className="flex-1 bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#faf9fd_48%)] px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-5xl space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href={backHref} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4b29d6] hover:underline">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to Marketplace
           </Link>
 
-          <Link
-            href={`/marketplace/${deal._id}/data-room`}
-            className="rounded-full border border-[#e2e2ea] bg-white px-4 py-2 text-sm font-medium text-[#141416] hover:bg-[#f7f5fc]"
-          >
-            Open Deal Data Room →
+          <Link href={`/marketplace/${deal._id}/data-room`} className="btn-m3-outlined px-4 py-2 text-xs font-medium">
+            <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+            Open Data Room
           </Link>
         </div>
 
-        <article className="rounded-3xl border border-[#ececf1] bg-white p-8 shadow-[0_14px_40px_rgba(20,20,22,0.05)]">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+        <article className="m3-card p-4 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-mono text-sm font-semibold text-[#5e3bee]">
                 {deal.dealCode}
               </span>
-              <span className="rounded-full bg-[#f2ecff] px-3 py-1 text-xs font-medium text-[#4b29d6]">
-                {formatAssetType(deal.assetType)}
-              </span>
+              <StatusPill tone="teal">{formatAssetType(deal.assetType)}</StatusPill>
             </div>
-
-            <span className="rounded-full bg-[#e8f6ee] px-4 py-1 text-sm font-medium capitalize text-[#16794c]">
+            <StatusPill tone={deal.status === "open" ? "green" : "neutral"} className="capitalize">
               {deal.status}
-            </span>
+            </StatusPill>
           </div>
 
-          <h1 className="mt-5 text-3xl font-semibold text-[#141416]">{deal.title}</h1>
-          <p className="mt-2 text-[#5c5f66]">{deal.location}</p>
-          <p className="mt-6 leading-7 text-[#4b4e57]">{deal.description}</p>
+          <h1 className="mt-4 text-2xl font-semibold text-[#141416] sm:text-3xl">{deal.title}</h1>
+          <p className="mt-1.5 text-sm text-[#5c5f66]">{deal.location} · {deal.borrowerName}</p>
+          <p className="mt-5 leading-7 text-[#3f4e5a]">{deal.description}</p>
 
-          {/* Financial Terms */}
-          <section aria-label="Deal financial terms" className="mt-10">
-            <h2 className="text-lg font-semibold text-[#141416]">Key Terms & Metrics</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="rounded-2xl bg-[linear-gradient(135deg,_#6d4aff_0%,_#4b29d6_100%)] p-5 text-white">
-                <p className="text-xs font-medium text-white/80">
-                  Target APY (Illustrative)
-                </p>
-                <p className="mt-2 text-3xl font-semibold">{deal.targetAPY}%</p>
-                <p className="mt-1.5 text-xs text-white/80">
-                  Stated annualized target yield; illustrative and not guaranteed.
-                </p>
-              </div>
+          {/* Terms Grid */}
+          <section aria-label="Deal financial terms" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="rounded-2xl bg-[linear-gradient(135deg,_#7c5cff_0%,_#141416_100%)] p-5 text-white shadow-[0_12px_26px_-10px_rgba(20,20,22,0.45)]">
+              <p className="text-xs font-medium text-white/80">Target APY (Illustrative)</p>
+              <p className="mt-2 text-3xl font-semibold tabular-nums">{deal.targetAPY}%</p>
+              <p className="mt-1 text-xs text-white/75">Annualized stated target</p>
+            </div>
 
-              <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
-                <p className="text-xs font-medium text-[#5c5f66]">Loan Term</p>
-                <p className="mt-2 text-2xl font-semibold text-[#141416]">
-                  {deal.durationMonths} months
-                </p>
-                <p className="mt-1.5 text-xs text-[#757882]">
-                  Scheduled duration from origination to maturity.
-                </p>
-              </div>
+            <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+              <p className="text-xs font-medium text-[#757882]">Loan Term</p>
+              <p className="mt-2 text-2xl font-semibold text-[#141416]">{deal.durationMonths} mo</p>
+            </div>
 
-              <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
-                <p className="text-xs font-medium text-[#5c5f66]">
-                  Minimum Allocation
-                </p>
-                <p className="mt-2 text-2xl font-semibold text-[#141416]">
-                  {formatCurrency(deal.minimumInvestment)}
-                </p>
-                <p className="mt-1.5 text-xs text-[#757882]">
-                  Minimum illustrative participation ticket (USD).
-                </p>
-              </div>
+            <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+              <p className="text-xs font-medium text-[#757882]">Minimum Ticket</p>
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-[#141416]">
+                {formatCurrency(deal.minimumInvestment)}
+              </p>
+            </div>
 
-              <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
-                <p className="text-xs font-medium text-[#5c5f66]">
-                  Loan-to-Value (LTV)
-                </p>
-                <p className="mt-2 text-2xl font-semibold text-[#141416]">
-                  {deal.LTV}%
-                </p>
-                <p className="mt-1.5 text-xs text-[#757882]">
-                  Loan principal divided by underlying collateral valuation.
-                </p>
-              </div>
+            <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+              <p className="text-xs font-medium text-[#757882]">Loan-to-Value (LTV)</p>
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-[#141416]">{deal.LTV}%</p>
+            </div>
 
-              <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
-                <p className="text-xs font-medium text-[#5c5f66]">Target Raise</p>
-                <p className="mt-2 text-2xl font-semibold text-[#141416]">
-                  {formatCurrency(deal.targetAmount)}
-                </p>
-                <p className="mt-1.5 text-xs text-[#757882]">
-                  Total target facility size in USD.
-                </p>
-              </div>
+            <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+              <p className="text-xs font-medium text-[#757882]">Target Raise</p>
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-[#141416]">
+                {formatCurrency(deal.targetAmount)}
+              </p>
+            </div>
 
-              <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
-                <p className="text-xs font-medium text-[#5c5f66]">Funded Amount</p>
-                <p className="mt-2 text-2xl font-semibold text-[#141416]">
-                  {formatCurrency(deal.fundedAmount)}
-                </p>
-                <p className="mt-1.5 text-xs text-[#757882]">
-                  Illustrative committed amount to date (USD).
-                </p>
-              </div>
+            <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+              <p className="text-xs font-medium text-[#757882]">Funded So Far</p>
+              <p className="mt-2 text-2xl font-semibold tabular-nums text-[#4b29d6]">
+                {formatCurrency(deal.fundedAmount)}
+              </p>
             </div>
           </section>
 
-          <section aria-label="Funding progress" className="mt-10">
+          {/* Funding Bar */}
+          <section className="mt-8">
             <div className="flex justify-between text-sm">
               <h2 className="font-semibold text-[#141416]">Funding Progress</h2>
-              <span className="font-semibold text-[#141416]">
-                {progress.toFixed(0)}%
-              </span>
+              <span className="font-semibold tabular-nums text-[#4b29d6]">{progress.toFixed(0)}%</span>
             </div>
-
-            <div className="mt-3 h-3 overflow-hidden rounded-full bg-[#efeafd]">
+            <div className="mt-2.5 h-3 overflow-hidden rounded-full bg-[#efeafd]">
               <div
-                className="h-full rounded-full bg-[#6d4aff]"
+                className="progress-shine h-full rounded-full bg-[linear-gradient(90deg,_#5e3bee_0%,_#8b6dff_100%)]"
                 style={{ width: `${progress}%` }}
               />
             </div>
-
-            <div className="mt-3 flex justify-between text-xs text-[#5c5f66]">
+            <div className="mt-2 flex justify-between text-xs text-[#757882] tabular-nums">
               <span>{formatCurrency(deal.fundedAmount)} funded</span>
-              <span>{formatCurrency(deal.targetAmount)} target</span>
+              <span>{formatCurrency(remainingCapacity)} remaining</span>
             </div>
           </section>
 
-          {/* Demo Token Series (Visible Only After Admin Confirmation) */}
-          {deal.tokenSeries && (
-            <section
-              aria-label="Demo token series simulation"
-              className="mt-10 rounded-3xl border border-[#d6c9ff] bg-[#faf8ff] p-6"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#5e3bee]">
-                      {deal.tokenSeries.seriesCode}
-                    </span>
-                    <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-xs font-medium text-[#141416]">
-                      {deal.tokenSeries.symbol}
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                        deal.tokenSeries.status === "paused"
-                          ? "bg-[#fff4e5] text-[#9a4b00]"
-                          : "bg-[#e8f6ee] text-[#16794c]"
-                      }`}
-                    >
-                      {deal.tokenSeries.status === "paused"
-                        ? "Simulation Paused"
-                        : "Active Simulation"}
-                    </span>
-                  </div>
-                  <h2 className="mt-1.5 text-lg font-semibold text-[#141416]">
-                    Demo Token Series — {deal.tokenSeries.seriesName}
-                  </h2>
-                </div>
-
-                <span className="rounded-full bg-[#fef7e0] px-3 py-1 text-xs font-medium text-[#b06000]">
-                  Simulation Only — Not a Live Offer
-                </span>
-              </div>
-
-              <p className="mt-2 text-xs text-[#5c5f66]">
-                {deal.tokenSeries.simulationDisclaimer}
-              </p>
-
-              <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-[#ececf1] bg-white p-4">
-                  <dt className="text-xs text-[#757882]">
-                    Total Illustrative Principal
-                  </dt>
-                  <dd className="mt-1 text-xl font-semibold text-[#141416]">
-                    {formatCurrency(deal.tokenSeries.totalIllustrativePrincipal)}
-                  </dd>
-                </div>
-                <div className="rounded-2xl border border-[#ececf1] bg-white p-4">
-                  <dt className="text-xs text-[#757882]">Illustrative Unit Count</dt>
-                  <dd className="mt-1 text-xl font-semibold text-[#141416]">
-                    {formatUnits(deal.tokenSeries.unitCount)} units
-                  </dd>
-                </div>
-                <div className="rounded-2xl border border-[#ececf1] bg-white p-4">
-                  <dt className="text-xs text-[#757882]">Unit Denomination</dt>
-                  <dd className="mt-1 text-xl font-semibold text-[#5e3bee]">
-                    ${Number(deal.tokenSeries.unitDenomination).toLocaleString()} / unit
-                  </dd>
-                </div>
-              </dl>
-            </section>
-          )}
-
-          {/* Simulated Demo Allocation Widget */}
-          <section
-            aria-label="Simulated demo investment"
-            className="mt-10 rounded-3xl border border-[#e3dbfb] bg-[#f7f4ff] p-6"
-          >
+          {/* Investment Checkout Panel (Razorpay + Simulated) */}
+          <section className="mt-8 rounded-2xl border border-[#d8ccff] bg-[linear-gradient(135deg,_#f7f4ff_0%,_#ffffff_100%)] p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-[#141416]">
-                Simulated Demo Allocation
-              </h2>
-              <span className="rounded-full bg-[#fef7e0] px-3 py-0.5 text-xs font-medium text-[#b06000]">
-                Fake / Demo Only — No Real Funds
-              </span>
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-[#5e3bee]" aria-hidden="true" />
+                <h2 className="text-lg font-semibold text-[#141416]">
+                  Invest in {deal.dealCode}
+                </h2>
+              </div>
+              <StatusPill tone={paymentConfig?.isLive ? "green" : "bronze"}>
+                {paymentConfig?.isLive ? "Razorpay Live" : "Razorpay Sandbox Ready"}
+              </StatusPill>
             </div>
 
             {deal.status !== "open" || remainingCapacity <= 0 ? (
               <p className="mt-3 text-sm text-[#5c5f66]">
-                This deal is currently <strong>{deal.status}</strong> and has reached
-                its funding target. No additional simulated allocations can be placed.
+                This deal is <strong>{deal.status}</strong> and is not accepting new allocations.
               </p>
             ) : !user ? (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-sm text-[#5c5f66]">
-                  Sign in with an Investor account to place a simulated allocation (min{" "}
-                  {formatCurrency(deal.minimumInvestment)}, remaining{" "}
-                  {formatCurrency(remainingCapacity)}).
+                  Sign in as an Investor to fund via Razorpay or run a simulated demo allocation.
                 </p>
-                <Link
-                  href="/login"
-                  className="rounded-full bg-[#141416] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#2a2a30]"
-                >
+                <Link href="/login" className="btn-m3-primary px-5 py-2.5 text-sm font-semibold">
                   Sign In as Investor
                 </Link>
               </div>
             ) : user.role !== "investor" ? (
               <p className="mt-3 text-sm text-[#5c5f66]">
-                You are signed in as a <strong>{user.role}</strong>. Switch to an{" "}
-                <strong>Investor</strong> account to run simulated allocations.
+                Signed in as <strong>{user.role}</strong>. Switch to an <strong>Investor</strong> account to invest.
               </p>
             ) : (
-              <form onSubmit={handleSimulateInvest} className="mt-4 space-y-4">
-                <p className="text-sm text-[#5c5f66]">
-                  Remaining demo capacity:{" "}
-                  <strong className="text-[#141416]">
-                    {formatCurrency(remainingCapacity)}
-                  </strong>{" "}
-                  • Minimum ticket:{" "}
-                  <strong className="text-[#141416]">
-                    {formatCurrency(deal.minimumInvestment)}
-                  </strong>
-                  {deal.tokenSeries?.status === "active" && Number(investAmount) > 0 && (
-                    <>
-                      {" "}
-                      • Estimated simulated units:{" "}
-                      <strong className="text-[#4b29d6]">
-                        {formatUnits(
-                          Number(investAmount) / Number(deal.tokenSeries.unitDenomination)
-                        )}{" "}
-                        {deal.tokenSeries.symbol}
-                      </strong>
-                    </>
-                  )}
-                </p>
-
-                <div className="grid gap-4 sm:grid-cols-2">
+              <form onSubmit={handleSimulateInvest} className="mt-5 space-y-4">
+                <div className="grid gap-4 sm:grid-cols-3">
                   <div>
-                    <label
-                      htmlFor="sim-invest-amount"
-                      className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
-                    >
-                      Simulated Allocation Amount (USD)
+                    <label htmlFor="invest-amount" className="mb-1.5 block text-xs font-medium text-[#5c5f66]">
+                      Allocation Amount (USD)
                     </label>
                     <input
-                      id="sim-invest-amount"
+                      id="invest-amount"
                       type="number"
                       min={deal.minimumInvestment}
                       max={remainingCapacity}
@@ -444,154 +424,159 @@ function DealDetailsContent() {
                       required
                       value={investAmount}
                       onChange={(e) => setInvestAmount(e.target.value)}
-                      className="w-full rounded-2xl border border-[#e2e2ea] bg-white px-3.5 py-2.5 text-sm text-[#141416]"
+                      className="w-full rounded-xl border border-[#e2e2ea] bg-white px-3.5 py-2.5 text-sm tabular-nums text-[#141416] focus:border-[#5e3bee]"
                     />
                   </div>
-
                   <div>
-                    <label
-                      htmlFor="sim-invest-note"
-                      className="mb-1.5 block text-xs font-medium text-[#5c5f66]"
+                    <label htmlFor="invest-currency" className="mb-1.5 block text-xs font-medium text-[#5c5f66]">
+                      Razorpay Currency
+                    </label>
+                    <select
+                      id="invest-currency"
+                      value={checkoutCurrency}
+                      onChange={(e) => setCheckoutCurrency(e.target.value)}
+                      className="w-full rounded-xl border border-[#e2e2ea] bg-white px-3.5 py-2.5 text-sm text-[#141416]"
                     >
+                      <option value="INR">INR (₹) — {formatMoneyByCurrency(previewChargeAmount, "INR")}</option>
+                      <option value="USD">USD ($) — {formatMoneyByCurrency(Number(investAmount || 0), "USD")}</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="invest-note" className="mb-1.5 block text-xs font-medium text-[#5c5f66]">
                       Optional Note
                     </label>
                     <input
-                      id="sim-invest-note"
+                      id="invest-note"
                       type="text"
                       maxLength={200}
                       value={investNote}
                       onChange={(e) => setInvestNote(e.target.value)}
-                      placeholder="e.g. Demo portfolio test"
-                      className="w-full rounded-2xl border border-[#e2e2ea] bg-white px-3.5 py-2.5 text-sm text-[#141416]"
+                      placeholder="Portfolio note"
+                      className="w-full rounded-xl border border-[#e2e2ea] bg-white px-3.5 py-2.5 text-sm text-[#141416]"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    deal.minimumInvestment,
-                    Math.min(5000, remainingCapacity),
-                    Math.min(25000, remainingCapacity),
-                  ]
-                    .filter((v, idx, arr) => v >= deal.minimumInvestment && arr.indexOf(v) === idx)
-                    .map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setInvestAmount(String(preset))}
-                        className="rounded-full border border-[#e2e2ea] bg-white px-3.5 py-1.5 text-xs font-medium text-[#5c5f66] hover:border-[#623cea] hover:text-[#4b29d6]"
-                      >
-                        {formatCurrency(preset)}
-                      </button>
-                    ))}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5c5f66]">
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      deal.minimumInvestment,
+                      Math.min(5000, remainingCapacity),
+                      Math.min(25000, remainingCapacity),
+                    ]
+                      .filter((v, idx, arr) => v >= deal.minimumInvestment && arr.indexOf(v) === idx)
+                      .map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setInvestAmount(String(preset))}
+                          className="btn-m3-outlined px-3 py-1 text-xs"
+                        >
+                          {formatCurrency(preset)}
+                        </button>
+                      ))}
+                  </div>
+                  {deal.tokenSeries?.status === "active" && Number(investAmount) > 0 && (
+                    <span className="font-medium text-[#4b29d6]">
+                      Est. {formatUnits(Number(investAmount) / Number(deal.tokenSeries.unitDenomination))}{" "}
+                      {deal.tokenSeries.symbol}
+                    </span>
+                  )}
                 </div>
 
-                {investFeedback.message && (
-                  <div
-                    role={investFeedback.type === "error" ? "alert" : "status"}
-                    className={`rounded-2xl border p-3.5 text-sm ${
-                      investFeedback.type === "error"
-                        ? "border-[#f6aea9] bg-[#fce8e6] text-[#c5221f]"
-                        : "border-[#ceead6] bg-white text-[#16794c]"
-                    }`}
-                  >
-                    {investFeedback.message}{" "}
-                    {investFeedback.type === "success" && (
-                      <Link
-                        href="/investor/dashboard"
-                        className="font-semibold text-[#5e3bee] underline"
+                {lastReceiptTx && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d8ccff] bg-[#f2ecff] px-3.5 py-2.5 text-xs text-[#4b29d6]">
+                    <span className="inline-flex items-center gap-1.5 font-medium">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      Receipt ready: <code className="font-mono font-semibold">{lastReceiptTx.receipt}</code>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => downloadTransactionReceipt(lastReceiptTx)}
+                        className="btn-m3-outlined px-3 py-1 text-xs"
                       >
-                        View in Portfolio →
+                        Download Receipt
+                      </button>
+                      <Link href="/investor/dashboard" className="font-semibold underline">
+                        Portfolio →
                       </Link>
-                    )}
+                    </div>
                   </div>
                 )}
 
-                <button
-                  type="submit"
-                  disabled={investing}
-                  className="rounded-full bg-[#141416] px-6 py-2.5 text-sm font-medium text-white transition hover:bg-[#2a2a30] disabled:opacity-50"
-                >
-                  {investing ? "Recording..." : "Simulate Investment (Demo)"}
-                </button>
+                <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:gap-3">
+                  <button
+                    type="button"
+                    disabled={startingRazorpay || investing}
+                    onClick={handleRazorpayInvest}
+                    className="btn-m3-razorpay w-full px-6 py-2.5 text-sm font-semibold sm:w-auto"
+                  >
+                    <CreditCard className="h-4 w-4" aria-hidden="true" />
+                    {startingRazorpay
+                      ? "Creating order..."
+                      : `Pay ${formatMoneyByCurrency(previewChargeAmount, checkoutCurrency)} with Razorpay`}
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={investing || startingRazorpay}
+                    className="btn-m3-tonal w-full px-5 py-2.5 text-sm sm:w-auto"
+                  >
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    {investing ? "Recording..." : "Simulate (No Checkout)"}
+                  </button>
+                </div>
               </form>
             )}
           </section>
 
-          <section aria-label="Asset and borrower summary" className="mt-10 border-t border-[#ececf1] pt-6">
-            <h2 className="text-lg font-semibold text-[#141416]">
-              Borrower & Collateral Overview
-            </h2>
-            <dl className="mt-4 grid gap-4 sm:grid-cols-3">
-              <div>
-                <dt className="text-xs font-medium uppercase text-[#757882]">
-                  Borrower Entity (Display)
-                </dt>
-                <dd className="mt-1 text-sm font-semibold text-[#141416]">
-                  {deal.borrowerName}
-                </dd>
+          {deal.tokenSeries && (
+            <section className="mt-8 rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-mono text-xs font-semibold text-[#5e3bee]">
+                    {deal.tokenSeries.symbol}
+                  </span>
+                  <h2 className="text-base font-semibold text-[#141416]">
+                    Demo Token Series — {deal.tokenSeries.seriesName}
+                  </h2>
+                </div>
+                <StatusPill tone="bronze">Simulation Only</StatusPill>
               </div>
-              <div>
-                <dt className="text-xs font-medium uppercase text-[#757882]">
-                  Asset Class
-                </dt>
-                <dd className="mt-1 text-sm font-semibold text-[#141416]">
-                  {formatAssetType(deal.assetType)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium uppercase text-[#757882]">
-                  Location
-                </dt>
-                <dd className="mt-1 text-sm font-semibold text-[#141416]">
-                  {deal.location}
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          {/* Diligence / Data Room CTA */}
-          <section
-            aria-label="Due diligence data room"
-            className="mt-10 rounded-3xl border border-[#ececf1] bg-[#faf9fd] p-6"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-semibold text-[#141416]">
-                  Deal Data Room & Diligence Metadata
-                </h2>
-                <p className="mt-1 text-sm text-[#5c5f66]">
-                  Inspect published loan summary, property, financial, and due-diligence
-                  document metadata. Requires an authenticated Investor, Admin, or
-                  associated Borrower account.
-                </p>
-              </div>
-              <Link
-                href={`/marketplace/${deal._id}/data-room`}
-                className="rounded-full bg-[#141416] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#2a2a30]"
-              >
-                View Data Room
-              </Link>
-            </div>
-          </section>
-
-          {/* Risk & MVP Boundary Disclosures */}
-          <section
-            aria-label="Risk disclosures"
-            className="mt-8 rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5 text-xs leading-relaxed text-[#5c5f66]"
-          >
-            <h2 className="text-sm font-semibold text-[#141416]">
-              Important Disclosures & Prototype Boundary
-            </h2>
-            <p className="mt-2">
-              Demonstration data only. Target APY, LTV, and simulated allocation figures
-              are synthetic and illustrative; they do not guarantee future returns or
-              represent a live securities offering. No real funds, payments, or custody
-              transfers occur in this prototype.
-            </p>
-          </section>
+              <dl className="mt-4 grid gap-3 sm:grid-cols-3 text-xs">
+                <div className="rounded-xl bg-white p-3 border border-[#ececf1]">
+                  <dt className="text-[#757882]">Illustrative Principal</dt>
+                  <dd className="mt-1 text-base font-semibold text-[#141416]">
+                    {formatCurrency(deal.tokenSeries.totalIllustrativePrincipal)}
+                  </dd>
+                </div>
+                <div className="rounded-xl bg-white p-3 border border-[#ececf1]">
+                  <dt className="text-[#757882]">Units</dt>
+                  <dd className="mt-1 text-base font-semibold text-[#141416]">
+                    {formatUnits(deal.tokenSeries.unitCount)}
+                  </dd>
+                </div>
+                <div className="rounded-xl bg-white p-3 border border-[#ececf1]">
+                  <dt className="text-[#757882]">Unit Denomination</dt>
+                  <dd className="mt-1 text-base font-semibold text-[#4b29d6]">
+                    ${Number(deal.tokenSeries.unitDenomination).toLocaleString()}
+                  </dd>
+                </div>
+              </dl>
+            </section>
+          )}
         </article>
       </div>
+
+      <RazorpayCheckoutModal
+        open={Boolean(sandboxOrder)}
+        order={sandboxOrder}
+        busy={verifyingPayment}
+        onClose={() => setSandboxOrder(null)}
+        onConfirm={handleSandboxConfirm}
+        onSimulateFailure={handleSandboxFailure}
+      />
     </main>
   );
 }
@@ -600,10 +585,8 @@ export default function DealDetailsPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex-1 bg-slate-50 px-6 py-10">
-          <div className="mx-auto max-w-5xl text-sm text-slate-600">
-            Loading deal details...
-          </div>
+        <main className="flex-1 bg-[#faf9fd] px-6 py-10 text-sm text-[#757882]">
+          Loading deal details...
         </main>
       }
     >

@@ -141,6 +141,39 @@ async function generateUniqueLoanId(preferred, dealCode) {
   return `ACC-${Date.now().toString().slice(-6)}`;
 }
 
+export async function autoEnrollFundedDeal(deal, actor = null) {
+  if (!deal || deal.status !== "funded") return null;
+  const existing = await LoanServicing.findOne({ deal: deal._id });
+  if (existing) return existing;
+
+  const fallbackActor =
+    actor && actor._id
+      ? {
+          id: actor._id,
+          name: actor.name || "System Auto-Enrollment",
+          email: actor.email || "",
+          role: actor.role || "admin",
+        }
+      : {
+          id: deal.approvedBy || deal.borrowerUser || deal._id,
+          name: "System Auto-Enrollment",
+          email: "",
+          role: "admin",
+        };
+
+  try {
+    return await createProfileForDeal(deal, fallbackActor, {
+      startDate: new Date(),
+      summaryNotes: "Automatically enrolled in Loan Servicing upon reaching 100% funded.",
+    });
+  } catch (err) {
+    if (err.code === 11000) {
+      return LoanServicing.findOne({ deal: deal._id });
+    }
+    throw err;
+  }
+}
+
 async function createProfileForDeal(deal, actor, overrides = {}) {
   const principalAmount = Number(deal.fundedAmount > 0 ? deal.fundedAmount : deal.targetAmount);
   const startDate = overrides.startDate ? new Date(overrides.startDate) : new Date(deal.approvedAt || deal.createdAt || Date.now());

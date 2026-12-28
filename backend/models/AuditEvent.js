@@ -25,6 +25,14 @@ export const AUDIT_EVENT_TYPES = [
   "BORROWER_COMMUNICATION_LOGGED",
   "INVESTOR_UPDATE_PUBLISHED",
   "BLOCKCHAIN_AUDIT_REF_ADDED",
+  "PAYMENT_ORDER_CREATED",
+  "PAYMENT_VERIFIED",
+  "PAYMENT_FAILED",
+  "PAYMENT_REFUNDED",
+  "BORROWER_REPAYMENT_RECORDED",
+  "INVESTOR_PAYOUT_RECORDED",
+  "REPAYMENT_DISTRIBUTED",
+  "AUTO_DISTRIBUTE_TOGGLED",
 ];
 
 const auditEventSchema = new mongoose.Schema(
@@ -38,7 +46,14 @@ const auditEventSchema = new mongoose.Schema(
 
     entityType: {
       type: String,
-      enum: ["TokenSeries", "Deal", "DealVerification", "DealDocument", "LoanServicing"],
+      enum: [
+        "TokenSeries",
+        "Deal",
+        "DealVerification",
+        "DealDocument",
+        "LoanServicing",
+        "PaymentTransaction",
+      ],
       default: "TokenSeries",
       required: true,
     },

@@ -5,9 +5,11 @@ import DealDocument from "../models/DealDocument.js";
 import DealVerification from "../models/DealVerification.js";
 import Investment from "../models/Investment.js";
 import LoanServicing from "../models/LoanServicing.js";
+import PaymentTransaction from "../models/PaymentTransaction.js";
 import TokenSeries from "../models/TokenSeries.js";
 import User from "../models/User.js";
 import { serializePublicTokenSeries } from "./tokenSeriesController.js";
+import { autoEnrollFundedDeal } from "./servicingController.js";
 import { resolveVerificationStatus } from "../utils/verificationValidation.js";
 import {
   adminDealStatusSchema,
@@ -222,6 +224,36 @@ export const getInvestorOverview = async (req, res, next) => {
       (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
     );
 
+    const transactions = await PaymentTransaction.find({ user: req.user._id })
+      .populate("deal", "dealCode title assetType status targetAPY")
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean()
+      .catch(() => []);
+
+    const paymentSummary = transactions.reduce(
+      (acc, tx) => {
+        if (tx.status === "captured") {
+          acc.capturedCount += 1;
+          if (tx.type === "investment") acc.investedVolumeUsd += Number(tx.dealAmount || 0);
+          if (tx.type === "payout") acc.payoutsReceivedUsd += Number(tx.dealAmount || 0);
+        } else if (tx.status === "failed") {
+          acc.failedCount += 1;
+        } else if (tx.status === "refunded") {
+          acc.refundedCount += 1;
+        }
+        return acc;
+      },
+      {
+        totalCount: transactions.length,
+        capturedCount: 0,
+        investedVolumeUsd: 0,
+        payoutsReceivedUsd: 0,
+        failedCount: 0,
+        refundedCount: 0,
+      }
+    );
+
     return res.status(200).json({
       success: true,
       role: "investor",
@@ -229,6 +261,8 @@ export const getInvestorOverview = async (req, res, next) => {
       tokenHoldings,
       loanServicingSummaries,
       servicingUpdates: servicingUpdates.slice(0, 20),
+      transactions,
+      paymentSummary,
       summary: {
         activePositions: uniqueDealIds.length,
         totalInvestments: enrichedPositions.length,
@@ -240,11 +274,13 @@ export const getInvestorOverview = async (req, res, next) => {
         attentionRequiredLoansCount: loanServicingSummaries.filter((s) =>
           ["attention_required", "delinquent"].includes(s.loanStatus)
         ).length,
+        paidTransactionsCount: paymentSummary.capturedCount,
+        payoutsReceivedUsd: paymentSummary.payoutsReceivedUsd,
       },
       isSimulated: true,
       isPreview: true,
       notice:
-        "All allocations and demo token unit balances shown here are simulated demonstration records only. No real funds, securities, or payouts are processed.",
+        "Razorpay sandbox and simulated demo records are clearly labeled. Add live Razorpay API keys in backend/.env to process real gateway checkouts.",
     });
   } catch (error) {
     return next(error);
@@ -332,6 +368,9 @@ export const createSimulatedInvestment = async (req, res, next) => {
         { $set: { status: "funded" } },
         { returnDocument: "after" }
       );
+      await autoEnrollFundedDeal(updatedDeal, req.user).catch((err) => {
+        console.error("Auto-enroll LoanServicing failed:", err.message);
+      });
     }
 
     const activeSeries = await TokenSeries.findOne({
@@ -392,20 +431,46 @@ export const getBorrowerOverview = async (req, res, next) => {
     const totalRaised = deals.reduce((sum, d) => sum + Number(d.fundedAmount || 0), 0);
 
     const dealIds = deals.map((d) => d._id);
-    const servicingProfiles = dealIds.length
-      ? await LoanServicing.find(
-          { deal: { $in: dealIds } },
-          "loanId deal dealName loanStatus outstandingAmount nextPaymentDate covenants communications repaymentSchedule"
-        ).lean()
-      : [];
+    const [servicingProfiles, transactions] = await Promise.all([
+      dealIds.length
+        ? LoanServicing.find(
+            { deal: { $in: dealIds } },
+            "loanId deal dealName loanStatus principalAmount outstandingAmount interestRate durationMonths nextPaymentDate covenants communications repaymentSchedule"
+          ).lean()
+        : Promise.resolve([]),
+      PaymentTransaction.find({ user: req.user._id })
+        .populate("deal", "dealCode title status")
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .lean(),
+    ]);
 
     const servicingLoans = servicingProfiles.map((profile) => ({
       loanId: profile.loanId,
       dealId: profile.deal,
       dealName: profile.dealName,
       loanStatus: profile.loanStatus,
+      principalAmount: profile.principalAmount,
       outstandingAmount: profile.outstandingAmount,
+      interestRate: profile.interestRate,
+      durationMonths: profile.durationMonths,
       nextPaymentDate: profile.nextPaymentDate,
+      repaymentSchedule: (profile.repaymentSchedule || [])
+        .slice()
+        .sort((a, b) => Number(a.installmentNumber) - Number(b.installmentNumber))
+        .map((item) => ({
+          _id: item._id,
+          installmentNumber: item.installmentNumber,
+          dueDate: item.dueDate,
+          expectedInterest: item.expectedInterest,
+          expectedPrincipal: item.expectedPrincipal,
+          expectedTotal: item.expectedTotal,
+          actualReceived: item.actualReceived || 0,
+          paymentDate: item.paymentDate || null,
+          status: item.status,
+          remainingBalance: item.remainingBalance,
+          referenceCode: item.referenceCode || "",
+        })),
       pendingCovenants: (profile.covenants || [])
         .filter((c) => ["pending", "due", "violated"].includes(c.status))
         .map((c) => ({
@@ -427,21 +492,37 @@ export const getBorrowerOverview = async (req, res, next) => {
         })),
     }));
 
+    const paymentSummary = transactions.reduce(
+      (acc, tx) => {
+        if (tx.status === "captured") {
+          acc.capturedCount += 1;
+          acc.totalRepaidUsd += Number(tx.dealAmount || 0);
+        } else if (tx.status === "failed") {
+          acc.failedCount += 1;
+        }
+        return acc;
+      },
+      { totalCount: transactions.length, capturedCount: 0, totalRepaidUsd: 0, failedCount: 0 }
+    );
+
     return res.status(200).json({
       success: true,
       role: "borrower",
       deals,
       servicingLoans,
+      transactions,
+      paymentSummary,
       summary: {
         associatedFacilities: deals.length,
         pendingDeals,
         openDeals,
         totalRaised,
         servicedLoans: servicingLoans.length,
+        totalRepaidUsd: paymentSummary.totalRepaidUsd,
       },
       isPreview: true,
       notice:
-        "Deals submitted by borrowers enter Pending Review until an Administrator approves and publishes them to the Marketplace.",
+        "Deals submitted by borrowers enter Pending Review until an Administrator approves and publishes them to the Marketplace. Funded loans expose installment schedules payable via Razorpay.",
     });
   } catch (error) {
     return next(error);
@@ -627,6 +708,7 @@ export const getAdminOverview = async (req, res, next) => {
       currentTokenSeries,
       verifications,
       servicingProfiles,
+      transactionStats,
     ] = await Promise.all([
       Deal.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
       DealDocument.countDocuments({ isPublished: true }),
@@ -650,6 +732,15 @@ export const getAdminOverview = async (req, res, next) => {
       TokenSeries.find({ status: { $in: ["draft", "active", "paused"] } }).lean(),
       DealVerification.find({}, "deal status").lean(),
       LoanServicing.find({}, "deal loanStatus alerts").lean(),
+      PaymentTransaction.aggregate([
+        {
+          $group: {
+            _id: { type: "$type", status: "$status" },
+            count: { $sum: 1 },
+            volumeUsd: { $sum: { $ifNull: ["$dealAmount", "$amount"] } },
+          },
+        },
+      ]),
     ]);
 
     const verificationByDeal = new Map(
@@ -709,6 +800,36 @@ export const getAdminOverview = async (req, res, next) => {
       ),
     };
 
+    const transactionSummary = {
+      totalCount: 0,
+      capturedCount: 0,
+      capturedVolumeUsd: 0,
+      investmentInflowUsd: 0,
+      repaymentInflowUsd: 0,
+      payoutOutflowUsd: 0,
+      failedCount: 0,
+      refundedCount: 0,
+    };
+
+    for (const row of transactionStats || []) {
+      transactionSummary.totalCount += row.count;
+      if (row._id.status === "captured") {
+        transactionSummary.capturedCount += row.count;
+        transactionSummary.capturedVolumeUsd += row.volumeUsd;
+        if (row._id.type === "investment") {
+          transactionSummary.investmentInflowUsd += row.volumeUsd;
+        } else if (row._id.type === "repayment") {
+          transactionSummary.repaymentInflowUsd += row.volumeUsd;
+        } else if (row._id.type === "payout") {
+          transactionSummary.payoutOutflowUsd += row.volumeUsd;
+        }
+      } else if (row._id.status === "failed") {
+        transactionSummary.failedCount += row.count;
+      } else if (row._id.status === "refunded") {
+        transactionSummary.refundedCount += row.count;
+      }
+    }
+
     return res.status(200).json({
       success: true,
       role: "admin",
@@ -718,6 +839,7 @@ export const getAdminOverview = async (req, res, next) => {
         dealsByStatus,
         verificationCounts,
         servicingSummary,
+        transactionSummary,
         totalDeals: enrichedDeals.length,
         publishedDocuments: publishedDocsCount,
         registeredUsers: users.length,
@@ -727,7 +849,7 @@ export const getAdminOverview = async (req, res, next) => {
       },
       isPreview: true,
       notice:
-        "Admin console enables deal review/publishing, demo token series simulation management, data-room metadata management, and simulated activity monitoring.",
+        "Admin console enables deal review/publishing, demo token series management, Razorpay transaction ledger & payouts, data-room metadata management, and loan servicing.",
     });
   } catch (error) {
     return next(error);
@@ -874,6 +996,7 @@ export const deleteAdminDeal = async (req, res, next) => {
       DealVerification.deleteMany({ deal: id }),
       Investment.deleteMany({ deal: id }),
       LoanServicing.deleteMany({ deal: id }),
+      PaymentTransaction.deleteMany({ deal: id }),
       TokenSeries.deleteMany({ deal: id }),
       AuditEvent.deleteMany({ deal: id }),
     ]);

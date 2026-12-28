@@ -7,6 +7,7 @@ import authRoutes from "./routes/authRoutes.js";
 import dealRoutes from "./routes/dealRoutes.js";
 import documentRoutes from "./routes/documentRoutes.js";
 import portalRoutes from "./routes/portalRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
 import {
   attachCorrelationId,
   notFoundHandler,
@@ -18,7 +19,16 @@ const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(attachCorrelationId);
-app.use(express.json({ limit: "100kb" }));
+app.use(
+  express.json({
+    limit: "100kb",
+    verify: (req, _res, buf) => {
+      if (req.originalUrl?.includes("/payments/razorpay/webhook")) {
+        req.rawBody = buf;
+      }
+    },
+  })
+);
 
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
   .split(",")
@@ -74,6 +84,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/deals", dealRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api", portalRoutes);
+app.use("/api", paymentRoutes);
 
 // 404 & central error handler
 app.use(notFoundHandler);
