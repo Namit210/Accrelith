@@ -15,11 +15,60 @@ import {
   errorHandler,
 } from "./middleware/errorHandler.js";
 
+export function normalizeOrigin(value) {
+  if (!value || typeof value !== "string") return "";
+  const cleaned = value
+    .trim()
+    .replace(/^['"]+|['"]+$/g, "")
+    .replace(/\/+$/, "");
+  if (!cleaned) return "";
+  try {
+    return new URL(cleaned).origin.toLowerCase();
+  } catch {
+    return cleaned.toLowerCase();
+  }
+}
+
+export function getAllowedOrigins() {
+  return (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")
+    .map(normalizeOrigin)
+    .filter(Boolean);
+}
+
 const app = express();
 
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(attachCorrelationId);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      const normalized = normalizeOrigin(origin);
+      const allowedOrigins = getAllowedOrigins();
+      if (allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      console.warn(
+        JSON.stringify({
+          level: "warn",
+          code: "CORS_FORBIDDEN",
+          origin: normalized,
+          allowedOrigins,
+        })
+      );
+      const corsError = new Error("Origin not allowed by CORS");
+      corsError.statusCode = 403;
+      corsError.code = "CORS_FORBIDDEN";
+      return callback(corsError);
+    },
+    credentials: true,
+    optionsSuccessStatus: 204,
+  })
+);
+
 const standardJsonParser = express.json({
   limit: "100kb",
   verify: (req, _res, buf) => {
@@ -34,28 +83,6 @@ app.use((req, res, next) => {
   }
   return standardJsonParser(req, res, next);
 });
-
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
-  .split(",")
-  .map((origin) => origin.trim().replace(/\/+$/, ""))
-  .filter(Boolean);
-
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin) return callback(null, true);
-      const normalized = origin.replace(/\/+$/, "");
-      if (allowedOrigins.includes(normalized)) {
-        return callback(null, true);
-      }
-      const corsError = new Error("Origin not allowed by CORS");
-      corsError.statusCode = 403;
-      corsError.code = "CORS_FORBIDDEN";
-      return callback(corsError);
-    },
-    credentials: true,
-  })
-);
 
 app.use(cookieParser());
 

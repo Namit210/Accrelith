@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import http from "node:http";
 
+import app, { getAllowedOrigins, normalizeOrigin } from "../app.js";
 import {
   calculateFundingProgress,
   computeSimulatedUnits,
@@ -162,4 +164,89 @@ test("computeSimulatedUnits calculates units safely with zero/invalid guards", (
   assert.equal(computeSimulatedUnits(1500, 1000), 1.5);
   assert.equal(computeSimulatedUnits(1000, 0), 0);
   assert.equal(computeSimulatedUnits(-100, 100), 0);
+});
+
+test("normalizeOrigin and getAllowedOrigins handle quotes, paths, casing, and multiple origins", () => {
+  const prevClient = process.env.CLIENT_URL;
+  try {
+    assert.equal(
+      normalizeOrigin(' "https://CrediFi.vercel.app/login/" '),
+      "https://credifi.vercel.app"
+    );
+    assert.equal(normalizeOrigin("https://example.com///"), "https://example.com");
+    assert.equal(normalizeOrigin(""), "");
+
+    process.env.CLIENT_URL =
+      ' "https://CrediFi.vercel.app/", https://www.credifi.app/dashboard , http://localhost:3000 ';
+    assert.deepEqual(getAllowedOrigins(), [
+      "https://credifi.vercel.app",
+      "https://www.credifi.app",
+      "http://localhost:3000",
+    ]);
+  } finally {
+    if (prevClient === undefined) {
+      delete process.env.CLIENT_URL;
+    } else {
+      process.env.CLIENT_URL = prevClient;
+    }
+  }
+});
+
+test("CORS reads CLIENT_URL dynamically, allows preflight, attaches headers on JSON parse errors, and blocks unknown origins", async () => {
+  const prevClient = process.env.CLIENT_URL;
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    // Update CLIENT_URL after app.js was already imported
+    process.env.CLIENT_URL = "https://prod-app.vercel.app/";
+
+    const preflight = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "OPTIONS",
+      headers: {
+        Origin: "https://prod-app.vercel.app",
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type",
+      },
+    });
+    assert.equal(preflight.status, 204);
+    assert.equal(
+      preflight.headers.get("access-control-allow-origin"),
+      "https://prod-app.vercel.app"
+    );
+    assert.equal(preflight.headers.get("access-control-allow-credentials"), "true");
+
+    // Malformed JSON should return 400 WITH CORS headers
+    const badJson = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: {
+        Origin: "https://prod-app.vercel.app",
+        "Content-Type": "application/json",
+      },
+      body: "{bad-json",
+    });
+    assert.equal(badJson.status, 400);
+    assert.equal(
+      badJson.headers.get("access-control-allow-origin"),
+      "https://prod-app.vercel.app"
+    );
+
+    // Unknown origin should be rejected with 403 and no allow-origin header
+    const blocked = await fetch(`${baseUrl}/api/health`, {
+      headers: { Origin: "https://evil.example.com" },
+    });
+    assert.equal(blocked.status, 403);
+    assert.equal(blocked.headers.get("access-control-allow-origin"), null);
+    const blockedBody = await blocked.json();
+    assert.equal(blockedBody.code, "CORS_FORBIDDEN");
+  } finally {
+    if (prevClient === undefined) {
+      delete process.env.CLIENT_URL;
+    } else {
+      process.env.CLIENT_URL = prevClient;
+    }
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
