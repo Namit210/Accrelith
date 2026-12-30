@@ -397,25 +397,47 @@ export default function BorrowerDashboard() {
       label: "Capital Raised",
       value: formatCurrency(summary.totalRaised ?? 0),
       subtext: `Across ${summary.associatedFacilities ?? deals.length} deals`,
-      valueClassName: "text-[#4b29d6]",
+      trend: (summary.totalRaised ?? 0) > 0 ? "up" : undefined,
+      icon: Sparkles,
+      sparkline: [2, 3, 3, 4, 5, 5, 6, 7],
+      sparklineColor: "var(--accent-dot)",
     },
     {
       label: "Open Deals",
       value: String(summary.openDeals ?? 0),
-      valueClassName: (summary.openDeals ?? 0) > 0 ? "text-[#146c43]" : "text-[#141416]",
+      valueClassName:
+        (summary.openDeals ?? 0) > 0
+          ? "text-[var(--accent-positive-text)]"
+          : "text-[var(--ink-primary)]",
       subtext: `${summary.pendingDeals ?? 0} pending review`,
+      icon: FilePlus2,
+      sparkline: [1, 2, 2, 3, 3, 4, 4, 5],
+      sparklineColor: "var(--chart-line)",
     },
     {
       label: "Total Repaid",
       value: formatCurrency(summary.totalRepaidUsd ?? 0),
-      valueClassName: (summary.totalRepaidUsd ?? 0) > 0 ? "text-[#146c43]" : "text-[#141416]",
+      valueClassName:
+        (summary.totalRepaidUsd ?? 0) > 0
+          ? "text-[var(--accent-positive-text)]"
+          : "text-[var(--ink-primary)]",
       subtext: "Verified via Razorpay",
+      trend: (summary.totalRepaidUsd ?? 0) > 0 ? "up" : undefined,
+      icon: Receipt,
+      sparkline: [2, 2, 3, 3, 4, 4, 5, 6],
+      sparklineColor: "#5b8def",
     },
     {
       label: "Active Covenants",
       value: String(openCovenantsCount),
-      valueClassName: openCovenantsCount > 0 ? "text-[#9a5700]" : "text-[#141416]",
+      valueClassName:
+        openCovenantsCount > 0
+          ? "text-[var(--accent-amber-text)]"
+          : "text-[var(--ink-primary)]",
       subtext: `${servicingLoans.length} serviced loan${servicingLoans.length === 1 ? "" : "s"}`,
+      icon: ShieldCheck,
+      sparkline: [3, 2, 2, 3, 2, 3, 2, 2],
+      sparklineColor: "#f09436",
     },
   ];
 
@@ -500,23 +522,23 @@ export default function BorrowerDashboard() {
                   <KpiStrip items={kpiItems} ariaLabel="Borrower summary metrics" />
 
                   {nextDue && (
-                    <div className="m3-card overflow-hidden border-[#d8ccff] bg-[linear-gradient(135deg,_#f2ecff_0%,_#ffffff_70%)] p-5">
+                    <div className="dash-card overflow-hidden p-5 sm:p-6">
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
                             <StatusPill tone={getRepaymentTone(nextDue.item.status)} className="capitalize">
                               {nextDue.item.status.replace(/_/g, " ")}
                             </StatusPill>
-                            <span className="font-mono text-xs font-semibold text-[#4b29d6]">
+                            <span className="font-mono text-xs font-semibold text-[var(--accent-positive-text)]">
                               {nextDue.loan.loanId} · Installment #{nextDue.item.installmentNumber}
                             </span>
                           </div>
-                          <h2 className="mt-1.5 text-base font-semibold text-[#141416]">
+                          <h2 className="mt-2 text-base font-bold text-[var(--ink-primary)]">
                             {nextDue.loan.dealName}
                           </h2>
-                          <p className="mt-0.5 text-xs text-[#5c5f66]">
+                          <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
                             Due {formatDate(nextDue.item.dueDate)} · Remaining balance:{" "}
-                            <strong className="text-[#141416]">
+                            <strong className="text-[var(--ink-primary)]">
                               {formatCurrencyExact(
                                 Math.max(
                                   0,
@@ -608,11 +630,14 @@ export default function BorrowerDashboard() {
                               </div>
                               <div className="w-44 shrink-0">
                                 <div className="flex justify-between text-xs tabular-nums">
-                                  <span className="text-[#5c5f66]">{formatCurrency(deal.fundedAmount)}</span>
-                                  <span className="font-semibold text-[#141416]">{progress.toFixed(0)}%</span>
+                                  <span className="text-[var(--ink-secondary)]">{formatCurrency(deal.fundedAmount)}</span>
+                                  <span className="font-semibold text-[var(--ink-primary)]">{progress.toFixed(0)}%</span>
                                 </div>
-                                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#eaf0f2]">
-                                  <div className="h-full rounded-full progress-shine progress-shine bg-[linear-gradient(90deg,_#5e3bee_0%,_#8b6dff_100%)]" style={{ width: `${progress}%` }} />
+                                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--surface-inset)]">
+                                  <div
+                                    className="h-full rounded-full bg-[var(--accent-lime)] transition-all duration-300"
+                                    style={{ width: `${progress}%` }}
+                                  />
                                 </div>
                               </div>
                             </li>

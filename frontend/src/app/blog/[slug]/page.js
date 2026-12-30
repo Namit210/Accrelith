@@ -42,7 +42,7 @@ export default function BlogDetailPage() {
   const video = resolveMediaUrl(post?.videoUrl);
 
   return (
-    <main className="flex-1 bg-white text-[#141416]">
+    <main className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <div className="mx-auto max-w-3xl px-5 py-12 sm:px-6 sm:py-16">
         <Link
           href="/blog"

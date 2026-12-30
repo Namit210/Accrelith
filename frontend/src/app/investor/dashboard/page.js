@@ -6,6 +6,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bell,
+  Briefcase,
+  Coins,
   Compass,
   FolderOpen,
   Info,
@@ -13,7 +15,9 @@ import {
   LayoutDashboard,
   Receipt,
   Search,
+  SlidersHorizontal,
   Sparkles,
+  TrendingUp,
   Wallet,
 } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -23,6 +27,12 @@ import {
   KpiStrip,
   StatusPill,
 } from "@/components/dashboard/DashboardPrimitives";
+import {
+  AreaTrendChart,
+  BarChartCard,
+  DonutAllocationCard,
+  SegmentedAllocationBar,
+} from "@/components/dashboard/DashboardCharts";
 import TransactionLedgerTable from "@/components/payments/TransactionLedgerTable";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -34,7 +44,8 @@ import {
   formatUnits,
 } from "@/lib/formatters";
 
-const MIX_COLORS = ["#5e3bee", "#141416", "#f59e0b", "#8b6dff", "#9ca3af"];
+// Palette matches Finvera donut & Portify allocation bars cleanly in both modes
+const MIX_COLORS = ["#9ae64c", "#5b8def", "#f09436", "#34d399", "#a78bfa", "#94a3b8"];
 
 function getUpdateBadge(statusBadge) {
   if (statusBadge === "attention_required") {
@@ -49,33 +60,40 @@ function getUpdateBadge(statusBadge) {
   if (statusBadge === "on_track") {
     return { tone: "green", label: "On track" };
   }
-  return { tone: "teal", label: "Update" };
+  return { tone: "blue", label: "Update" };
 }
 
 function getDealStatusTone(status) {
   if (status === "open") return "green";
-  if (status === "funded") return "teal";
+  if (status === "funded") return "blue";
   if (status === "pending_review") return "amber";
   if (status === "declined") return "red";
   return "neutral";
+}
+
+function formatCompactMoney(value) {
+  const num = Number(value || 0);
+  if (num >= 1_000_000) return `$${(num / 1_000_000).toFixed(1)}M`;
+  if (num >= 1_000) return `$${(num / 1_000).toFixed(0)}K`;
+  return formatCurrency(num);
 }
 
 function LoadingSkeleton() {
   return (
     <div className="space-y-5" role="status" aria-live="polite">
       <span className="visually-hidden">Loading investor portfolio...</span>
-      <div className="m3-card grid grid-cols-2 overflow-hidden lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, idx) => (
-          <div key={idx} className="border-r border-[#ececf1] px-6 py-5 last:border-r-0">
-            <div className="h-3 w-20 animate-pulse rounded bg-[#eaf0f2]" />
-            <div className="mt-3 h-7 w-28 animate-pulse rounded bg-[#eaf0f2]" />
-            <div className="mt-2 h-3 w-24 animate-pulse rounded bg-[#f1f5f6]" />
+          <div key={idx} className="dash-card p-5">
+            <div className="h-3.5 w-24 animate-pulse rounded-full bg-[var(--surface-inset)]" />
+            <div className="mt-4 h-7 w-28 animate-pulse rounded-lg bg-[var(--surface-inset)]" />
+            <div className="mt-2.5 h-3 w-20 animate-pulse rounded-full bg-[var(--surface-inset)]" />
           </div>
         ))}
       </div>
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div className="m3-card h-72 animate-pulse lg:col-span-7" />
-        <div className="m3-card h-72 animate-pulse lg:col-span-5" />
+      <div className="grid gap-5 xl:grid-cols-12">
+        <div className="dash-card h-80 animate-pulse xl:col-span-8" />
+        <div className="dash-card h-80 animate-pulse xl:col-span-4" />
       </div>
     </div>
   );
@@ -83,8 +101,8 @@ function LoadingSkeleton() {
 
 const TAB_META = {
   overview: {
-    title: "Portfolio Overview",
-    subtitle: "Your private credit allocations, yields, and recent Razorpay activity.",
+    title: "Investor Overview",
+    subtitle: "Portfolio insights, yield performance, and live allocation activity.",
   },
   allocations: {
     title: "Allocations",
@@ -117,6 +135,7 @@ export default function InvestorDashboard() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [assetFilter, setAssetFilter] = useState("all");
+  const [overviewView, setOverviewView] = useState("bars");
 
   useEffect(() => {
     if (!user || user.role !== "investor") return;
@@ -129,7 +148,9 @@ export default function InvestorDashboard() {
       })
       .catch((err) => {
         if (!active) return;
-        toast.error(err.message || "Unable to load investor overview", { title: "Portfolio error" });
+        toast.error(err.message || "Unable to load investor overview", {
+          title: "Portfolio error",
+        });
       })
       .finally(() => {
         if (active) setLoadingData(false);
@@ -179,7 +200,9 @@ export default function InvestorDashboard() {
       .map(([type, amount]) => ({
         type,
         label: formatAssetType(type),
+        value: amount,
         amount,
+        formattedValue: formatCurrency(amount),
         pct: Math.round((amount / totalAllocated) * 100),
       }))
       .sort((a, b) => b.amount - a.amount)
@@ -188,6 +211,75 @@ export default function InvestorDashboard() {
         color: MIX_COLORS[idx % MIX_COLORS.length],
       }));
   }, [positions, totalAllocated]);
+
+  // Build real performance chart series from investor positions (monthly cumulative or per-position)
+  const monthlyBarData = useMemo(() => {
+    if (positions.length === 0) return [];
+    const byMonth = new Map();
+    const sorted = [...positions].sort(
+      (a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()
+    );
+    for (const pos of sorted) {
+      const d = pos.createdAt ? new Date(pos.createdAt) : new Date();
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      const label = d.toLocaleDateString("en-US", { month: "short" });
+      const prev = byMonth.get(key) || { label, value: 0 };
+      prev.value += Number(pos.amount || 0);
+      byMonth.set(key, prev);
+    }
+
+    const entries = Array.from(byMonth.values());
+    if (entries.length >= 2) {
+      return entries.slice(-10).map((e) => ({
+        ...e,
+        formattedValue: formatCurrency(e.value),
+      }));
+    }
+
+    // If all allocations are in one month, plot individual deals so the chart is genuinely informative
+    return sorted.slice(0, 8).map((pos) => ({
+      label: pos.deal?.dealCode?.slice(-4) || pos.deal?.title?.slice(0, 6) || "Deal",
+      value: Number(pos.amount || 0),
+      formattedValue: formatCurrency(pos.amount),
+    }));
+  }, [positions]);
+
+  const cumulativeSeries = useMemo(() => {
+    if (positions.length === 0) return [];
+    const sorted = [...positions].sort(
+      (a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()
+    );
+    const { pts } = sorted.reduce(
+      (acc, pos, idx) => {
+        const nextTotal = acc.running + Number(pos.amount || 0);
+        const label = pos.createdAt
+          ? new Date(pos.createdAt).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            })
+          : `Pos ${idx + 1}`;
+        return {
+          running: nextTotal,
+          pts: [
+            ...acc.pts,
+            {
+              label,
+              value: nextTotal,
+              formattedValue: formatCurrency(nextTotal),
+            },
+          ],
+        };
+      },
+      { running: 0, pts: [] }
+    );
+    if (pts.length === 1) {
+      return [
+        { label: "Start", value: 0, formattedValue: formatCurrency(0) },
+        pts[0],
+      ];
+    }
+    return pts;
+  }, [positions]);
 
   const availableAssetTypes = useMemo(() => {
     const types = new Set();
@@ -210,30 +302,44 @@ export default function InvestorDashboard() {
 
   const kpiItems = [
     {
-      label: "Allocated Capital",
+      label: "Total Portfolio Value",
+      value: formatCurrency(totalAllocated + payoutsReceivedUsd),
+      subtext: `${activePositions} active deal${activePositions === 1 ? "" : "s"}`,
+      trend: totalAllocated > 0 ? "up" : undefined,
+      icon: Wallet,
+      sparkline: [2, 3, 3, 4, 5, 4, 6, 7],
+      sparklineColor: "var(--accent-dot)",
+    },
+    {
+      label: "Total Allocated",
       value: formatCurrency(totalAllocated),
-      subtext: `${activePositions} deal${activePositions === 1 ? "" : "s"} · ${totalInvestments} allocation${totalInvestments === 1 ? "" : "s"}`,
-      valueClassName: "text-[#4b29d6]",
+      subtext: `${totalInvestments} position${totalInvestments === 1 ? "" : "s"}`,
+      trend: totalInvestments > 0 ? "up" : undefined,
+      icon: Briefcase,
+      sparkline: [1, 2, 3, 3, 4, 5, 5, 6],
+      sparklineColor: "#5b8def",
     },
     {
       label: "Weighted Target APY",
       value: `${weightedAvgAPY.toFixed(2)}%`,
-      valueClassName: weightedAvgAPY > 0 ? "text-[#146c43]" : "text-[#141416]",
+      valueClassName:
+        weightedAvgAPY > 0
+          ? "text-[var(--accent-positive-text)]"
+          : "text-[var(--ink-primary)]",
       subtext: "Blended annual target",
+      trend: weightedAvgAPY > 0 ? "up" : undefined,
+      icon: TrendingUp,
+      sparkline: [3, 4, 4, 5, 5, 6, 6, 7],
+      sparklineColor: "var(--chart-line)",
     },
     {
       label: "Payouts Received",
       value: formatCurrency(payoutsReceivedUsd),
-      valueClassName: payoutsReceivedUsd > 0 ? "text-[#9a5700]" : "text-[#141416]",
-      subtext: `${transactions.filter((t) => t.status === "captured").length} verified txns`,
-    },
-    {
-      label: "Token Units",
-      value: formatUnits(totalSimulatedUnits),
-      subtext:
-        servicedLoansCount > 0
-          ? `${servicedLoansCount} serviced · ${activeSimulatedSeriesCount} series`
-          : `${openMarketplaceDeals} open deals`,
+      subtext: `${formatUnits(totalSimulatedUnits)} token units`,
+      trend: payoutsReceivedUsd > 0 ? "up" : undefined,
+      icon: Coins,
+      sparkline: payoutsReceivedUsd > 0 ? [2, 2, 3, 4, 4, 5, 6, 7] : [1, 1, 2, 1, 2, 1, 1, 2],
+      sparklineColor: "#f09436",
     },
   ];
 
@@ -269,6 +375,18 @@ export default function InvestorDashboard() {
         onTabChange={setActiveTab}
         title={meta.title}
         subtitle={meta.subtitle}
+        headerActions={
+          activeTab === "overview" ? (
+            <button
+              type="button"
+              onClick={() => setActiveTab("allocations")}
+              className="btn-m3-primary hidden px-4 py-2 text-xs sm:inline-flex"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Filter</span>
+            </button>
+          ) : null
+        }
         sidebarAction={({ collapsed }) => (
           <Link
             href="/marketplace"
@@ -288,12 +406,23 @@ export default function InvestorDashboard() {
           ) : (
             <>
               {activeTab === "overview" && (
-                <section role="tabpanel" aria-labelledby="portal-tab-overview" className="space-y-5">
+                <section
+                  role="tabpanel"
+                  aria-labelledby="portal-tab-overview"
+                  className="space-y-5"
+                >
+                  {/* 4 Crisp KPI Cards */}
                   <KpiStrip items={kpiItems} ariaLabel="Portfolio summary metrics" />
 
                   {overview?.notice && (
-                    <p role="note" className="flex items-start gap-2 px-1 text-xs text-[#757882]">
-                      <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5e3bee]" aria-hidden="true" />
+                    <p
+                      role="note"
+                      className="flex items-start gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-2.5 text-xs text-[var(--ink-secondary)]"
+                    >
+                      <Info
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-positive-text)]"
+                        aria-hidden="true"
+                      />
                       <span>{overview.notice}</span>
                     </p>
                   )}
@@ -316,101 +445,263 @@ export default function InvestorDashboard() {
                       }
                     />
                   ) : (
-                    <div className="grid gap-5 lg:grid-cols-12">
-                      <div className="m3-card overflow-hidden lg:col-span-7">
-                        <div className="flex items-center justify-between border-b border-[#ececf1] px-5 py-4">
-                          <h2 className="text-sm font-semibold text-[#141416]">
-                            Recent Allocations
-                          </h2>
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab("allocations")}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[#5e3bee] hover:text-[#4b29d6]"
-                          >
-                            View all
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
-                        </div>
-                        <ul className="divide-y divide-[#f2f2f6]">
-                          {positions.slice(0, 5).map((pos) => (
-                            <li
-                              key={pos._id}
-                              className="flex items-center justify-between gap-4 px-5 py-3.5 transition hover:bg-[#f8f6ff]"
+                    <div className="grid gap-5 xl:grid-cols-12">
+                      {/* Left Primary Analytics Column (8 cols) */}
+                      <div className="space-y-5 xl:col-span-8">
+                        {/* View Toggle + Main Chart */}
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-end gap-1">
+                            <div
+                              role="group"
+                              aria-label="Chart view"
+                              className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--surface)] p-1"
                             >
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-mono text-[11px] font-semibold text-[#5e3bee]">
-                                    {pos.deal?.dealCode || "DEAL"}
-                                  </span>
-                                  <StatusPill tone={pos.status === "confirmed" ? "green" : "neutral"}>
-                                    {pos.status === "confirmed" ? "Razorpay" : "Simulated"}
-                                  </StatusPill>
-                                </div>
-                                <p className="mt-0.5 truncate text-sm font-medium text-[#141416]">
-                                  {pos.deal ? (
-                                    <Link href={`/marketplace/${pos.deal._id}`} className="hover:underline">
-                                      {pos.deal.title}
-                                    </Link>
-                                  ) : (
-                                    "Archived Deal"
-                                  )}
-                                </p>
+                              <button
+                                type="button"
+                                onClick={() => setOverviewView("bars")}
+                                aria-pressed={overviewView === "bars"}
+                                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                                  overviewView === "bars"
+                                    ? "bg-[var(--pill-active-bg)] text-[var(--pill-active-ink)]"
+                                    : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                                }`}
+                              >
+                                Allocation Bars
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setOverviewView("trend")}
+                                aria-pressed={overviewView === "trend"}
+                                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                                  overviewView === "trend"
+                                    ? "bg-[var(--pill-active-bg)] text-[var(--pill-active-ink)]"
+                                    : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                                }`}
+                              >
+                                Growth Curve
+                              </button>
+                            </div>
+                          </div>
+
+                          {overviewView === "bars" ? (
+                            <BarChartCard
+                              title="Portfolio performance"
+                              headlineValue={
+                                weightedAvgAPY > 0
+                                  ? `+${weightedAvgAPY.toFixed(2)}% APY`
+                                  : formatCompactMoney(totalAllocated)
+                              }
+                              subtitle="Capital allocated across deals & months"
+                              data={monthlyBarData}
+                              valueFormatter={formatCompactMoney}
+                            />
+                          ) : (
+                            <AreaTrendChart
+                              title="Portfolio Value Over Time"
+                              headlineValue={formatCurrency(totalAllocated + payoutsReceivedUsd)}
+                              subtitle={`+${weightedAvgAPY.toFixed(2)}% blended target APY`}
+                              series={cumulativeSeries}
+                              valueFormatter={formatCompactMoney}
+                            />
+                          )}
+                        </div>
+
+                        {/* Finvera-style Clean Holdings Directory Table */}
+                        <div className="dash-card overflow-hidden">
+                          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+                            <div>
+                              <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">
+                                Position Directory
+                              </h2>
+                              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                                Showing {Math.min(6, filteredPositions.length)} of {positions.length} active allocations
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <div className="relative">
+                                <label htmlFor="overview-search" className="visually-hidden">
+                                  Search holdings
+                                </label>
+                                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
+                                <input
+                                  id="overview-search"
+                                  type="search"
+                                  value={searchQuery}
+                                  onChange={(e) => setSearchQuery(e.target.value)}
+                                  placeholder="Search positions..."
+                                  className="w-44 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-inset)] py-1.5 pl-8 pr-3 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] sm:w-52"
+                                />
                               </div>
-                              <div className="shrink-0 text-right tabular-nums">
-                                <p className="text-sm font-semibold text-[#141416]">
-                                  {formatCurrency(pos.amount)}
-                                </p>
-                                <p className="text-[11px] font-medium text-[#146c43]">
-                                  {pos.deal ? `${pos.deal.targetAPY}% APY` : "—"}
-                                </p>
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
+
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab("allocations")}
+                                className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-positive-text)] hover:bg-[var(--accent-positive-bg)]"
+                              >
+                                View all
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="dash-table-wrap">
+                            <table className="dash-table">
+                              <thead>
+                                <tr className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                                  <th scope="col" className="px-6 py-3">Deal</th>
+                                  <th scope="col" className="px-4 py-3">Asset Class</th>
+                                  <th scope="col" className="px-4 py-3">Allocated</th>
+                                  <th scope="col" className="px-4 py-3">Target APY</th>
+                                  <th scope="col" className="px-4 py-3">Date</th>
+                                  <th scope="col" className="px-6 py-3 text-right">Status</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {filteredPositions.slice(0, 6).map((pos) => (
+                                  <tr key={pos._id}>
+                                    <th scope="row" className="px-6 py-3.5 font-normal">
+                                      <div className="flex items-center gap-3">
+                                        <span
+                                          aria-hidden="true"
+                                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-inset)] font-mono text-[10px] font-bold text-[var(--ink-primary)]"
+                                        >
+                                          {(pos.deal?.dealCode || "DL").slice(0, 2)}
+                                        </span>
+                                        <div className="min-w-0">
+                                          <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
+                                            {pos.deal ? (
+                                              <Link
+                                                href={`/marketplace/${pos.deal._id}`}
+                                                className="hover:underline"
+                                              >
+                                                {pos.deal.title}
+                                              </Link>
+                                            ) : (
+                                              "Archived Deal"
+                                            )}
+                                          </p>
+                                          <p className="font-mono text-[11px] text-[var(--ink-muted)]">
+                                            {pos.deal?.dealCode || "DEAL"}
+                                          </p>
+                                        </div>
+                                      </div>
+                                    </th>
+                                    <td data-label="Asset Class" className="px-4 py-3.5 text-xs font-medium text-[var(--ink-secondary)]">
+                                      {formatAssetType(pos.deal?.assetType)}
+                                    </td>
+                                    <td data-label="Allocated" className="px-4 py-3.5 text-sm font-semibold tabular-nums text-[var(--ink-primary)]">
+                                      {formatCurrency(pos.amount)}
+                                    </td>
+                                    <td data-label="Target APY" className="px-4 py-3.5 text-xs font-semibold tabular-nums text-[var(--accent-positive-text)]">
+                                      {pos.deal ? `+${pos.deal.targetAPY}%` : "—"}
+                                    </td>
+                                    <td data-label="Date" className="px-4 py-3.5 whitespace-nowrap text-xs text-[var(--ink-muted)]">
+                                      {formatDate(pos.createdAt)}
+                                    </td>
+                                    <td data-label="Status" className="px-6 py-3.5 text-right">
+                                      <StatusPill tone={pos.status === "confirmed" ? "green" : "neutral"}>
+                                        {pos.status === "confirmed" ? "Razorpay" : "Simulated"}
+                                      </StatusPill>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
                       </div>
 
-                      <div className="m3-card p-5 lg:col-span-5">
-                        <div className="flex items-center justify-between">
-                          <h2 className="text-sm font-semibold text-[#141416]">
-                            Allocation Mix
-                          </h2>
-                          <span className="text-xs text-[#757882]">
-                            {assetMix.length} asset {assetMix.length === 1 ? "class" : "classes"}
-                          </span>
-                        </div>
+                      {/* Right Summary Rail (4 cols) */}
+                      <div className="space-y-5 xl:col-span-4">
+                        {/* Finvera Donut Allocation Card */}
+                        <DonutAllocationCard
+                          title="Asset allocation"
+                          centerValue={formatCompactMoney(totalAllocated)}
+                          centerLabel="Total value"
+                          segments={assetMix}
+                          miniStats={[
+                            {
+                              label: "Payouts Received",
+                              value: formatCompactMoney(payoutsReceivedUsd),
+                            },
+                            {
+                              label: "Open Deals",
+                              value: String(openMarketplaceDeals),
+                            },
+                          ]}
+                        />
 
-                        <div className="mt-4 flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-[#eaf0f2]">
-                          {assetMix.map((item) => (
-                            <div
-                              key={item.type}
-                              className="h-full first:rounded-l-full last:rounded-r-full"
-                              style={{
-                                width: `${Math.max(4, (item.amount / Math.max(1, totalAllocated)) * 100)}%`,
-                                backgroundColor: item.color,
-                              }}
-                              title={`${item.label}: ${formatCurrency(item.amount)} (${item.pct}%)`}
+                        {/* Portify-style Segmented Allocation Card */}
+                        {assetMix.length > 0 && (
+                          <div className="dash-card p-5">
+                            <SegmentedAllocationBar
+                              segments={assetMix}
+                              totalLabel={`${assetMix.length} class${assetMix.length === 1 ? "" : "es"}`}
                             />
-                          ))}
-                        </div>
+                            <Link
+                              href="/marketplace"
+                              className="btn-m3-outlined mt-5 w-full py-2.5 text-xs font-semibold"
+                            >
+                              Explore Marketplace
+                            </Link>
+                          </div>
+                        )}
 
-                        <ul className="mt-5 space-y-2.5">
-                          {assetMix.map((item) => (
-                            <li key={item.type} className="flex items-center justify-between text-xs">
-                              <span className="flex items-center gap-2 text-[#5c5f66]">
-                                <span
-                                  aria-hidden="true"
-                                  className="h-2.5 w-2.5 rounded-full"
-                                  style={{ backgroundColor: item.color }}
-                                />
-                                {item.label}
-                              </span>
-                              <span className="tabular-nums text-[#141416]">
-                                <span className="font-semibold">{formatCurrency(item.amount)}</span>
-                                <span className="ml-2 text-[#757882]">{item.pct}%</span>
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
+                        {/* Top Holdings / Recent Activity Rail */}
+                        <div className="dash-card p-5">
+                          <div className="flex items-center justify-between">
+                            <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">
+                              Top Holdings
+                            </h2>
+                            <button
+                              type="button"
+                              onClick={() => setActiveTab("tokens")}
+                              className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
+                            >
+                              View all
+                            </button>
+                          </div>
+                          <ul className="mt-3 divide-y divide-[var(--border-subtle)]">
+                            {[...positions]
+                              .sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))
+                              .slice(0, 4)
+                              .map((pos, idx) => (
+                                <li
+                                  key={pos._id}
+                                  className="flex items-center justify-between gap-3 py-3"
+                                >
+                                  <div className="flex min-w-0 items-center gap-3">
+                                    <span
+                                      aria-hidden="true"
+                                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-[#0f1111]"
+                                      style={{
+                                        backgroundColor: MIX_COLORS[idx % MIX_COLORS.length],
+                                      }}
+                                    >
+                                      {(pos.deal?.dealCode || "D").slice(0, 2)}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p className="truncate text-xs font-semibold text-[var(--ink-primary)]">
+                                        {pos.deal?.title || "Archived Deal"}
+                                      </p>
+                                      <p className="truncate text-[11px] text-[var(--ink-muted)]">
+                                        {formatAssetType(pos.deal?.assetType)}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="shrink-0 text-right tabular-nums">
+                                    <p className="text-xs font-bold text-[var(--ink-primary)]">
+                                      {formatCurrency(pos.amount)}
+                                    </p>
+                                    <p className="text-[11px] font-semibold text-[var(--accent-positive-text)]">
+                                      {pos.deal ? `+${pos.deal.targetAPY}%` : "—"}
+                                    </p>
+                                  </div>
+                                </li>
+                              ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -418,13 +709,13 @@ export default function InvestorDashboard() {
                   {transactions.length > 0 && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between px-1">
-                        <h2 className="text-sm font-semibold text-[#141416]">
+                        <h2 className="text-[15px] font-semibold text-[var(--ink-primary)]">
                           Recent Razorpay Transactions
                         </h2>
                         <button
                           type="button"
                           onClick={() => setActiveTab("transactions")}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#5e3bee] hover:text-[#4b29d6]"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-positive-text)] hover:underline"
                         >
                           Full ledger
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -437,7 +728,11 @@ export default function InvestorDashboard() {
               )}
 
               {activeTab === "allocations" && (
-                <section role="tabpanel" aria-labelledby="portal-tab-allocations" className="space-y-4">
+                <section
+                  role="tabpanel"
+                  aria-labelledby="portal-tab-allocations"
+                  className="space-y-4"
+                >
                   {positions.length === 0 ? (
                     <EmptyState
                       icon={Wallet}
@@ -457,14 +752,14 @@ export default function InvestorDashboard() {
                           <label htmlFor="alloc-search" className="visually-hidden">
                             Search allocations
                           </label>
-                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9ca3af]" />
+                          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
                           <input
                             id="alloc-search"
                             type="search"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search deal code or title..."
-                            className="w-full rounded-full border border-[#e2e2ea] bg-white py-2 pl-9 pr-3 text-sm text-[#141416] focus:border-[#5e3bee]"
+                            className="w-full rounded-full border border-[var(--border-subtle)] bg-[var(--surface)] py-2 pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
                           />
                         </div>
 
@@ -473,7 +768,7 @@ export default function InvestorDashboard() {
                             aria-label="Filter by asset class"
                             value={assetFilter}
                             onChange={(e) => setAssetFilter(e.target.value)}
-                            className="rounded-full border border-[#e2e2ea] bg-white px-4 py-2 text-xs font-medium text-[#141416]"
+                            className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--ink-primary)]"
                           >
                             <option value="all">All asset classes</option>
                             {availableAssetTypes.map((type) => (
@@ -485,11 +780,11 @@ export default function InvestorDashboard() {
                         )}
                       </search>
 
-                      <div className="m3-card overflow-hidden">
+                      <div className="dash-card overflow-hidden">
                         <div className="dash-table-wrap">
                           <table className="dash-table">
                             <thead>
-                              <tr className="border-b border-[#ececf1] text-[11px] font-semibold uppercase tracking-wider text-[#757882]">
+                              <tr className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
                                 <th scope="col" className="px-5 py-3">Deal</th>
                                 <th scope="col" className="px-4 py-3">Amount</th>
                                 <th scope="col" className="px-4 py-3">Units</th>
@@ -501,28 +796,38 @@ export default function InvestorDashboard() {
                             </thead>
                             <tbody>
                               {filteredPositions.map((pos) => (
-                                <tr key={pos._id} className="border-b border-[#f2f2f6] last:border-b-0">
+                                <tr key={pos._id}>
                                   <th scope="row" className="px-5 py-3.5 font-normal">
-                                    <span className="font-mono text-[11px] font-semibold text-[#5e3bee]">
+                                    <span className="font-mono text-[11px] font-semibold text-[var(--ink-muted)]">
                                       {pos.deal?.dealCode || "DEAL"}
                                     </span>
-                                    <p className="text-sm font-medium text-[#141416]">
+                                    <p className="text-sm font-semibold text-[var(--ink-primary)]">
                                       {pos.deal?.title || "Archived Deal"}
                                     </p>
                                   </th>
-                                  <td data-label="Amount" className="px-4 py-3.5 font-semibold tabular-nums text-[#141416]">
+                                  <td
+                                    data-label="Amount"
+                                    className="px-4 py-3.5 font-semibold tabular-nums text-[var(--ink-primary)]"
+                                  >
                                     {formatCurrency(pos.amount)}
                                   </td>
-                                  <td data-label="Units" className="px-4 py-3.5 text-xs tabular-nums text-[#4b29d6]">
+                                  <td
+                                    data-label="Units"
+                                    className="px-4 py-3.5 text-xs tabular-nums text-[var(--ink-secondary)]"
+                                  >
                                     {pos.simulatedUnits ? (
                                       <>
-                                        {formatUnits(pos.simulatedUnits)} {pos.tokenSeries?.symbol || ""}
+                                        {formatUnits(pos.simulatedUnits)}{" "}
+                                        {pos.tokenSeries?.symbol || ""}
                                       </>
                                     ) : (
                                       "—"
                                     )}
                                   </td>
-                                  <td data-label="APY" className="px-4 py-3.5 text-xs font-medium text-[#146c43]">
+                                  <td
+                                    data-label="APY"
+                                    className="px-4 py-3.5 text-xs font-semibold text-[var(--accent-positive-text)]"
+                                  >
                                     {pos.deal ? `${pos.deal.targetAPY}%` : "—"}
                                   </td>
                                   <td data-label="Mode" className="px-4 py-3.5">
@@ -543,16 +848,28 @@ export default function InvestorDashboard() {
                                           : "Simulated"}
                                     </StatusPill>
                                   </td>
-                                  <td data-label="Date" className="px-4 py-3.5 text-xs text-[#757882]">
+                                  <td
+                                    data-label="Date"
+                                    className="px-4 py-3.5 text-xs text-[var(--ink-muted)]"
+                                  >
                                     {formatDate(pos.createdAt)}
                                   </td>
-                                  <td data-label="Links" className="px-5 py-3.5 text-right whitespace-nowrap">
+                                  <td
+                                    data-label="Links"
+                                    className="px-5 py-3.5 text-right whitespace-nowrap"
+                                  >
                                     {pos.deal && (
-                                      <div className="inline-flex items-center gap-3 text-xs font-medium">
-                                        <Link href={`/marketplace/${pos.deal._id}`} className="text-[#5e3bee] hover:underline">
+                                      <div className="inline-flex items-center gap-3 text-xs font-semibold">
+                                        <Link
+                                          href={`/marketplace/${pos.deal._id}`}
+                                          className="text-[var(--accent-positive-text)] hover:underline"
+                                        >
                                           Details
                                         </Link>
-                                        <Link href={`/marketplace/${pos.deal._id}/data-room`} className="text-[#5c5f66] hover:underline">
+                                        <Link
+                                          href={`/marketplace/${pos.deal._id}/data-room`}
+                                          className="text-[var(--ink-secondary)] hover:underline"
+                                        >
                                           Data Room
                                         </Link>
                                       </div>
@@ -570,7 +887,11 @@ export default function InvestorDashboard() {
               )}
 
               {activeTab === "transactions" && (
-                <section role="tabpanel" aria-labelledby="portal-tab-transactions" className="space-y-4">
+                <section
+                  role="tabpanel"
+                  aria-labelledby="portal-tab-transactions"
+                  className="space-y-4"
+                >
                   <TransactionLedgerTable
                     transactions={transactions}
                     emptyTitle="No payment transactions yet"
@@ -580,7 +901,11 @@ export default function InvestorDashboard() {
               )}
 
               {activeTab === "tokens" && (
-                <section role="tabpanel" aria-labelledby="portal-tab-tokens" className="space-y-4">
+                <section
+                  role="tabpanel"
+                  aria-labelledby="portal-tab-tokens"
+                  className="space-y-4"
+                >
                   {tokenHoldings.length === 0 ? (
                     <EmptyState
                       icon={Layers}
@@ -590,36 +915,39 @@ export default function InvestorDashboard() {
                   ) : (
                     <div className="grid gap-4 md:grid-cols-2">
                       {tokenHoldings.map((h) => (
-                        <article key={h.tokenSeries._id} className="m3-card m3-card-interactive p-5">
+                        <article key={h.tokenSeries._id} className="dash-card dash-card-interactive p-5">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <span className="font-mono text-xs font-semibold text-[#5e3bee]">
+                              <span className="font-mono text-xs font-semibold text-[var(--accent-positive-text)]">
                                 {h.tokenSeries.symbol}
                               </span>
-                              <h2 className="mt-1 text-base font-semibold text-[#141416]">
+                              <h2 className="mt-1 text-base font-bold text-[var(--ink-primary)]">
                                 {h.deal.title}
                               </h2>
                             </div>
-                            <StatusPill tone={h.tokenSeries.status === "active" ? "green" : "amber"} className="capitalize">
+                            <StatusPill
+                              tone={h.tokenSeries.status === "active" ? "green" : "amber"}
+                              className="capitalize"
+                            >
                               {h.tokenSeries.status}
                             </StatusPill>
                           </div>
-                          <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-[#f2f2f6] pt-4 text-xs">
+                          <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-[var(--border-subtle)] pt-4 text-xs">
                             <div>
-                              <dt className="text-[#757882]">Units Held</dt>
-                              <dd className="mt-1 font-semibold tabular-nums text-[#141416]">
+                              <dt className="text-[var(--ink-muted)]">Units Held</dt>
+                              <dd className="mt-1 font-bold tabular-nums text-[var(--ink-primary)]">
                                 {formatUnits(h.unitBalance)}
                               </dd>
                             </div>
                             <div>
-                              <dt className="text-[#757882]">Ownership</dt>
-                              <dd className="mt-1 font-semibold tabular-nums text-[#4b29d6]">
+                              <dt className="text-[var(--ink-muted)]">Ownership</dt>
+                              <dd className="mt-1 font-bold tabular-nums text-[var(--accent-positive-text)]">
                                 {h.ownershipPercent}%
                               </dd>
                             </div>
                             <div>
-                              <dt className="text-[#757882]">Allocated</dt>
-                              <dd className="mt-1 font-semibold tabular-nums text-[#141416]">
+                              <dt className="text-[var(--ink-muted)]">Allocated</dt>
+                              <dd className="mt-1 font-bold tabular-nums text-[var(--ink-primary)]">
                                 {formatCurrency(h.totalAllocatedAmount)}
                               </dd>
                             </div>
@@ -632,7 +960,11 @@ export default function InvestorDashboard() {
               )}
 
               {activeTab === "updates" && (
-                <section role="tabpanel" aria-labelledby="portal-tab-updates" className="space-y-4">
+                <section
+                  role="tabpanel"
+                  aria-labelledby="portal-tab-updates"
+                  className="space-y-4"
+                >
                   {servicingUpdates.length === 0 ? (
                     <EmptyState
                       icon={Bell}
@@ -644,22 +976,22 @@ export default function InvestorDashboard() {
                       {servicingUpdates.map((upd) => {
                         const badge = getUpdateBadge(upd.statusBadge);
                         return (
-                          <article key={upd._id} className="m3-card m3-card-interactive p-5">
+                          <article key={upd._id} className="dash-card dash-card-interactive p-5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-2">
                                 <StatusPill tone={badge.tone}>{badge.label}</StatusPill>
-                                <span className="text-sm font-semibold text-[#141416]">
+                                <span className="text-sm font-semibold text-[var(--ink-primary)]">
                                   {upd.title}
                                 </span>
-                                <span className="font-mono text-xs text-[#5e3bee]">
+                                <span className="font-mono text-xs text-[var(--accent-positive-text)]">
                                   {upd.loanId}
                                 </span>
                               </div>
-                              <span className="text-xs text-[#757882]">
+                              <span className="text-xs text-[var(--ink-muted)]">
                                 {formatDate(upd.publishedAt)}
                               </span>
                             </div>
-                            <p className="mt-2 text-sm leading-relaxed text-[#5c5f66]">
+                            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                               {upd.summary}
                             </p>
                           </article>

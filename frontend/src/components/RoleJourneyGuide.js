@@ -30,9 +30,9 @@ const GUIDES = {
     ctaLabel: "Explore Marketplace",
     secondaryHref: "/register",
     secondaryLabel: "Create Investor Account",
-    accentGradient: "from-[#6d4aff] via-[#5e3bee] to-[#4b29d6]",
-    softBg: "bg-[#f5f1ff]",
-    softText: "text-[#4b29d6]",
+    accentGradient: "from-[#181b1a] via-[#121413] to-[#0a0b0b]",
+    softBg: "bg-[var(--accent-positive-bg)]",
+    softText: "text-[var(--accent-positive-text)]",
     steps: [
       {
         title: "Create your Investor account",
@@ -105,9 +105,9 @@ const GUIDES = {
     ctaLabel: "Apply as Borrower",
     secondaryHref: "/borrower/dashboard",
     secondaryLabel: "Open Borrower Portal",
-    accentGradient: "from-[#f59e0b] via-[#ea580c] to-[#c2410c]",
-    softBg: "bg-[#fef7e0]",
-    softText: "text-[#9a5700]",
+    accentGradient: "from-[#1f1b16] via-[#161412] to-[#0a0b0b]",
+    softBg: "bg-[var(--accent-amber-bg)]",
+    softText: "text-[var(--accent-amber-text)]",
     steps: [
       {
         title: "Register as a Borrower",
@@ -213,32 +213,32 @@ export default function RoleJourneyGuide() {
             type="button"
             aria-pressed={role === "investor"}
             onClick={() => chooseRole("investor")}
-            className={`group relative overflow-hidden rounded-3xl border p-6 text-left transition-all duration-200 hover:-translate-y-1 active:scale-[0.98] ${
+            className={`group relative overflow-hidden rounded-3xl border p-6 text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.985] ${
               role === "investor"
-                ? "border-[#5e3bee] bg-[linear-gradient(135deg,_#6d4aff_0%,_#4b29d6_100%)] text-white shadow-[0_18px_38px_-12px_rgba(94,59,238,0.5)]"
-                : "border-[#e6e0f8] bg-white text-[#141416] shadow-[0_6px_20px_-10px_rgba(94,59,238,0.12)] hover:border-[#6d4aff]"
+                ? "border-[var(--nav-active-bg)] bg-[var(--nav-active-bg)] text-[var(--nav-active-ink)] shadow-lg"
+                : "border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
             }`}
           >
             <div className="flex items-center justify-between">
               <span
-                className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-110 ${
+                className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105 ${
                   role === "investor"
-                    ? "bg-white/20 text-white"
-                    : "bg-[#f2ecff] text-[#5e3bee]"
+                    ? "bg-black/12 text-[var(--nav-active-ink)]"
+                    : "bg-[var(--accent-positive-bg)] text-[var(--accent-positive-text)]"
                 }`}
               >
                 <TrendingUp className="h-6 w-6" aria-hidden="true" />
               </span>
               {role === "investor" && (
-                <span className="rounded-full bg-white/25 px-2.5 py-0.5 text-[11px] font-semibold">
+                <span className="rounded-full bg-black/12 px-2.5 py-0.5 text-[11px] font-semibold">
                   Selected
                 </span>
               )}
             </div>
-            <h3 className="mt-4 text-lg font-semibold">I am an Investor</h3>
+            <h3 className="mt-4 text-lg font-bold">I am an Investor</h3>
             <p
               className={`mt-1 text-xs leading-relaxed sm:text-sm ${
-                role === "investor" ? "text-white/85" : "text-[#5c5f66]"
+                role === "investor" ? "opacity-80" : "text-[var(--ink-secondary)]"
               }`}
             >
               Discover deals, review Data Rooms, invest with Razorpay, and earn
@@ -250,32 +250,32 @@ export default function RoleJourneyGuide() {
             type="button"
             aria-pressed={role === "borrower"}
             onClick={() => chooseRole("borrower")}
-            className={`group relative overflow-hidden rounded-3xl border p-6 text-left transition-all duration-200 hover:-translate-y-1 active:scale-[0.98] ${
+            className={`group relative overflow-hidden rounded-3xl border p-6 text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.985] ${
               role === "borrower"
-                ? "border-amber-500 bg-[linear-gradient(135deg,_#f59e0b_0%,_#d97706_100%)] text-white shadow-[0_18px_38px_-12px_rgba(245,158,11,0.48)]"
-                : "border-[#f3dfa9] bg-white text-[#141416] shadow-[0_6px_20px_-10px_rgba(245,158,11,0.14)] hover:border-amber-500"
+                ? "border-[#f59e0b] bg-[#f59e0b] text-[#0f1111] shadow-lg"
+                : "border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
             }`}
           >
             <div className="flex items-center justify-between">
               <span
-                className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-110 ${
+                className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105 ${
                   role === "borrower"
-                    ? "bg-white/20 text-white"
-                    : "bg-[#fef7e0] text-[#9a5700]"
+                    ? "bg-black/12 text-[#0f1111]"
+                    : "bg-[var(--accent-amber-bg)] text-[var(--accent-amber-text)]"
                 }`}
               >
                 <Building2 className="h-6 w-6" aria-hidden="true" />
               </span>
               {role === "borrower" && (
-                <span className="rounded-full bg-white/25 px-2.5 py-0.5 text-[11px] font-semibold">
+                <span className="rounded-full bg-black/12 px-2.5 py-0.5 text-[11px] font-semibold">
                   Selected
                 </span>
               )}
             </div>
-            <h3 className="mt-4 text-lg font-semibold">I am a Borrower</h3>
+            <h3 className="mt-4 text-lg font-bold">I am a Borrower</h3>
             <p
               className={`mt-1 text-xs leading-relaxed sm:text-sm ${
-                role === "borrower" ? "text-white/90" : "text-[#5c5f66]"
+                role === "borrower" ? "opacity-80" : "text-[var(--ink-secondary)]"
               }`}
             >
               Submit financing proposals, attach diligence docs, and pay loan
@@ -286,14 +286,14 @@ export default function RoleJourneyGuide() {
 
         {/* Interactive Step-by-Step Walkthrough Panel */}
         {!activeGuide ? (
-          <div className="mx-auto mt-6 max-w-3xl rounded-3xl border border-dashed border-[#d8ccff] bg-[#faf8ff] px-6 py-8 text-center">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#f2ecff] text-[#5e3bee]">
+          <div className="mx-auto mt-6 max-w-3xl rounded-3xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-6 py-8 text-center">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-positive-bg)] text-[var(--accent-positive-text)]">
               <Wallet className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="mt-3 text-sm font-medium text-[#141416]">
+            <p className="mt-3 text-sm font-medium text-[var(--ink-primary)]">
               Pick <strong>Investor</strong> or <strong>Borrower</strong> above to unlock your interactive tutorial.
             </p>
-            <p className="mt-1 text-xs text-[#757882]">
+            <p className="mt-1 text-xs text-[var(--ink-muted)]">
               You can switch between both guides anytime.
             </p>
           </div>
@@ -337,7 +337,7 @@ export default function RoleJourneyGuide() {
             </div>
 
             {/* Step Selector Pills */}
-            <div className="dash-tablist gap-2 border-b border-[#ececf1] bg-[#faf9fd] px-4 py-3 sm:px-6">
+            <div className="dash-tablist gap-2 border-b border-[var(--border-subtle)] bg-[var(--surface-inset)] px-4 py-3 sm:px-6">
               {activeGuide.steps.map((step, idx) => {
                 const selected = idx === stepIndex;
                 return (
@@ -345,15 +345,15 @@ export default function RoleJourneyGuide() {
                     key={step.title}
                     type="button"
                     onClick={() => setStepIndex(idx)}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-150 ${
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition-all duration-150 ${
                       selected
-                        ? "bg-[#141416] text-white shadow-sm"
-                        : "bg-white text-[#5c5f66] border border-[#e6e6eb] hover:border-[#6d4aff] hover:text-[#4b29d6]"
+                        ? "bg-[var(--pill-active-bg)] text-[var(--pill-active-ink)] shadow-sm"
+                        : "border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
                     <span
                       className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                        selected ? "bg-white/20 text-white" : `${activeGuide.softBg} ${activeGuide.softText}`
+                        selected ? "bg-[var(--accent-lime)] text-[#0f1111]" : `${activeGuide.softBg} ${activeGuide.softText}`
                       }`}
                     >
                       {idx + 1}

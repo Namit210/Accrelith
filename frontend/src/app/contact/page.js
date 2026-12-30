@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from "lucide-react";
+import { CheckCircle2, Mail, Send } from "lucide-react";
 import CmsPageHero from "@/components/CmsPageHero";
 import SiteFooter from "@/components/SiteFooter";
 import { apiFetch } from "@/lib/api";
 import { fetchPublicCms } from "@/lib/cms";
+
+const CONTACT_EMAIL = "care@accrelith.cv";
 
 const INITIAL_FORM = {
   name: "",
@@ -21,21 +23,9 @@ const INITIAL_FORM = {
 export default function ContactPage() {
   const [pageMeta, setPageMeta] = useState({
     eyebrow: "Contact Us",
-    headline: "Let’s start a conversation",
+    headline: "Get in touch with Accrelith",
     subheadline:
-      "Have questions about investing, submitting a commercial financing deal, strategic partnerships, or platform support? Our team responds within one business day.",
-    addressTitle: "Headquarters",
-    addressLines: [
-      "Accrelith Financial Technologies Inc.",
-      "400 Congress Ave, Suite 1800",
-      "Austin, TX 78701, United States",
-    ],
-    email: "support@accrelith.com",
-    partnershipsEmail: "partnerships@accrelith.com",
-    phone: "+1 (512) 555-0194",
-    supportHours: "Monday – Friday: 9:00 AM – 6:00 PM CST",
-    emergencySupport: "Existing clients receive priority portal support 24/7 via their dashboard.",
-    mapEmbedNote: "Located in downtown Austin’s Congress Avenue financial corridor.",
+      "Have questions about the platform, investing, or submitting a commercial financing deal? Reach out via email or the form below.",
   });
 
   const [form, setForm] = useState(INITIAL_FORM);
@@ -85,73 +75,23 @@ export default function ContactPage() {
         <div className="grid gap-8 lg:grid-cols-5">
           {/* Contact Details */}
           <div className="space-y-5 lg:col-span-2">
-            <article className="m3-card p-6">
+            <article className="dash-card p-6">
               <div className="flex items-start gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2ecff] text-[#5e3bee]">
-                  <MapPin className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-sm font-semibold text-[#141416]">
-                    {pageMeta.addressTitle || "Headquarters"}
-                  </h2>
-                  <div className="mt-1 space-y-0.5 text-sm text-[#5c5f66]">
-                    {(Array.isArray(pageMeta.addressLines) ? pageMeta.addressLines : []).map(
-                      (line, i) => (
-                        <p key={i}>{line}</p>
-                      )
-                    )}
-                  </div>
-                  {pageMeta.mapEmbedNote && (
-                    <p className="mt-2 text-xs text-[#757882]">{pageMeta.mapEmbedNote}</p>
-                  )}
-                </div>
-              </div>
-            </article>
-
-            <article className="m3-card p-6 space-y-4">
-              <div className="flex items-start gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2ecff] text-[#5e3bee]">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-positive-bg)] text-[var(--accent-positive-text)]">
                   <Mail className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="text-sm font-semibold text-[#141416]">Email Channels</h2>
-                  <p className="mt-1 text-sm text-[#5c5f66]">
-                    Support:{" "}
-                    <a href={`mailto:${pageMeta.email}`} className="font-medium text-[#4b29d6] hover:underline">
-                      {pageMeta.email}
+                  <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+                    Contact Email
+                  </h2>
+                  <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className="font-semibold text-[var(--accent-positive-text)] hover:underline"
+                    >
+                      {CONTACT_EMAIL}
                     </a>
                   </p>
-                  {pageMeta.partnershipsEmail && (
-                    <p className="mt-0.5 text-sm text-[#5c5f66]">
-                      Partnerships:{" "}
-                      <a href={`mailto:${pageMeta.partnershipsEmail}`} className="font-medium text-[#4b29d6] hover:underline">
-                        {pageMeta.partnershipsEmail}
-                      </a>
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 border-t border-[#efedf7] pt-4">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2ecff] text-[#5e3bee]">
-                  <Phone className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-sm font-semibold text-[#141416]">Phone</h2>
-                  <p className="mt-1 text-sm text-[#5c5f66]">{pageMeta.phone}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 border-t border-[#efedf7] pt-4">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f2ecff] text-[#5e3bee]">
-                  <Clock className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div>
-                  <h2 className="text-sm font-semibold text-[#141416]">Customer Support Hours</h2>
-                  <p className="mt-1 text-sm text-[#5c5f66]">{pageMeta.supportHours}</p>
-                  {pageMeta.emergencySupport && (
-                    <p className="mt-1 text-xs text-[#6d6f78]">{pageMeta.emergencySupport}</p>
-                  )}
                 </div>
               </div>
             </article>

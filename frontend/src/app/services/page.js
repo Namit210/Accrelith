@@ -70,7 +70,7 @@ export default function ServicesPage() {
   }, [services, category]);
 
   return (
-    <main className="flex-1 bg-[#faf9fd] text-[#141416]">
+    <main className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <CmsPageHero
         eyebrow={pageMeta.eyebrow}
         headline={pageMeta.headline}
@@ -101,8 +101,8 @@ export default function ServicesPage() {
                 onClick={() => setCategory(cat.id)}
                 className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
                   active
-                    ? "bg-[#5e3bee] text-white shadow-sm"
-                    : "border border-[#e2e2ea] bg-white text-[#4b4e57] hover:border-[#6d4aff] hover:text-[#4b29d6]"
+                    ? "bg-[var(--nav-active-bg)] text-[var(--nav-active-ink)] shadow-sm"
+                    : "border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 {cat.label}
@@ -189,18 +189,18 @@ export default function ServicesPage() {
         )}
 
         {/* Bottom CTA */}
-        <div className="mt-14 rounded-3xl bg-[linear-gradient(135deg,_#151226_0%,_#381e78_100%)] p-8 text-center text-white sm:p-12">
-          <h2 className="font-display text-2xl font-semibold sm:text-3xl">
+        <div className="dash-card mt-14 p-8 text-center sm:p-12">
+          <h2 className="font-display text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
             {pageMeta.ctaTitle}
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-sm text-white/85 sm:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-[var(--ink-secondary)] sm:text-base">
             {pageMeta.ctaDescription}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/contact" className="btn-m3-primary px-6 py-2.5 text-sm">
-              Contact Sales
+              Contact Us
             </Link>
-            <Link href="/faqs" className="rounded-full border border-white/30 bg-white/10 px-6 py-2.5 text-sm font-medium text-white hover:bg-white/20">
+            <Link href="/faqs" className="btn-m3-outlined px-6 py-2.5 text-sm">
               Browse FAQs
             </Link>
           </div>

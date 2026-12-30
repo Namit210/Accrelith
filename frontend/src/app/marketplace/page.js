@@ -133,20 +133,20 @@ function MarketplaceContent() {
 
   if (loading) {
     return (
-      <main className="flex-1 bg-slate-50 px-6 py-10">
+      <main className="flex-1 bg-[var(--bg-canvas)] px-6 py-10">
         <div className="mx-auto max-w-7xl">
-          <h1 className="text-3xl font-bold text-slate-900">Investment Marketplace</h1>
-          <p className="mt-2 text-sm text-slate-600" role="status" aria-live="polite">
+          <h1 className="text-3xl font-bold text-[var(--ink-primary)]">Investment Marketplace</h1>
+          <p className="mt-2 text-sm text-[var(--ink-secondary)]" role="status" aria-live="polite">
             Loading investment opportunities...
           </p>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {Array.from({ length: 5 }).map((_, idx) => (
-              <div key={idx} className="h-24 animate-pulse rounded-xl border border-slate-200 bg-white" />
+              <div key={idx} className="dash-card h-24 animate-pulse" />
             ))}
           </div>
           <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, idx) => (
-              <div key={idx} className="h-80 animate-pulse rounded-xl border border-slate-200 bg-white" />
+              <div key={idx} className="dash-card h-80 animate-pulse" />
             ))}
           </div>
         </div>
@@ -156,25 +156,25 @@ function MarketplaceContent() {
 
   if (error) {
     return (
-      <main className="flex-1 bg-slate-50 px-6 py-10">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-red-200 bg-white p-8 shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">
+      <main className="flex-1 bg-[var(--bg-canvas)] px-6 py-10">
+        <div className="dash-card mx-auto max-w-3xl border-[var(--accent-negative-text)] p-8">
+          <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
             Unable to Load Marketplace
           </h1>
-          <p role="alert" className="mt-3 text-sm text-red-700">
+          <p role="alert" className="mt-3 text-sm text-[var(--accent-negative-text)]">
             {error}
           </p>
           <div className="mt-6 flex gap-3">
             <button
               type="button"
               onClick={handleRetry}
-              className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+              className="btn-m3-primary px-5 py-2.5 text-sm"
             >
               Retry
             </button>
             <Link
               href="/"
-              className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="btn-m3-outlined px-5 py-2.5 text-sm"
             >
               Return Home
             </Link>
@@ -185,25 +185,24 @@ function MarketplaceContent() {
   }
 
   return (
-    <main className="flex-1 bg-[#faf9fd]">
-      {/* Soft Lavender Header Band */}
-      <section className="bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#f5f1ff_45%,_#faf9fd_90%)] px-6 pb-8 pt-10">
+    <main className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      {/* Clean Header Band */}
+      <section className="border-b border-[var(--border-subtle)] bg-[var(--surface)] px-5 pb-10 pt-10 sm:px-6">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="inline-block rounded-full bg-[#f2ecff] px-3 py-1 text-xs font-medium text-[#5e3bee]">
-                Private Credit & CRE
+              <span className="inline-flex rounded-full bg-[var(--accent-positive-bg)] px-3 py-1 text-xs font-semibold text-[var(--accent-positive-text)]">
+                Private Credit &amp; CRE
               </span>
-              <h1 className="mt-3 text-3xl font-semibold text-[#141416] sm:text-4xl">
+              <h1 className="mt-3 text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
                 Investment Marketplace
               </h1>
-              <p className="mt-2 text-sm text-[#5c5f66] sm:text-base">
-                Discover illustrative private credit and commercial real estate lending
-                opportunities.
+              <p className="mt-2 text-sm text-[var(--ink-secondary)] sm:text-base">
+                Discover illustrative private credit and commercial real estate lending opportunities.
               </p>
             </div>
-            <span className="rounded-full border border-[#e6e0f8] bg-white/80 px-3.5 py-1 text-xs font-medium text-[#5c5f66]">
-              Synthetic Demo Data ({statsMeta.currency})
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-inset)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)]">
+              Demo Data ({statsMeta.currency})
             </span>
           </div>
 
@@ -213,37 +212,37 @@ function MarketplaceContent() {
               aria-label="Marketplace aggregate metrics"
               className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5"
             >
-              <div className="rounded-2xl bg-[linear-gradient(135deg,_#6d4aff_0%,_#4b29d6_100%)] p-5 text-white shadow-[0_14px_30px_rgba(98,60,234,0.2)]">
-                <p className="text-xs text-white/80">Target Funding</p>
-                <p className="mt-2 text-2xl font-semibold">
+              <div className="rounded-3xl bg-[var(--nav-active-bg)] p-5 text-[var(--nav-active-ink)]">
+                <p className="text-xs font-medium opacity-75">Target Funding</p>
+                <p className="mt-2 text-2xl font-bold tabular-nums">
                   {formatCurrency(stats.totalTargetFunding, statsMeta.currency)}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
-                <p className="text-xs text-[#757882]">Open Deals</p>
-                <p className="mt-2 text-2xl font-semibold text-[#141416]">
+              <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5">
+                <p className="text-xs text-[var(--ink-muted)]">Open Deals</p>
+                <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--ink-primary)]">
                   {stats.totalDeals}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
-                <p className="text-xs text-[#757882]">Total Funded</p>
-                <p className="mt-2 text-2xl font-semibold text-[#141416]">
+              <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5">
+                <p className="text-xs text-[var(--ink-muted)]">Total Funded</p>
+                <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--ink-primary)]">
                   {formatCurrency(stats.totalFunded, statsMeta.currency)}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
-                <p className="text-xs text-[#757882]">Average Target APY</p>
-                <p className="mt-2 text-2xl font-semibold text-[#16794c]">
+              <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5">
+                <p className="text-xs text-[var(--ink-muted)]">Average Target APY</p>
+                <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--accent-positive-text)]">
                   {stats.averageAPY}%
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#ececf1] bg-white p-5">
-                <p className="text-xs text-[#757882]">Average LTV</p>
-                <p className="mt-2 text-2xl font-semibold text-[#141416]">
+              <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5">
+                <p className="text-xs text-[var(--ink-muted)]">Average LTV</p>
+                <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--ink-primary)]">
                   {stats.averageLTV}%
                 </p>
               </div>
@@ -252,10 +251,10 @@ function MarketplaceContent() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-6 pb-14 pt-2">
+      <div className="mx-auto max-w-7xl px-5 pb-14 pt-8 sm:px-6">
         {/* Search and Filters */}
-        <section className="rounded-3xl border border-[#ececf1] bg-white p-6 shadow-[0_8px_24px_rgba(20,20,22,0.03)]">
-          <h2 className="mb-4 text-base font-semibold text-[#141416]">
+        <section className="dash-card p-6">
+          <h2 className="mb-4 text-base font-bold text-[var(--ink-primary)]">
             Find Investment Opportunities
           </h2>
 
@@ -495,9 +494,9 @@ function MarketplaceContent() {
                       </span>
                     </div>
 
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#efeafd]">
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--surface-inset)]">
                       <div
-                        className="h-full rounded-full bg-[#6d4aff]"
+                        className="h-full rounded-full bg-[var(--accent-lime)] transition-all duration-300"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
@@ -530,8 +529,8 @@ export default function MarketplacePage() {
   return (
     <Suspense
       fallback={
-        <main className="flex-1 bg-slate-50 px-6 py-10">
-          <div className="mx-auto max-w-7xl text-sm text-slate-600">
+        <main className="flex-1 bg-[var(--bg-canvas)] px-6 py-10">
+          <div className="mx-auto max-w-7xl text-sm text-[var(--ink-secondary)]">
             Loading marketplace...
           </div>
         </main>

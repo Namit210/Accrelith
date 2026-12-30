@@ -53,7 +53,7 @@ export default function PartnersPage() {
   }, [partners, filter]);
 
   return (
-    <main className="flex-1 bg-[#faf9fd] text-[#141416]">
+    <main className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <CmsPageHero
         eyebrow={pageMeta.eyebrow}
         headline={pageMeta.headline}
@@ -72,8 +72,8 @@ export default function PartnersPage() {
               onClick={() => setFilter(f.id)}
               className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
                 filter === f.id
-                  ? "bg-[#5e3bee] text-white"
-                  : "border border-[#e2e2ea] bg-white text-[#4b4e57] hover:border-[#6d4aff]"
+                  ? "bg-[var(--nav-active-bg)] text-[var(--nav-active-ink)]"
+                  : "border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
               }`}
             >
               {f.label}
@@ -141,7 +141,7 @@ export default function PartnersPage() {
           </div>
         )}
 
-        <div className="mt-14 rounded-3xl bg-[radial-gradient(circle_at_center,_#ebe2ff_0%,_#f5f1ff_65%,_#ffffff_100%)] p-10 text-center">
+        <div className="dash-card mt-14 p-10 text-center">
           <h2 className="font-display text-2xl font-semibold text-[#141416] sm:text-3xl">
             {pageMeta.ctaHeadline}
           </h2>

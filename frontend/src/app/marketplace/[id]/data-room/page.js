@@ -84,51 +84,51 @@ export default function DealDataRoomPage() {
 
   if (authLoading || loading) {
     return (
-      <main className="flex-1 bg-slate-50 px-6 py-10">
+      <main className="flex-1 bg-[var(--bg-canvas)] px-6 py-10">
         <div className="mx-auto max-w-5xl">
-          <p role="status" aria-live="polite" className="text-sm text-slate-600">
+          <p role="status" aria-live="polite" className="text-sm text-[var(--ink-secondary)]">
             Loading deal data room...
           </p>
-          <div className="mt-6 h-64 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+          <div className="dash-card mt-6 h-64 animate-pulse" />
         </div>
       </main>
     );
   }
 
   return (
-    <main className="flex-1 bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#f5f1ff_35%,_#faf9fd_85%)] px-6 py-10">
+    <main className="flex-1 bg-[var(--bg-canvas)] px-5 py-10 text-[var(--ink-primary)] sm:px-6">
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <Link
             href={deal ? `/marketplace/${deal._id}` : "/marketplace"}
-            className="text-sm font-medium text-[#5e3bee] hover:underline"
+            className="text-sm font-semibold text-[var(--accent-positive-text)] hover:underline"
           >
             ← {deal ? "Back to Deal Details" : "Back to Marketplace"}
           </Link>
 
           <Link
             href="/data-room"
-            className="text-sm font-medium text-[#5c5f66] hover:text-[#141416]"
+            className="text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
           >
             All Data Rooms
           </Link>
         </div>
 
-        <div className="rounded-3xl border border-[#ececf1] bg-white p-8 shadow-[0_14px_40px_rgba(20,20,22,0.05)]">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#ececf1] pb-6">
+        <div className="dash-card p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-6">
             <div>
-              <p className="font-mono text-xs font-semibold text-[#5e3bee]">
+              <p className="font-mono text-xs font-semibold text-[var(--accent-positive-text)]">
                 {deal ? `${deal.dealCode} • Data Room` : "Deal Data Room"}
               </p>
-              <h1 className="mt-2 text-3xl font-semibold text-[#141416]">
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
                 {deal ? deal.title : "Diligence Documents"}
               </h1>
-              <p className="mt-2 text-sm text-[#5c5f66]">
+              <p className="mt-2 text-sm text-[var(--ink-secondary)]">
                 Published diligence document metadata for this facility.
               </p>
             </div>
 
-            <span className="rounded-full bg-[#fef7e0] px-3 py-1 text-xs font-medium text-[#b06000]">
+            <span className="rounded-full bg-[var(--accent-amber-bg)] px-3 py-1 text-xs font-semibold text-[var(--accent-amber-text)]">
               Sample metadata — no file attached
             </span>
           </div>
@@ -137,25 +137,25 @@ export default function DealDataRoomPage() {
           {errorStatus === 401 ? (
             <section
               aria-label="Authentication required"
-              className="mt-8 rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-8 text-center"
+              className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-8 text-center"
             >
-              <h2 className="text-xl font-semibold text-[#141416]">
+              <h2 className="text-xl font-bold text-[var(--ink-primary)]">
                 Sign In Required for Data Room Access
               </h2>
-              <p className="mx-auto mt-2 max-w-lg text-sm text-[#5c5f66]">
+              <p className="mx-auto mt-2 max-w-lg text-sm text-[var(--ink-secondary)]">
                 Data room metadata is protected on the server and available to
                 authenticated investors and authorized deal participants.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/login"
-                  className="rounded-full bg-[#141416] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#2a2a30]"
+                  className="btn-m3-primary px-6 py-2.5 text-sm"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-full border border-[#e2e2ea] bg-white px-5 py-2.5 text-sm font-medium text-[#141416] hover:bg-[#f7f5fc]"
+                  className="btn-m3-outlined px-5 py-2.5 text-sm"
                 >
                   Register Investor Account
                 </Link>
@@ -222,10 +222,10 @@ export default function DealDataRoomPage() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setSelectedCategory(cat.value)}
-                        className={`rounded-full px-3.5 py-2 text-xs font-medium transition ${
+                        className={`rounded-full px-3.5 py-2 text-xs font-semibold transition ${
                           active
-                            ? "bg-[#141416] text-white"
-                            : "border border-[#e2e2ea] bg-white text-[#5c5f66] hover:bg-[#f7f5fc]"
+                            ? "bg-[var(--nav-active-bg)] text-[var(--nav-active-ink)]"
+                            : "border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
                         }`}
                       >
                         {cat.label}

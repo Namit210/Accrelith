@@ -21,37 +21,37 @@ const ToastContext = createContext(null);
 
 const TOAST_STYLES = {
   success: {
-    card: "border-emerald-300/40 bg-[linear-gradient(135deg,_#059669_0%,_#0d9488_100%)] text-white shadow-[0_16px_36px_-10px_rgba(5,150,105,0.55)]",
-    iconWrap: "bg-white/20 text-white",
-    bar: "bg-emerald-200",
+    card: "border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-primary)] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]",
+    iconWrap: "bg-[var(--accent-positive-bg)] text-[var(--accent-positive-text)]",
+    bar: "bg-[var(--accent-lime)]",
     Icon: CheckCircle2,
     role: "status",
   },
   error: {
-    card: "border-rose-300/40 bg-[linear-gradient(135deg,_#e11d48_0%,_#b91c1c_100%)] text-white shadow-[0_16px_36px_-10px_rgba(225,29,72,0.55)]",
-    iconWrap: "bg-white/20 text-white",
-    bar: "bg-rose-200",
+    card: "border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-primary)] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]",
+    iconWrap: "bg-[var(--accent-negative-bg)] text-[var(--accent-negative-text)]",
+    bar: "bg-[#f87171]",
     Icon: AlertCircle,
     role: "alert",
   },
   warning: {
-    card: "border-amber-200/50 bg-[linear-gradient(135deg,_#f59e0b_0%,_#c2640c_100%)] text-white shadow-[0_16px_36px_-10px_rgba(217,119,6,0.52)]",
-    iconWrap: "bg-white/20 text-white",
-    bar: "bg-amber-100",
+    card: "border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-primary)] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]",
+    iconWrap: "bg-[var(--accent-amber-bg)] text-[var(--accent-amber-text)]",
+    bar: "bg-[#f59e0b]",
     Icon: AlertTriangle,
     role: "status",
   },
   info: {
-    card: "border-violet-200/45 bg-[linear-gradient(135deg,_#6d4aff_0%,_#0284c7_100%)] text-white shadow-[0_16px_36px_-10px_rgba(109,74,255,0.52)]",
-    iconWrap: "bg-white/20 text-white",
-    bar: "bg-violet-200",
+    card: "border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-primary)] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]",
+    iconWrap: "bg-[var(--accent-blue-bg)] text-[var(--accent-blue-text)]",
+    bar: "bg-[#60a5fa]",
     Icon: Info,
     role: "status",
   },
   payout: {
-    card: "border-indigo-200/45 bg-[linear-gradient(135deg,_#6366f1_0%,_#4338ca_100%)] text-white shadow-[0_16px_36px_-10px_rgba(99,102,241,0.55)]",
-    iconWrap: "bg-white/20 text-white",
-    bar: "bg-indigo-200",
+    card: "border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-primary)] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.3)]",
+    iconWrap: "bg-[var(--accent-positive-bg)] text-[var(--accent-positive-text)]",
+    bar: "bg-[var(--accent-lime)]",
     Icon: CheckCircle2,
     role: "status",
   },
@@ -108,9 +108,9 @@ function ToastItem({ toast, onDismiss }) {
 
         <div className="min-w-0 flex-1 pt-0.5">
           {toast.title && (
-            <p className="text-xs font-semibold leading-snug">{toast.title}</p>
+            <p className="text-xs font-semibold leading-snug text-[var(--ink-primary)]">{toast.title}</p>
           )}
-          <p className={`text-xs leading-relaxed ${toast.title ? "mt-0.5 opacity-90" : "font-medium"}`}>
+          <p className={`text-xs leading-relaxed text-[var(--ink-secondary)] ${toast.title ? "mt-0.5" : "font-medium"}`}>
             {toast.message}
           </p>
         </div>
@@ -119,7 +119,7 @@ function ToastItem({ toast, onDismiss }) {
           type="button"
           onClick={() => onDismiss(toast.id)}
           aria-label="Dismiss notification"
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white/75 transition hover:bg-white/20 hover:text-white"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] transition hover:bg-[var(--surface-inset)] hover:text-[var(--ink-primary)]"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

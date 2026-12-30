@@ -42,9 +42,16 @@ const BRAND_NAVY_DARK = "#F8FAFC";
 function LogoMarkPaths({ tone }) {
   const isDark = tone === "dark";
   const isMono = tone === "mono";
-  const tealFill = isMono ? "#0A0A0A" : BRAND_TEAL;
-  const navyFill = isMono ? "#0A0A0A" : isDark ? BRAND_NAVY_DARK : BRAND_NAVY_LIGHT;
-  const bronzeFill = isMono ? "#0A0A0A" : BRAND_BRONZE;
+  const isAuto = tone === "auto";
+  const tealFill = isMono ? "currentColor" : BRAND_TEAL;
+  const navyFill = isMono
+    ? "currentColor"
+    : isAuto
+      ? "var(--ink-primary)"
+      : isDark
+        ? BRAND_NAVY_DARK
+        : BRAND_NAVY_LIGHT;
+  const bronzeFill = isMono ? "currentColor" : BRAND_BRONZE;
 
   return (
     <>
@@ -142,9 +149,21 @@ export default function AccrelithLogo({
 
   if (variant === "full") {
     const wordmarkColor =
-      tone === "mono" ? "text-[#0a0a0a]" : isDark ? "text-white" : "text-[#111d28]";
+      tone === "mono"
+        ? "text-[#0a0a0a]"
+        : tone === "auto"
+          ? "text-[var(--ink-primary)]"
+          : isDark
+            ? "text-white"
+            : "text-[#111d28]";
     const taglineColor =
-      tone === "mono" ? "text-[#1f2937]" : isDark ? "text-[#e2e8f0]" : "text-[#1f2e3b]";
+      tone === "mono"
+        ? "text-[#1f2937]"
+        : tone === "auto"
+          ? "text-[var(--ink-secondary)]"
+          : isDark
+            ? "text-[#e2e8f0]"
+            : "text-[#1f2e3b]";
 
     return (
       <span
@@ -187,7 +206,13 @@ export default function AccrelithLogo({
   }
 
   const wordmarkColor =
-    tone === "mono" ? "text-[#0a0a0a]" : isDark ? "text-white" : "text-[#111d28]";
+    tone === "mono"
+      ? "text-[#0a0a0a]"
+      : tone === "auto"
+        ? "text-[var(--ink-primary)]"
+        : isDark
+          ? "text-white"
+          : "text-[#111d28]";
 
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>

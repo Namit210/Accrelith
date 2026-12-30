@@ -10,12 +10,13 @@ import {
   X,
 } from "lucide-react";
 import AccrelithLogo from "@/components/AccrelithLogo";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
 /**
- * Minimalistic Material UI 3 inspired sidebar shell shared across
- * Investor, Borrower, and Admin workspaces. Matches Accrelith's
- * teal (#1A8C86), navy (#111D28), and bronze (#C78C63) theme.
+ * Clean sidebar shell shared across Investor, Borrower, and Admin workspaces.
+ * - Light mode: crisp white sidebar (Aurex) + lime active nav pill (Finvera).
+ * - Dark mode:  deep obsidian #0E0F0F sidebar + crisp white active nav pill (Portify).
  */
 export default function PortalShell({
   roleLabel = "Workspace",
@@ -58,17 +59,10 @@ export default function PortalShell({
 
   const badgeToneClass =
     roleTone === "bronze"
-      ? "bg-amber-400/20 text-amber-100 border-amber-300/40"
+      ? "border-[var(--border-subtle)] bg-[var(--accent-amber-bg)] text-[var(--accent-amber-text)]"
       : roleTone === "navy"
-        ? "bg-sky-400/20 text-sky-100 border-sky-300/40"
-        : "bg-[#8b6dff]/25 text-[#ede7ff] border-[#b7a2ff]/45";
-
-  const activeGradient =
-    roleTone === "bronze"
-      ? "nav-active-pill bg-[linear-gradient(135deg,_#f59e0b_0%,_#d97706_100%)] text-white shadow-[0_8px_20px_-4px_rgba(245,158,11,0.55)]"
-      : roleTone === "navy"
-        ? "nav-active-pill bg-[linear-gradient(135deg,_#6d4aff_0%,_#0284c7_100%)] text-white shadow-[0_8px_20px_-4px_rgba(109,74,255,0.55)]"
-        : "nav-active-pill bg-[linear-gradient(135deg,_#7c5cff_0%,_#5e3bee_60%,_#4b29d6_100%)] text-white shadow-[0_8px_20px_-4px_rgba(109,74,255,0.6)]";
+        ? "border-[var(--border-subtle)] bg-[var(--accent-blue-bg)] text-[var(--accent-blue-text)]"
+        : "border-[var(--border-subtle)] bg-[var(--accent-positive-bg)] text-[var(--accent-positive-text)]";
 
   const initials = (user?.name || roleLabel || "A")
     .split(" ")
@@ -81,10 +75,10 @@ export default function PortalShell({
     const isNarrow = !isMobile && collapsed;
 
     return (
-      <div className="flex h-full flex-col text-white">
+      <div className="flex h-full flex-col text-[var(--ink-primary)]">
         {/* Brand Header */}
         <div
-          className={`flex h-16 shrink-0 items-center border-b border-white/10 ${
+          className={`flex h-16 shrink-0 items-center border-b border-[var(--border-subtle)] ${
             isNarrow ? "justify-center px-2" : "justify-between px-4"
           }`}
         >
@@ -94,9 +88,11 @@ export default function PortalShell({
             title="Accrelith Home"
           >
             {isNarrow ? (
-              <AccrelithLogo variant="app-icon" size="sm" className="h-8 w-8 shadow-md" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--nav-active-bg)] text-[var(--nav-active-ink)] font-display text-sm font-extrabold">
+                A
+              </span>
             ) : (
-              <AccrelithLogo variant="lockup" tone="dark" size="sm" />
+              <AccrelithLogo variant="lockup" tone="auto" size="sm" />
             )}
           </Link>
 
@@ -105,7 +101,7 @@ export default function PortalShell({
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation menu"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-inset)] hover:text-[var(--ink-primary)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -116,22 +112,22 @@ export default function PortalShell({
                 onClick={() => setCollapsed(true)}
                 aria-label="Collapse sidebar"
                 title="Collapse sidebar"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-white/65 transition-colors hover:bg-white/15 hover:text-white"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-muted)] transition-colors hover:bg-[var(--surface-inset)] hover:text-[var(--ink-primary)]"
               >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )
           )}
         </div>
 
-        {/* Role Chip + Optional Primary Sidebar Action */}
+        {/* User Profile Snapshot + Role Chip + Primary Action */}
         <div className={`shrink-0 px-3 pt-4 ${isNarrow ? "flex flex-col items-center" : ""}`}>
           {!isNarrow && (
-            <div className="mb-3 flex items-center justify-between px-1.5">
+            <div className="mb-3 flex items-center justify-between px-1">
               <span
                 className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${badgeToneClass}`}
               >
-                {roleLabel}
+                {roleLabel} Workspace
               </span>
             </div>
           )}
@@ -150,7 +146,7 @@ export default function PortalShell({
               onClick={() => setCollapsed(false)}
               aria-label="Expand sidebar"
               title="Expand sidebar"
-              className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+              className="mb-2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-inset)] hover:text-[var(--ink-primary)]"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -165,22 +161,27 @@ export default function PortalShell({
           {sections.map((section, sectionIdx) => (
             <div key={section.label || sectionIdx}>
               {section.label && !isNarrow && (
-                <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-[#b8a7ff]">
+                <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-[var(--ink-muted)]">
                   {section.label}
                 </p>
               )}
               <ul role="tablist" aria-orientation="vertical" className="space-y-1">
                 {section.items.map((item) => {
                   const Icon = item.icon;
-                  const selected = item.active !== undefined ? item.active : activeTab === item.id;
-                  const classes = `group relative flex w-full items-center rounded-full transition-all duration-200 hover:translate-x-0.5 active:scale-[0.98] ${
+                  const selected =
+                    item.active !== undefined
+                      ? item.active
+                      : item.id !== undefined &&
+                        activeTab !== undefined &&
+                        activeTab === item.id;
+                  const classes = `group relative flex w-full items-center rounded-2xl transition-colors duration-150 ${
                     isNarrow
                       ? "h-10 justify-center px-0"
                       : "justify-between gap-2.5 px-3.5 py-2.5 text-left text-[13.5px]"
                   } ${
                     selected
-                      ? `${activeGradient} font-semibold`
-                      : "font-medium text-white/80 hover:bg-white/12 hover:text-white"
+                      ? "nav-active-pill bg-[var(--nav-active-bg)] font-semibold text-[var(--nav-active-ink)]"
+                      : "font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-inset)] hover:text-[var(--ink-primary)]"
                   }`;
 
                   const inner = (
@@ -188,12 +189,12 @@ export default function PortalShell({
                       <span className="flex min-w-0 items-center gap-3">
                         {Icon && (
                           <Icon
-                            className={`h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+                            className={`h-[18px] w-[18px] shrink-0 ${
                               selected
-                                ? "text-white"
-                                : "text-[#c4b5fd] group-hover:text-white"
+                                ? "text-[var(--nav-active-ink)]"
+                                : "text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]"
                             }`}
-                            strokeWidth={selected ? 2.15 : 1.8}
+                            strokeWidth={selected ? 2.1 : 1.75}
                             aria-hidden="true"
                           />
                         )}
@@ -205,10 +206,10 @@ export default function PortalShell({
                         item.badge !== null &&
                         item.badge !== 0 && (
                           <span
-                            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums transition-transform group-hover:scale-105 ${
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                               selected
-                                ? "bg-white/25 text-white"
-                                : "bg-white/14 text-[#ede7ff]"
+                                ? "bg-black/12 text-[var(--nav-active-ink)]"
+                                : "bg-[var(--surface-inset)] text-[var(--ink-secondary)]"
                             }`}
                           >
                             {item.badge}
@@ -252,11 +253,11 @@ export default function PortalShell({
             </div>
           ))}
 
-          {/* Quick external routes (e.g., Marketplace, Data Room) */}
+          {/* Quick Platform Routes */}
           {quickLinks.length > 0 && (
-            <div className="border-t border-white/10 pt-4">
+            <div className="border-t border-[var(--border-subtle)] pt-4">
               {!isNarrow && (
-                <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-amber-300">
+                <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-[var(--ink-muted)]">
                   Platform
                 </p>
               )}
@@ -271,24 +272,24 @@ export default function PortalShell({
                         title={isNarrow ? link.label : undefined}
                         aria-current={linkActive ? "page" : undefined}
                         onClick={() => setMobileOpen(false)}
-                        className={`group flex items-center rounded-full transition-all duration-200 hover:translate-x-0.5 active:scale-[0.98] ${
+                        className={`group flex items-center rounded-2xl transition-colors duration-150 ${
                           isNarrow
                             ? "h-10 justify-center px-0"
                             : "gap-3 px-3.5 py-2 text-[13.5px]"
                         } ${
                           linkActive
-                            ? "nav-active-pill bg-[linear-gradient(135deg,_#f59e0b_0%,_#d97706_100%)] font-semibold text-white shadow-[0_6px_18px_-4px_rgba(245,158,11,0.55)]"
-                            : "font-medium text-white/80 hover:bg-white/12 hover:text-white"
+                            ? "nav-active-pill bg-[var(--nav-active-bg)] font-semibold text-[var(--nav-active-ink)]"
+                            : "font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-inset)] hover:text-[var(--ink-primary)]"
                         }`}
                       >
                         {Icon && (
                           <Icon
-                            className={`h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+                            className={`h-[18px] w-[18px] shrink-0 ${
                               linkActive
-                                ? "text-white"
-                                : "text-amber-300 group-hover:text-white"
+                                ? "text-[var(--nav-active-ink)]"
+                                : "text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]"
                             }`}
-                            strokeWidth={linkActive ? 2.15 : 1.8}
+                            strokeWidth={linkActive ? 2.1 : 1.75}
                             aria-hidden="true"
                           />
                         )}
@@ -303,24 +304,26 @@ export default function PortalShell({
         </nav>
 
         {/* User Footer */}
-        <div className="shrink-0 border-t border-white/10 p-3">
+        <div className="shrink-0 border-t border-[var(--border-subtle)] p-3">
           <div
-            className={`flex items-center rounded-2xl border border-white/10 bg-white/10 p-2 backdrop-blur-sm ${
+            className={`flex items-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-2 ${
               isNarrow ? "justify-center" : "gap-2.5"
             }`}
           >
             <div
               aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,_#8b6dff_0%,_#f59e0b_100%)] text-xs font-semibold text-white shadow-sm"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--btn-primary-bg)] text-xs font-bold text-[var(--btn-primary-ink)]"
             >
               {initials || "AC"}
             </div>
             {!isNarrow && (
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-white">
+                <p className="truncate text-xs font-semibold text-[var(--ink-primary)]">
                   {user?.name || "Account"}
                 </p>
-                <p className="truncate text-[11px] text-white/65">{user?.email || ""}</p>
+                <p className="truncate text-[11px] text-[var(--ink-muted)]">
+                  {user?.email || ""}
+                </p>
               </div>
             )}
             {!isNarrow && (
@@ -329,7 +332,7 @@ export default function PortalShell({
                 onClick={handleLogout}
                 aria-label="Sign out"
                 title="Sign out"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-rose-500/25 hover:text-rose-200"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--accent-negative-bg)] hover:text-[var(--accent-negative-text)]"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -341,17 +344,17 @@ export default function PortalShell({
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-1 overflow-x-clip bg-[radial-gradient(ellipse_at_top_left,_#e7dcff_0%,_#f5f1ff_35%,_#faf9fd_75%,_#fff7ed_100%)] text-[#141416]">
-      {/* Desktop Colorful Persistent Sidebar (Matches Features Violet/Obsidian Theme) */}
+    <div className="flex min-h-screen w-full flex-1 overflow-x-clip bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      {/* Desktop Clean Persistent Sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-white/10 bg-[linear-gradient(180deg,_#151226_0%,_#24194a_52%,_#381e78_100%)] shadow-[6px_0_32px_-14px_rgba(36,25,74,0.58)] transition-[width] duration-250 md:sticky md:top-0 md:flex md:h-screen md:flex-col ${
+        className={`hidden shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-sidebar)] transition-[width] duration-200 md:sticky md:top-0 md:flex md:h-screen md:flex-col ${
           collapsed ? "w-[74px]" : "w-64"
         }`}
       >
         {renderNavContent({ isMobile: false })}
       </aside>
 
-      {/* Mobile Colorful Slide-Out Drawer (optional full menu from logo/role chip) */}
+      {/* Mobile Slide-Out Drawer */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-50 flex md:hidden"
@@ -360,10 +363,10 @@ export default function PortalShell({
           aria-label={`${roleLabel} navigation drawer`}
         >
           <div
-            className="fixed inset-0 bg-[#141028]/55 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-[linear-gradient(180deg,_#151226_0%,_#24194a_52%,_#381e78_100%)] shadow-2xl">
+          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-[var(--border-subtle)] bg-[var(--surface-sidebar)] shadow-2xl">
             {renderNavContent({ isMobile: true })}
           </aside>
         </div>
@@ -371,34 +374,34 @@ export default function PortalShell({
 
       {/* Main Content Workspace */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Compact Sticky Material Top Bar — hidden on desktop when there's no title/actions to avoid empty chrome */}
+        {/* Clean Minimal Sticky Top Bar */}
         <header
-          className={`sticky top-0 z-30 bg-white/90 backdrop-blur-md ${
-            !title && !subtitle && !headerActions ? "md:hidden" : ""
-          }`}
+          className={`sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md`}
         >
-          <div className="flex min-h-14 items-center justify-between gap-2.5 px-3.5 py-2 sm:gap-4 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-2.5">
-              {/* Mobile brand chip (opens full drawer if user wants grouped view, no hamburger icon) */}
+          <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              {/* Mobile brand pill */}
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label={`Open ${roleLabel} menu`}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,_#151226_0%,_#381e78_100%)] py-1 pl-1.5 pr-2.5 text-[11px] font-semibold text-white shadow-sm md:hidden"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--btn-primary-bg)] py-1.5 pl-2 pr-3 text-[11px] font-semibold text-[var(--btn-primary-ink)] md:hidden"
               >
-                <AccrelithLogo variant="app-icon" size="sm" className="h-5 w-5" decorative />
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent-lime)] text-[9px] font-extrabold text-[#0f1111]">
+                  A
+                </span>
                 <span className="capitalize">{roleLabel}</span>
               </button>
 
               {(title || subtitle) && (
                 <div className="min-w-0">
                   {title && (
-                    <h1 className="truncate text-base font-semibold tracking-tight text-[#141416] sm:text-xl">
+                    <h1 className="truncate text-lg font-bold tracking-tight text-[var(--ink-primary)] sm:text-[22px]">
                       {title}
                     </h1>
                   )}
                   {subtitle && (
-                    <p className="hidden truncate text-xs text-[#5c5f66] sm:block">
+                    <p className="hidden truncate text-xs text-[var(--ink-muted)] sm:block">
                       {subtitle}
                     </p>
                   )}
@@ -406,26 +409,39 @@ export default function PortalShell({
               )}
             </div>
 
-            {headerActions && (
-              <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-                {headerActions}
+            <div className="flex shrink-0 items-center gap-2">
+              {headerActions}
+              <ThemeToggle />
+              <div
+                title={user?.name || roleLabel}
+                aria-hidden="true"
+                className="hidden h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface)] text-xs font-bold text-[var(--ink-primary)] sm:flex"
+              >
+                {initials || "AC"}
               </div>
-            )}
+            </div>
           </div>
-
-          <div
-            aria-hidden="true"
-            className="h-[2.5px] w-full bg-[linear-gradient(90deg,_#5e3bee_0%,_#6d4aff_30%,_#a855f7_55%,_#06b6d4_80%,_#f59e0b_100%)]"
-          />
         </header>
 
-        {/* Scrollable Workspace Content */}
+        {/* Workspace Content */}
         {contentAs === "div" ? (
-          <div className={fullBleed ? "flex-1 flex flex-col" : "mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7"}>
+          <div
+            className={
+              fullBleed
+                ? "flex-1 flex flex-col"
+                : "mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7"
+            }
+          >
             {children}
           </div>
         ) : (
-          <main className={fullBleed ? "flex-1" : "mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7"}>
+          <main
+            className={
+              fullBleed
+                ? "flex-1"
+                : "mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7"
+            }
+          >
             {children}
           </main>
         )}

@@ -9,7 +9,7 @@ function renderInlineBold(text) {
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-[#141416]">
+        <strong key={idx} className="font-semibold text-[var(--ink-primary)]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -63,13 +63,13 @@ export default function SafeRichText({ content = "", className = "" }) {
   flushList();
 
   return (
-    <div className={`space-y-4 text-[15px] leading-relaxed text-[#454851] ${className}`}>
+    <div className={`space-y-4 text-[15px] leading-relaxed text-[var(--ink-secondary)] ${className}`}>
       {blocks.map((block, idx) => {
         if (block.type === "h2") {
           return (
             <h2
               key={idx}
-              className="pt-4 font-display text-xl font-semibold tracking-tight text-[#141416] sm:text-2xl"
+              className="pt-4 font-display text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl"
             >
               {block.text}
             </h2>
@@ -79,7 +79,7 @@ export default function SafeRichText({ content = "", className = "" }) {
           return (
             <h3
               key={idx}
-              className="pt-2 font-display text-lg font-semibold text-[#141416]"
+              className="pt-2 font-display text-lg font-semibold text-[var(--ink-primary)]"
             >
               {block.text}
             </h3>

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import AccrelithLogo from "@/components/AccrelithLogo";
+import ThemeToggle from "@/components/ThemeToggle";
 import { fetchPublicCms, isSafeMediaUrl } from "@/lib/cms";
 
 const DASHBOARD_PATHS = [
@@ -17,9 +18,8 @@ const DASHBOARD_PATHS = [
 const AUTH_PATHS = ["/login", "/register"];
 
 const COMPANY_MENU = [
-  { href: "/about", label: "About Us", desc: "Mission, team, achievements & journey" },
+  { href: "/about", label: "About Us", desc: "Mission, values & platform overview" },
   { href: "/partners", label: "Clients & Partners", desc: "Strategic alliances & collaborations" },
-  { href: "/testimonials", label: "Testimonials & Reviews", desc: "Customer stories & verified ratings" },
   { href: "/careers", label: "Careers", desc: "Open roles & internship opportunities" },
 ];
 
@@ -78,7 +78,6 @@ export default function Navbar() {
     };
   }, [openDropdown]);
 
-  // Logged-in users on portal pages & public shared routes use the sidebar shell.
   if (isDashboard || (user && !isAuthPage)) {
     return null;
   }
@@ -101,9 +100,9 @@ export default function Navbar() {
   const resourcesActive = RESOURCES_MENU.some((item) => isCurrent(item.href));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#ececf1]/90 bg-white/92 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-[var(--border-subtle)] bg-[var(--surface)]/92 backdrop-blur-md">
       {announcement.text && !isAuthPage && (
-        <div className="bg-[linear-gradient(90deg,_#151226_0%,_#381e78_55%,_#5e3bee_100%)] px-4 py-1.5 text-center text-xs font-medium text-white">
+        <div className="bg-[var(--btn-primary-bg)] px-4 py-1.5 text-center text-xs font-medium text-[var(--btn-primary-ink)]">
           <Link href={announcement.url} className="hover:underline">
             {announcement.text} <span aria-hidden="true">→</span>
           </Link>
@@ -113,22 +112,22 @@ export default function Navbar() {
       <nav
         ref={navContainerRef}
         aria-label="Primary"
-        className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6"
+        className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6"
       >
         <Link
           href="/"
-          className="flex shrink-0 items-center rounded-lg transition-transform duration-150 hover:scale-[1.02] focus-visible:outline-offset-4"
+          className="flex shrink-0 items-center rounded-lg focus-visible:outline-offset-4"
         >
-          <AccrelithLogo variant="lockup" size="md" />
+          <AccrelithLogo variant="lockup" tone="auto" size="md" />
         </Link>
 
-        {/* Desktop Primary Links */}
-        <ul className="hidden items-center gap-1 lg:flex">
+        {/* Centered Finvera-style pill navigation */}
+        <ul className="hidden items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-1 lg:flex">
           <li>
             <Link
               href="/"
               aria-current={isCurrent("/") ? "page" : undefined}
-              className="site-nav-link whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-[#4b4e57] transition-colors hover:bg-[#f7f4ff] hover:text-[#141416]"
+              className="site-nav-link whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
             >
               Home
             </Link>
@@ -140,8 +139,10 @@ export default function Navbar() {
               aria-expanded={openDropdown === "company"}
               aria-controls="nav-company-menu"
               onClick={() => setOpenDropdown((p) => (p === "company" ? null : "company"))}
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-[#f7f4ff] hover:text-[#141416] ${
-                companyActive ? "bg-[#f2ecff] text-[#4b29d6]" : "text-[#4b4e57]"
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                companyActive
+                  ? "bg-[var(--nav-active-bg)] font-semibold text-[var(--nav-active-ink)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
               <span>Company</span>
@@ -155,7 +156,7 @@ export default function Navbar() {
             {openDropdown === "company" && (
               <ul
                 id="nav-company-menu"
-                className="absolute left-0 top-full z-50 mt-2 w-72 rounded-2xl border border-[#e6e2f5] bg-white p-2 shadow-[0_20px_50px_-14px_rgba(36,25,74,0.22)]"
+                className="absolute left-0 top-full z-50 mt-2.5 w-72 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-2 shadow-xl"
               >
                 {COMPANY_MENU.map((item) => (
                   <li key={item.href}>
@@ -163,14 +164,14 @@ export default function Navbar() {
                       href={item.href}
                       aria-current={isCurrent(item.href) ? "page" : undefined}
                       onClick={() => setOpenDropdown(null)}
-                      className={`block rounded-xl px-3 py-2.5 transition-colors hover:bg-[#f5f1ff] ${
-                        isCurrent(item.href) ? "bg-[#f2ecff]" : ""
+                      className={`block rounded-xl px-3 py-2.5 transition-colors hover:bg-[var(--surface-hover)] ${
+                        isCurrent(item.href) ? "bg-[var(--surface-inset)]" : ""
                       }`}
                     >
-                      <span className="block text-sm font-semibold text-[#141416]">
+                      <span className="block text-sm font-semibold text-[var(--ink-primary)]">
                         {item.label}
                       </span>
-                      <span className="block text-xs text-[#6d6f78]">{item.desc}</span>
+                      <span className="block text-xs text-[var(--ink-muted)]">{item.desc}</span>
                     </Link>
                   </li>
                 ))}
@@ -182,7 +183,7 @@ export default function Navbar() {
             <Link
               href="/services"
               aria-current={isCurrent("/services") ? "page" : undefined}
-              className="site-nav-link whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-[#4b4e57] transition-colors hover:bg-[#f7f4ff] hover:text-[#141416]"
+              className="site-nav-link whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
             >
               Services
             </Link>
@@ -192,7 +193,7 @@ export default function Navbar() {
             <Link
               href="/marketplace"
               aria-current={isCurrent("/marketplace") ? "page" : undefined}
-              className="site-nav-link whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-[#4b4e57] transition-colors hover:bg-[#f7f4ff] hover:text-[#141416]"
+              className="site-nav-link whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
             >
               Marketplace
             </Link>
@@ -204,8 +205,10 @@ export default function Navbar() {
               aria-expanded={openDropdown === "resources"}
               aria-controls="nav-resources-menu"
               onClick={() => setOpenDropdown((p) => (p === "resources" ? null : "resources"))}
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-[#f7f4ff] hover:text-[#141416] ${
-                resourcesActive ? "bg-[#f2ecff] text-[#4b29d6]" : "text-[#4b4e57]"
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                resourcesActive
+                  ? "bg-[var(--nav-active-bg)] font-semibold text-[var(--nav-active-ink)]"
+                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
               <span>Insights</span>
@@ -219,7 +222,7 @@ export default function Navbar() {
             {openDropdown === "resources" && (
               <ul
                 id="nav-resources-menu"
-                className="absolute left-0 top-full z-50 mt-2 w-72 rounded-2xl border border-[#e6e2f5] bg-white p-2 shadow-[0_20px_50px_-14px_rgba(36,25,74,0.22)]"
+                className="absolute left-0 top-full z-50 mt-2.5 w-72 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-2 shadow-xl"
               >
                 {RESOURCES_MENU.map((item) => (
                   <li key={item.href}>
@@ -227,14 +230,14 @@ export default function Navbar() {
                       href={item.href}
                       aria-current={isCurrent(item.href) ? "page" : undefined}
                       onClick={() => setOpenDropdown(null)}
-                      className={`block rounded-xl px-3 py-2.5 transition-colors hover:bg-[#f5f1ff] ${
-                        isCurrent(item.href) ? "bg-[#f2ecff]" : ""
+                      className={`block rounded-xl px-3 py-2.5 transition-colors hover:bg-[var(--surface-hover)] ${
+                        isCurrent(item.href) ? "bg-[var(--surface-inset)]" : ""
                       }`}
                     >
-                      <span className="block text-sm font-semibold text-[#141416]">
+                      <span className="block text-sm font-semibold text-[var(--ink-primary)]">
                         {item.label}
                       </span>
-                      <span className="block text-xs text-[#6d6f78]">{item.desc}</span>
+                      <span className="block text-xs text-[var(--ink-muted)]">{item.desc}</span>
                     </Link>
                   </li>
                 ))}
@@ -246,7 +249,7 @@ export default function Navbar() {
             <Link
               href="/contact"
               aria-current={isCurrent("/contact") ? "page" : undefined}
-              className="site-nav-link whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-[#4b4e57] transition-colors hover:bg-[#f7f4ff] hover:text-[#141416]"
+              className="site-nav-link whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
             >
               Contact
             </Link>
@@ -255,8 +258,10 @@ export default function Navbar() {
 
         {/* Right Action Controls */}
         <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+
           {loading ? (
-            <span className="text-xs text-[#757882]" aria-live="polite">
+            <span className="text-xs text-[var(--ink-muted)]" aria-live="polite">
               ...
             </span>
           ) : user ? (
@@ -272,13 +277,13 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="hidden whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-[#5c5f66] transition-colors hover:bg-[#f7f4ff] hover:text-[#141416] sm:inline-flex sm:px-4 sm:py-2 sm:text-sm"
+                className="hidden whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-inset)] hover:text-[var(--ink-primary)] sm:inline-flex sm:px-4 sm:py-2 sm:text-sm"
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="btn-m3-primary whitespace-nowrap px-3.5 py-1.5 text-xs sm:px-5 sm:py-2 sm:text-sm"
+                className="btn-m3-primary whitespace-nowrap px-4 py-2 text-xs sm:px-5 sm:text-sm"
               >
                 Get started
               </Link>
@@ -291,7 +296,7 @@ export default function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-site-menu"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e2e2ea] bg-white text-[#141416] lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-primary)] lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -302,13 +307,13 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile Interconnected Navigation Drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div
           id="mobile-site-menu"
-          className="border-t border-[#ececf1] bg-white px-4 pb-5 pt-3 shadow-lg lg:hidden"
+          className="border-t border-[var(--border-subtle)] bg-[var(--surface)] px-4 pb-5 pt-3 shadow-lg lg:hidden"
         >
-          <div className="grid grid-cols-2 gap-1.5 text-sm font-medium text-[#343740]">
+          <div className="grid grid-cols-2 gap-1.5 text-sm font-medium text-[var(--ink-secondary)]">
             {[
               { href: "/", label: "Home" },
               { href: "/about", label: "About Us" },
@@ -317,7 +322,6 @@ export default function Navbar() {
               { href: "/blog", label: "Blog & Insights" },
               { href: "/careers", label: "Careers" },
               { href: "/partners", label: "Clients & Partners" },
-              { href: "/testimonials", label: "Testimonials" },
               { href: "/faqs", label: "FAQs" },
               { href: "/contact", label: "Contact Us" },
               { href: "/legal", label: "Privacy & Terms" },
@@ -330,8 +334,8 @@ export default function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className={`rounded-xl px-3 py-2.5 transition-colors ${
                   isCurrent(item.href)
-                    ? "bg-[#f2ecff] font-semibold text-[#4b29d6]"
-                    : "hover:bg-[#f7f4ff]"
+                    ? "bg-[var(--nav-active-bg)] font-semibold text-[var(--nav-active-ink)]"
+                    : "hover:bg-[var(--surface-inset)] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 {item.label}
@@ -339,7 +343,7 @@ export default function Navbar() {
             ))}
           </div>
           {!user && (
-            <div className="mt-4 flex gap-2 border-t border-[#ececf1] pt-4 sm:hidden">
+            <div className="mt-4 flex gap-2 border-t border-[var(--border-subtle)] pt-4 sm:hidden">
               <Link
                 href="/login"
                 onClick={() => setMobileOpen(false)}

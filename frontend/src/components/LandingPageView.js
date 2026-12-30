@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import AccrelithLogo from "@/components/AccrelithLogo";
 import RoleJourneyGuide from "@/components/RoleJourneyGuide";
 import SiteFooter from "@/components/SiteFooter";
@@ -51,70 +51,24 @@ const FALLBACK_HOME = {
       highlight: "Audit-ready lifecycle",
     },
   ],
-  metrics: [
-    { label: "Target Annualized Yield", value: "10.5%–12.8%", note: "Senior-secured CRE notes" },
-    { label: "Average Loan-to-Value", value: "58.6%", note: "Conservative collateral cushions" },
-    { label: "Verification Controls", value: "6-Stage", note: "Diligence & compliance sign-off" },
-    { label: "Portal Availability", value: "24/7", note: "Real-time investor & borrower access" },
-  ],
+  metrics: [],
   ctaHeadline: "Your private credit, your clarity. Accrelith",
   ctaSubheadline:
     "Join institutional investors, commercial developers, and credit operations teams building smarter real estate capital markets.",
 };
 
-const FALLBACK_TESTIMONIALS = [
-  {
-    _id: "f1",
-    authorName: "Institutional & Retail Investors",
-    authorRole: "Private Credit Discovery",
-    companyName: "",
-    rating: 5,
-    quote:
-      "Accrelith turns fragmented deal spreadsheets into clear target APY, LTV, and diligence metadata before any allocation is simulated.",
-  },
-  {
-    _id: "f2",
-    authorName: "Commercial Real Estate Borrowers",
-    authorRole: "Structured Origination",
-    companyName: "",
-    rating: 5,
-    quote:
-      "Submitting bridge and development financing proposals with standardized Data Room placeholders takes minutes instead of back-and-forth emails.",
-  },
-  {
-    _id: "f3",
-    authorName: "Credit & Operations Admins",
-    authorRole: "Pipeline Governance",
-    companyName: "",
-    rating: 5,
-    quote:
-      "Every borrower submission enters a controlled review queue with explicit publish controls, document toggles, and full role separation.",
-  },
-];
-
 const HERO_TABS = ["Overview", "Marketplace", "Data Room", "Portfolio"];
-
-function getInitials(name = "") {
-  return String(name)
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join("") || "AC";
-}
 
 export default function LandingPageView() {
   const router = useRouter();
   const rootRef = useRef(null);
   const [heroEmail, setHeroEmail] = useState("");
   const [activeHeroTab, setActiveHeroTab] = useState("Overview");
-  const [activeStory, setActiveStory] = useState(0);
 
   const [homeContent, setHomeContent] = useState(FALLBACK_HOME);
   const [siteSettings, setSiteSettings] = useState(DEFAULT_SITE_SETTINGS);
   const [services, setServices] = useState([]);
   const [partners, setPartners] = useState([]);
-  const [testimonials, setTestimonials] = useState(FALLBACK_TESTIMONIALS);
   const [posts, setPosts] = useState([]);
 
   useEffect(() => {
@@ -129,10 +83,6 @@ export default function LandingPageView() {
       }
       if (Array.isArray(data.services)) setServices(data.services.slice(0, 3));
       if (Array.isArray(data.partners)) setPartners(data.partners.slice(0, 8));
-      if (Array.isArray(data.testimonials) && data.testimonials.length > 0) {
-        setTestimonials(data.testimonials.slice(0, 6));
-        setActiveStory(0);
-      }
       if (Array.isArray(data.posts)) setPosts(data.posts.slice(0, 3));
     });
     return () => controller.abort();
@@ -196,16 +146,15 @@ export default function LandingPageView() {
     }
   }
 
-  const currentStory = testimonials[activeStory] || testimonials[0] || FALLBACK_TESTIMONIALS[0];
   const heroBanner = resolveMediaUrl(homeContent.heroBannerUrl);
   const heroVideo = resolveMediaUrl(homeContent.heroVideoUrl);
   const usps = Array.isArray(homeContent.usps) && homeContent.usps.length > 0 ? homeContent.usps : FALLBACK_HOME.usps;
   const metrics = Array.isArray(homeContent.metrics) && homeContent.metrics.length > 0 ? homeContent.metrics : FALLBACK_HOME.metrics;
 
   return (
-    <main ref={rootRef} className="flex-1 bg-white text-[#141416]">
+    <main ref={rootRef} className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#f5f1ff_45%,_#ffffff_85%)] px-5 pb-20 pt-14 sm:px-6 sm:pt-20">
+      <section className="relative overflow-hidden bg-[var(--bg-canvas)] px-5 pb-20 pt-14 sm:px-6 sm:pt-20">
         {heroBanner && !heroVideo && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-12">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -228,7 +177,7 @@ export default function LandingPageView() {
           <div className="hero-animate" style={{ "--hero-delay": "0ms" }}>
             <Link
               href={homeContent.heroSecondaryCtaUrl || "/services"}
-              className="inline-flex items-center gap-2 rounded-full bg-[#623cea] px-4 py-1.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#512fd4]"
+              className="btn-lime inline-flex items-center gap-2 px-4 py-1.5 text-xs font-semibold shadow-sm"
             >
               <span>{homeContent.heroBadge}</span>
               <span aria-hidden="true">→</span>
@@ -236,14 +185,14 @@ export default function LandingPageView() {
           </div>
 
           <h1
-            className="hero-animate mx-auto mt-7 max-w-3xl text-4xl font-semibold tracking-tight text-[#141416] sm:text-6xl sm:leading-[1.08]"
+            className="hero-animate mx-auto mt-7 max-w-3xl text-4xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-6xl sm:leading-[1.08]"
             style={{ "--hero-delay": "70ms" }}
           >
             {homeContent.heroHeadline}
           </h1>
 
           <p
-            className="hero-animate mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#5c5f66] sm:text-lg"
+            className="hero-animate mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg"
             style={{ "--hero-delay": "140ms" }}
           >
             {homeContent.heroSubheadline}
@@ -251,7 +200,7 @@ export default function LandingPageView() {
 
           <form
             onSubmit={handleHeroSubmit}
-            className="hero-animate mx-auto mt-8 flex max-w-md items-center rounded-full border border-[#e2ddf5] bg-white p-1.5 shadow-[0_8px_30px_rgba(98,60,234,0.08)]"
+            className="hero-animate mx-auto mt-8 flex max-w-md items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface)] p-1.5 shadow-[var(--card-shadow)]"
             style={{ "--hero-delay": "210ms" }}
           >
             <label htmlFor="landing-hero-email" className="visually-hidden">
@@ -264,11 +213,11 @@ export default function LandingPageView() {
               value={heroEmail}
               onChange={(e) => setHeroEmail(e.target.value)}
               placeholder="Enter your email"
-              className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm text-[#141416] placeholder-[#8c8f97] focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none"
             />
             <button
               type="submit"
-              className="shrink-0 rounded-full bg-[#141416] px-5 py-2.5 text-xs font-medium text-white transition hover:bg-[#2a2a30] sm:text-sm"
+              className="btn-m3-primary shrink-0 px-5 py-2.5 text-xs sm:text-sm"
             >
               {heroEmail.trim() ? "Get started" : homeContent.heroPrimaryCtaLabel || "Open Marketplace"}
             </button>
@@ -296,10 +245,10 @@ export default function LandingPageView() {
             className="hero-animate mx-auto mt-12 max-w-4xl rounded-[28px] border-[8px] border-[#18181c] bg-white p-4 text-left shadow-[0_28px_70px_rgba(20,20,22,0.14)] sm:p-6"
             style={{ "--hero-delay": "290ms" }}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#efeff3] pb-4">
-              <AccrelithLogo variant="lockup" size="sm" />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+              <AccrelithLogo variant="lockup" tone="auto" size="sm" />
 
-              <div className="flex flex-wrap items-center gap-1 rounded-full bg-[#f5f5f8] p-1">
+              <div className="flex flex-wrap items-center gap-1 rounded-full bg-[var(--surface-inset)] p-1">
                 {HERO_TABS.map((tab) => {
                   const active = activeHeroTab === tab;
                   return (
@@ -345,7 +294,7 @@ export default function LandingPageView() {
             </div>
 
             <div className="mt-5 grid gap-4 md:grid-cols-3">
-              <div className="flex flex-col justify-between rounded-2xl bg-[linear-gradient(135deg,_#6d4aff_0%,_#4b29d6_100%)] p-5 text-white">
+              <div className="flex flex-col justify-between rounded-2xl bg-[var(--nav-active-bg)] p-5 text-[var(--nav-active-ink)]">
                 <div className="flex items-center justify-between text-xs text-white/80">
                   <span>{activeHeroTab === "Data Room" ? "Published Docs" : "Target Funding"}</span>
                   <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px]">
@@ -432,16 +381,16 @@ export default function LandingPageView() {
         </div>
       </section>
 
-      {/* 2. DYNAMIC CLIENTS & PARTNERS STRIP */}
-      <section className="border-y border-[#f0f0f4] bg-white px-6 py-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm font-semibold text-[#7d808c]">
-            {partners.length > 0 ? (
-              partners.map((partner) => (
+      {/* 2. DYNAMIC CLIENTS & PARTNERS STRIP (rendered only when real CMS partners exist) */}
+      {partners.length > 0 && (
+        <section className="border-y border-[var(--border-subtle)] bg-[var(--surface)] px-6 py-8">
+          <div className="mx-auto max-w-6xl">
+            <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm font-semibold text-[var(--ink-secondary)]">
+              {partners.map((partner) => (
                 <Link
                   key={partner._id}
                   href="/partners"
-                  className="inline-flex items-center gap-2 transition-colors hover:text-[#4b29d6]"
+                  className="inline-flex items-center gap-2 transition-colors hover:text-[var(--ink-primary)]"
                 >
                   {partner.logoUrl && resolveMediaUrl(partner.logoUrl) ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -454,34 +403,28 @@ export default function LandingPageView() {
                     <span>{partner.name}</span>
                   )}
                 </Link>
-              ))
-            ) : (
-              <>
-                <span>Meridian Capital Group</span>
-                <span>Apex Property Holdings</span>
-                <span>Razorpay Enterprise</span>
-                <span>ClearTitle Legal Partners</span>
-                <span>Northstar Valuation Labs</span>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 2B. KEY PLATFORM METRICS */}
-      <section className="bg-[#faf9fd] px-6 py-14">
-        <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {metrics.map((m, idx) => (
-            <div key={idx} className="m3-card p-6 text-center">
-              <p className="font-display text-3xl font-bold tracking-tight text-[#4b29d6]">
-                {m.value}
-              </p>
-              <p className="mt-1.5 text-sm font-semibold text-[#141416]">{m.label}</p>
-              {m.note && <p className="mt-1 text-xs text-[#6d6f78]">{m.note}</p>}
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
+
+      {/* 2B. KEY PLATFORM METRICS (rendered only when real CMS metrics exist) */}
+      {metrics.length > 0 && (
+        <section className="bg-[var(--bg-canvas)] px-6 py-14">
+          <div className="mx-auto grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {metrics.map((m, idx) => (
+              <div key={idx} className="dash-card p-6 text-center">
+                <p className="font-display text-3xl font-bold tracking-tight text-[var(--accent-positive-text)]">
+                  {m.value}
+                </p>
+                <p className="mt-1.5 text-sm font-semibold text-[var(--ink-primary)]">{m.label}</p>
+                {m.note && <p className="mt-1 text-xs text-[var(--ink-muted)]">{m.note}</p>}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 2C. INTERACTIVE INVESTOR / BORROWER TUTORIAL GUIDE */}
       <RoleJourneyGuide />
@@ -563,88 +506,7 @@ export default function LandingPageView() {
         </section>
       )}
 
-      {/* 5. INTERACTIVE TESTIMONIALS CAROUSEL (DYNAMIC FROM CMS) */}
-      <section className="bg-white px-6 py-20">
-        <div className="mx-auto max-w-4xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e6eb] bg-[#fafafa] px-3.5 py-1 text-xs font-medium text-[#5c5f66]">
-            Testimonials &amp; Perspectives
-          </span>
-
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#141416] sm:text-5xl">
-            Trusted by every stakeholder
-          </h2>
-
-          <div className="relative mx-auto mt-12 flex max-w-lg items-center justify-center py-6">
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-10 top-6 bottom-6 -rotate-12 rounded-3xl border border-[#efeff4] bg-[#fafafa]"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-6 top-4 bottom-4 rotate-6 rounded-3xl border border-[#efeff4] bg-[#fcfcfd]"
-            />
-
-            <article
-              key={currentStory._id || currentStory.authorName}
-              className="hero-animate relative z-10 w-full rounded-3xl border border-[#e6e6eb] bg-white p-8 shadow-[0_24px_60px_rgba(20,20,22,0.08)]"
-            >
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#f2ecff] text-sm font-semibold text-[#5e3bee]">
-                {getInitials(currentStory.authorName)}
-              </div>
-
-              <h3 className="mt-4 text-lg font-semibold text-[#141416]">
-                {currentStory.authorName}
-              </h3>
-              <p className="text-xs text-[#757882]">
-                {[currentStory.authorRole, currentStory.companyName].filter(Boolean).join(" · ")}
-              </p>
-
-              <p className="mt-3 inline-flex items-center gap-0.5 text-amber-500">
-                {Array.from({ length: currentStory.rating || 5 }).map((_, i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
-                ))}
-                <span className="ml-1.5 text-xs font-semibold text-[#141416]">
-                  {(currentStory.rating || 5).toFixed(1)}
-                </span>
-              </p>
-
-              <p className="mt-4 text-sm leading-relaxed text-[#4b4e57]">
-                &ldquo;{currentStory.quote}&rdquo;
-              </p>
-            </article>
-          </div>
-
-          <div
-            role="group"
-            aria-label="Select testimonial"
-            className="mt-4 flex items-center justify-center gap-2"
-          >
-            {testimonials.map((card, idx) => {
-              const active = idx === activeStory;
-              return (
-                <button
-                  key={card._id || idx}
-                  type="button"
-                  aria-label={`View testimonial from ${card.authorName}`}
-                  aria-pressed={active}
-                  onClick={() => setActiveStory(idx)}
-                  className={`h-2 rounded-full transition-all ${
-                    active ? "w-8 bg-[#6d4aff]" : "w-4 bg-[#e0e0e8] hover:bg-[#c8c8d4]"
-                  }`}
-                />
-              );
-            })}
-          </div>
-
-          <div className="mt-6">
-            <Link href="/testimonials" className="text-sm font-semibold text-[#5e3bee] hover:underline">
-              Read all customer stories →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. LATEST BLOG / INSIGHTS PREVIEW */}
+      {/* 5. LATEST BLOG / INSIGHTS PREVIEW */}
       {posts.length > 0 && (
         <section className="border-t border-[#efedf7] bg-[#faf9fd] px-6 py-20">
           <div className="mx-auto max-w-6xl">
@@ -702,19 +564,19 @@ export default function LandingPageView() {
         </section>
       )}
 
-      {/* 7. SOFT LAVENDER CTA BANNER */}
-      <section className="bg-white px-5 pb-16 pt-10 sm:px-6">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-[radial-gradient(circle_at_center,_#ebe2ff_0%,_#f5f1ff_60%,_#f9f7ff_100%)] px-6 py-20 text-center">
+      {/* 7. CLEAN CTA BANNER */}
+      <section className="bg-[var(--bg-canvas)] px-5 pb-16 pt-10 sm:px-6">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[32px] border border-[var(--border-subtle)] bg-[var(--surface)] px-6 py-20 text-center">
           <div className="relative z-10 mx-auto max-w-xl">
-            <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-[#e6e8f0] bg-white p-2 shadow-md">
-              <AccrelithLogo variant="mark" className="h-10 w-auto" decorative />
+            <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-2">
+              <AccrelithLogo variant="mark" tone="auto" className="h-10 w-auto" decorative />
             </div>
 
-            <h2 className="mt-6 text-3xl font-semibold tracking-tight text-[#141416] sm:text-5xl">
+            <h2 className="mt-6 text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-5xl">
               {homeContent.ctaHeadline}
             </h2>
             {homeContent.ctaSubheadline && (
-              <p className="mt-3 text-sm leading-relaxed text-[#5c5f66] sm:text-base">
+              <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
                 {homeContent.ctaSubheadline}
               </p>
             )}
@@ -722,13 +584,13 @@ export default function LandingPageView() {
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
                 href={homeContent.heroPrimaryCtaUrl || "/marketplace"}
-                className="btn-m3-navy px-7 py-3 text-sm font-medium"
+                className="btn-m3-primary px-7 py-3 text-sm font-semibold"
               >
                 {homeContent.heroPrimaryCtaLabel || "Explore Marketplace"}
               </Link>
               <Link
                 href="/contact"
-                className="btn-m3-outlined px-7 py-3 text-sm font-medium"
+                className="btn-m3-outlined px-7 py-3 text-sm font-semibold"
               >
                 Contact Our Team
               </Link>

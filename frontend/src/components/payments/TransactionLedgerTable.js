@@ -1,24 +1,23 @@
 "use client";
 
-import { Download, RotateCcw } from "lucide-react";
+import { Download, Receipt, RotateCcw } from "lucide-react";
 import { EmptyState, StatusPill } from "@/components/dashboard/DashboardPrimitives";
 import {
   downloadTransactionReceipt,
   formatMoneyByCurrency,
 } from "@/lib/razorpay";
 import { formatCurrencyExact, formatDateTime, formatLabel } from "@/lib/formatters";
-import { Receipt } from "lucide-react";
 
 function getStatusTone(status) {
   if (status === "captured") return "green";
   if (status === "failed") return "red";
   if (status === "refunded") return "amber";
-  if (status === "authorized") return "teal";
+  if (status === "authorized") return "blue";
   return "neutral";
 }
 
 function getTypeTone(type) {
-  if (type === "investment") return "teal";
+  if (type === "investment") return "blue";
   if (type === "repayment") return "green";
   if (type === "payout") return "bronze";
   return "amber";
@@ -42,7 +41,7 @@ export default function TransactionLedgerTable({
   }
 
   return (
-    <div className="m3-card overflow-hidden">
+    <div className="dash-card overflow-hidden">
       <div
         tabIndex={0}
         role="region"
@@ -51,8 +50,8 @@ export default function TransactionLedgerTable({
       >
         <table className="dash-table">
           <thead>
-            <tr className="border-b border-[#ececf1] text-[11px] font-semibold uppercase tracking-wider text-[#757882]">
-              <th scope="col" className="px-5 py-3">Receipt & Reference</th>
+            <tr className="text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              <th scope="col" className="px-5 py-3">Receipt &amp; Reference</th>
               {showUser && <th scope="col" className="px-4 py-3">Account</th>}
               <th scope="col" className="px-4 py-3">Type</th>
               <th scope="col" className="px-4 py-3">Deal</th>
@@ -65,25 +64,22 @@ export default function TransactionLedgerTable({
           </thead>
           <tbody>
             {transactions.map((tx) => (
-              <tr
-                key={tx._id}
-                className="border-b border-[#f2f2f6] last:border-b-0"
-              >
+              <tr key={tx._id}>
                 <th scope="row" className="px-5 py-3.5 font-normal">
-                  <p className="font-mono text-xs font-semibold text-[#141416]">
+                  <p className="font-mono text-xs font-semibold text-[var(--ink-primary)]">
                     {tx.receipt}
                   </p>
-                  <p className="mt-0.5 font-mono text-[11px] text-[#757882]">
+                  <p className="mt-0.5 font-mono text-[11px] text-[var(--ink-muted)]">
                     {tx.razorpayPaymentId || tx.razorpayOrderId || "—"}
                   </p>
                 </th>
 
                 {showUser && (
                   <td data-label="Account" className="px-4 py-3.5">
-                    <p className="text-xs font-medium text-[#141416]">
+                    <p className="text-xs font-medium text-[var(--ink-primary)]">
                       {tx.user?.name || "—"}
                     </p>
-                    <p className="text-[11px] capitalize text-[#757882]">
+                    <p className="text-[11px] capitalize text-[var(--ink-muted)]">
                       {tx.user?.role || tx.role}
                     </p>
                   </td>
@@ -96,33 +92,33 @@ export default function TransactionLedgerTable({
                 </td>
 
                 <td data-label="Deal" className="px-4 py-3.5">
-                  <p className="font-mono text-xs font-medium text-[#4b29d6]">
+                  <p className="font-mono text-xs font-semibold text-[var(--ink-primary)]">
                     {tx.deal?.dealCode || tx.metadata?.dealCode || "—"}
                   </p>
                   {tx.installmentNumber ? (
-                    <p className="text-[11px] text-[#757882]">
+                    <p className="text-[11px] text-[var(--ink-muted)]">
                       Installment #{tx.installmentNumber}
                     </p>
                   ) : tx.deal?.title ? (
-                    <p className="max-w-[180px] truncate text-[11px] text-[#757882]">
+                    <p className="max-w-[180px] truncate text-[11px] text-[var(--ink-muted)]">
                       {tx.deal.title}
                     </p>
                   ) : null}
                 </td>
 
                 <td data-label="Amount" className="px-4 py-3.5 tabular-nums">
-                  <p className="text-sm font-semibold text-[#141416]">
+                  <p className="text-sm font-semibold text-[var(--ink-primary)]">
                     {formatMoneyByCurrency(tx.amount, tx.currency)}
                   </p>
                   {tx.currency !== "USD" && tx.dealAmount !== null && tx.dealAmount !== undefined && (
-                    <p className="text-[11px] text-[#757882]">
+                    <p className="text-[11px] text-[var(--ink-muted)]">
                       {formatCurrencyExact(tx.dealAmount, "USD")}
                     </p>
                   )}
                 </td>
 
                 <td data-label="Gateway" className="px-4 py-3.5">
-                  <p className="text-xs font-medium text-[#141416]">
+                  <p className="text-xs font-medium text-[var(--ink-primary)]">
                     {tx.provider === "razorpay"
                       ? "Razorpay"
                       : tx.provider === "razorpay_sandbox"
@@ -130,7 +126,7 @@ export default function TransactionLedgerTable({
                         : formatLabel(tx.provider)}
                   </p>
                   {tx.method && (
-                    <p className="text-[11px] uppercase text-[#757882]">{tx.method}</p>
+                    <p className="text-[11px] uppercase text-[var(--ink-muted)]">{tx.method}</p>
                   )}
                 </td>
 
@@ -139,13 +135,16 @@ export default function TransactionLedgerTable({
                     {tx.status}
                   </StatusPill>
                   {tx.failureReason && tx.status === "failed" && (
-                    <p className="mt-1 max-w-[160px] truncate text-[10.5px] text-[#b91c1c]" title={tx.failureReason}>
+                    <p
+                      className="mt-1 max-w-[160px] truncate text-[10.5px] text-[var(--accent-negative-text)]"
+                      title={tx.failureReason}
+                    >
                       {tx.failureReason}
                     </p>
                   )}
                 </td>
 
-                <td data-label="Date" className="px-4 py-3.5 whitespace-nowrap text-xs text-[#757882]">
+                <td data-label="Date" className="px-4 py-3.5 whitespace-nowrap text-xs text-[var(--ink-muted)]">
                   {formatDateTime(tx.capturedAt || tx.createdAt)}
                 </td>
 
@@ -165,7 +164,7 @@ export default function TransactionLedgerTable({
                       <button
                         type="button"
                         onClick={() => onRefund(tx)}
-                        className="btn-m3-outlined px-2.5 py-1 text-[11px] text-[#b91c1c] hover:border-[#f5c6c3] hover:bg-[#fef2f2] hover:text-[#b91c1c]"
+                        className="btn-m3-outlined px-2.5 py-1 text-[11px] text-[var(--accent-negative-text)] hover:border-[var(--accent-negative-text)] hover:bg-[var(--accent-negative-bg)]"
                       >
                         <RotateCcw className="h-3 w-3" aria-hidden="true" />
                         Refund

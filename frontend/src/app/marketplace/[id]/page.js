@@ -249,10 +249,10 @@ function DealDetailsContent() {
 
   if (loading) {
     return (
-      <main className="flex-1 bg-[#faf9fd] px-6 py-10">
+      <main className="flex-1 bg-[var(--bg-canvas)] px-6 py-10">
         <div className="mx-auto max-w-5xl space-y-6">
-          <p role="status" className="text-sm text-[#757882]">Loading deal details...</p>
-          <div className="m3-card h-96 animate-pulse" />
+          <p role="status" className="text-sm text-[var(--ink-muted)]">Loading deal details...</p>
+          <div className="dash-card h-96 animate-pulse" />
         </div>
       </main>
     );
@@ -260,10 +260,10 @@ function DealDetailsContent() {
 
   if (error || !deal) {
     return (
-      <main className="flex-1 bg-[#faf9fd] px-6 py-10">
-        <div className="m3-card mx-auto max-w-3xl p-8">
-          <h1 className="text-2xl font-semibold text-[#141416]">Deal Not Found</h1>
-          <p role="alert" className="mt-3 text-sm text-[#b91c1c]">
+      <main className="flex-1 bg-[var(--bg-canvas)] px-6 py-10">
+        <div className="dash-card mx-auto max-w-3xl p-8">
+          <h1 className="text-2xl font-bold text-[var(--ink-primary)]">Deal Not Found</h1>
+          <p role="alert" className="mt-3 text-sm text-[var(--accent-negative-text)]">
             {error || "The requested deal could not be found."}
           </p>
           <div className="mt-6 flex gap-3">
@@ -288,53 +288,53 @@ function DealDetailsContent() {
     checkoutCurrency === "INR" ? Number(investAmount || 0) * usdToInr : Number(investAmount || 0);
 
   return (
-    <main className="flex-1 bg-[radial-gradient(ellipse_at_top,_#e7dcff_0%,_#faf9fd_48%)] px-4 py-6 sm:px-6 sm:py-10">
+    <main className="flex-1 bg-[var(--bg-canvas)] px-4 py-6 text-[var(--ink-primary)] sm:px-6 sm:py-10">
       <div className="mx-auto max-w-5xl space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href={backHref} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4b29d6] hover:underline">
+          <Link href={backHref} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-positive-text)] hover:underline">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to Marketplace
           </Link>
 
-          <Link href={`/marketplace/${deal._id}/data-room`} className="btn-m3-outlined px-4 py-2 text-xs font-medium">
+          <Link href={`/marketplace/${deal._id}/data-room`} className="btn-m3-outlined px-4 py-2 text-xs font-semibold">
             <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
             Open Data Room
           </Link>
         </div>
 
-        <article className="m3-card p-4 sm:p-8">
+        <article className="dash-card p-5 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-mono text-sm font-semibold text-[#5e3bee]">
+              <span className="font-mono text-sm font-semibold text-[var(--accent-positive-text)]">
                 {deal.dealCode}
               </span>
-              <StatusPill tone="teal">{formatAssetType(deal.assetType)}</StatusPill>
+              <StatusPill tone="blue">{formatAssetType(deal.assetType)}</StatusPill>
             </div>
             <StatusPill tone={deal.status === "open" ? "green" : "neutral"} className="capitalize">
               {deal.status}
             </StatusPill>
           </div>
 
-          <h1 className="mt-4 text-2xl font-semibold text-[#141416] sm:text-3xl">{deal.title}</h1>
-          <p className="mt-1.5 text-sm text-[#5c5f66]">{deal.location} · {deal.borrowerName}</p>
-          <p className="mt-5 leading-7 text-[#3f4e5a]">{deal.description}</p>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">{deal.title}</h1>
+          <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">{deal.location} · {deal.borrowerName}</p>
+          <p className="mt-5 leading-7 text-[var(--ink-secondary)]">{deal.description}</p>
 
           {/* Terms Grid */}
           <section aria-label="Deal financial terms" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-2xl bg-[linear-gradient(135deg,_#7c5cff_0%,_#141416_100%)] p-5 text-white shadow-[0_12px_26px_-10px_rgba(20,20,22,0.45)]">
-              <p className="text-xs font-medium text-white/80">Target APY (Illustrative)</p>
-              <p className="mt-2 text-3xl font-semibold tabular-nums">{deal.targetAPY}%</p>
-              <p className="mt-1 text-xs text-white/75">Annualized stated target</p>
+            <div className="rounded-3xl bg-[var(--nav-active-bg)] p-5 text-[var(--nav-active-ink)]">
+              <p className="text-xs font-medium opacity-75">Target APY (Illustrative)</p>
+              <p className="mt-2 text-3xl font-bold tabular-nums">{deal.targetAPY}%</p>
+              <p className="mt-1 text-xs opacity-70">Annualized stated target</p>
             </div>
 
-            <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
-              <p className="text-xs font-medium text-[#757882]">Loan Term</p>
-              <p className="mt-2 text-2xl font-semibold text-[#141416]">{deal.durationMonths} mo</p>
+            <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-5">
+              <p className="text-xs font-medium text-[var(--ink-muted)]">Loan Term</p>
+              <p className="mt-2 text-2xl font-bold text-[var(--ink-primary)]">{deal.durationMonths} mo</p>
             </div>
 
-            <div className="rounded-2xl border border-[#ececf1] bg-[#faf9fd] p-5">
-              <p className="text-xs font-medium text-[#757882]">Minimum Ticket</p>
-              <p className="mt-2 text-2xl font-semibold tabular-nums text-[#141416]">
+            <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-5">
+              <p className="text-xs font-medium text-[var(--ink-muted)]">Minimum Ticket</p>
+              <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--ink-primary)]">
                 {formatCurrency(deal.minimumInvestment)}
               </p>
             </div>

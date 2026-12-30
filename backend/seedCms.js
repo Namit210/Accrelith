@@ -20,21 +20,21 @@ const SITE_PAGES = [
     content: {
       companyName: "Accrelith",
       tagline: "From Property Potential to Investment Possibility",
-      supportEmail: "support@accrelith.com",
-      salesEmail: "partnerships@accrelith.com",
-      careersEmail: "careers@accrelith.com",
-      phone: "+1 (512) 555-0194",
-      addressLine1: "400 Congress Ave, Suite 1800",
-      addressLine2: "Austin, TX 78701, United States",
-      officeHours: "Mon – Fri · 9:00 AM – 6:00 PM CST",
+      supportEmail: "care@accrelith.cv",
+      salesEmail: "",
+      careersEmail: "",
+      phone: "",
+      addressLine1: "",
+      addressLine2: "",
+      officeHours: "",
       footerDisclaimer:
-        "Accrelith combines institutional private-credit infrastructure with transparent role-based governance. Demo figures and simulated allocations are illustrative.",
+        "Accrelith provides private credit and commercial real estate workflow infrastructure. Demo figures and simulated allocations are illustrative.",
       socialLinks: {
-        linkedin: "https://linkedin.com",
-        twitter: "https://x.com",
-        youtube: "https://youtube.com",
+        linkedin: "",
+        twitter: "",
+        youtube: "",
       },
-      announcementBar: "New Q1 2026 Private Credit Outlook & Structured Origination Suite is live",
+      announcementBar: "",
       announcementUrl: "/blog",
     },
   },
@@ -77,12 +77,7 @@ const SITE_PAGES = [
           highlight: "Audit-ready lifecycle",
         },
       ],
-      metrics: [
-        { label: "Target Annualized Yield", value: "10.5%–12.8%", note: "Senior-secured CRE notes" },
-        { label: "Average Loan-to-Value", value: "58.6%", note: "Conservative collateral cushions" },
-        { label: "Verification Controls", value: "6-Stage", note: "Diligence & compliance sign-off" },
-        { label: "Portal Availability", value: "24/7", note: "Real-time investor & borrower access" },
-      ],
+      metrics: [],
       ctaHeadline: "Your private credit, your clarity. Accrelith",
       ctaSubheadline:
         "Join institutional investors, commercial developers, and credit operations teams building smarter real estate capital markets.",
@@ -125,60 +120,22 @@ const SITE_PAGES = [
           description: "Faster origination for sponsors, stronger oversight for admins, and clearer reporting for investors.",
         },
       ],
-      achievements: [
-        { metric: "$42M+", label: "Deal Pipeline Modeled", detail: "Across multifamily, commercial, and mixed-use CRE" },
-        { metric: "99.9%", label: "Audit Traceability", detail: "Every approval and status change logged with actor identity" },
-        { metric: "6 Stages", label: "Diligence Workflow", detail: "Borrower, legal, collateral, and financial verification" },
-        { metric: "3 Portals", label: "Unified Role Workspaces", detail: "Investor, Borrower, and Admin CMS Operations" },
-      ],
+      achievements: [],
       leadership: [
         {
-          name: "Aarav Mehta",
-          role: "Chief Executive Officer",
-          bio: "12+ years in structured real estate credit, capital markets, and fintech platform leadership.",
+          name: "Amit Chausali",
+          role: "Head Of Technology",
+          bio: "",
+          initials: "AC",
+        },
+        {
+          name: "Anima Mishra",
+          role: "Head Of Department",
+          bio: "",
           initials: "AM",
         },
-        {
-          name: "Elena Vance",
-          role: "Chief Credit Officer",
-          bio: "Former VP of Commercial Underwriting overseeing $800M+ in bridge and construction facilities.",
-          initials: "EV",
-        },
-        {
-          name: "Rohan Kapoor",
-          role: "VP of Engineering",
-          bio: "Architects secure financial APIs, role-scoped data rooms, and real-time servicing infrastructure.",
-          initials: "RK",
-        },
-        {
-          name: "Maya Lin",
-          role: "Head of Compliance & Operations",
-          bio: "Leads KYC/AML governance, legal documentation standards, and audit-ready admin workflows.",
-          initials: "ML",
-        },
       ],
-      journey: [
-        {
-          year: "2023",
-          title: "Foundation & Credit Research",
-          description: "Mapped friction points across 40+ commercial real estate bridge lending teams and drafted the unified credit lifecycle.",
-        },
-        {
-          year: "2024",
-          title: "Platform v1 & Role-Scoped Data Rooms",
-          description: "Launched core borrower intake, admin approval queues, and secure document metadata vaults.",
-        },
-        {
-          year: "2025",
-          title: "Servicing, Distributions & Payments",
-          description: "Added post-funding loan servicing, covenant monitoring, automated pro-rata distributions, and Razorpay checkout flows.",
-        },
-        {
-          year: "2026",
-          title: "Dynamic CMS & Institutional Expansion",
-          description: "Introduced full dynamic website management, role-based Admin Department access controls, and expanded partner ecosystem.",
-        },
-      ],
+      journey: [],
     },
   },
   {
@@ -217,12 +174,7 @@ const SITE_PAGES = [
       subheadline:
         "We are looking for builders, credit analysts, compliance specialists, and interns who care deeply about clarity, security, and financial craft.",
       heroBannerUrl: "",
-      benefits: [
-        { title: "Flexible Hybrid Work", description: "Work from our Austin hub or remotely with collaborative core hours." },
-        { title: "Learning & Certification Budget", description: "Annual stipend for CFA, real estate modeling, engineering, and design courses." },
-        { title: "Health & Wellness", description: "Comprehensive health coverage, mental wellness days, and paid parental leave." },
-        { title: "High-Ownership Culture", description: "Work directly with founders and ship features that power real institutional workflows." },
-      ],
+      benefits: [],
     },
   },
   {
@@ -231,22 +183,18 @@ const SITE_PAGES = [
     isPublished: true,
     content: {
       eyebrow: "Contact Us",
-      headline: "Let’s start a conversation",
+      headline: "Get in touch with Accrelith",
       subheadline:
-        "Have questions about investing, submitting a commercial financing deal, strategic partnerships, or platform support? Our team responds within one business day.",
+        "Have questions about the platform, investing, or submitting a commercial financing deal? Reach out via email or the form below.",
       heroBannerUrl: "",
-      addressTitle: "Headquarters",
-      addressLines: [
-        "Accrelith Financial Technologies Inc.",
-        "400 Congress Ave, Suite 1800",
-        "Austin, TX 78701, United States",
-      ],
-      email: "support@accrelith.com",
-      partnershipsEmail: "partnerships@accrelith.com",
-      phone: "+1 (512) 555-0194",
-      supportHours: "Monday – Friday: 9:00 AM – 6:00 PM CST",
-      emergencySupport: "Existing clients receive priority portal support 24/7 via their dashboard.",
-      mapEmbedNote: "Located in downtown Austin’s Congress Avenue financial corridor.",
+      addressTitle: "",
+      addressLines: [],
+      email: "care@accrelith.cv",
+      partnershipsEmail: "",
+      phone: "",
+      supportHours: "",
+      emergencySupport: "",
+      mapEmbedNote: "",
     },
   },
   {
@@ -314,7 +262,7 @@ Accrelith enforces strict access controls, encrypted password hashing (bcrypt), 
 We use essential HTTP-only cookies to authenticate signed-in users and protect against cross-site request exposure. We do not sell personal information to third-party advertisers.
 
 ## 5. Your Rights & Contact
-You may request access, correction, or deletion of your personal contact or application data at any time by contacting privacy@accrelith.com.`,
+You may request access, correction, or deletion of your personal contact or application data at any time by contacting care@accrelith.cv.`,
       termsOfService: `## 1. Acceptance of Terms
 By accessing or using the Accrelith website, public resources, or authenticated workspaces, you agree to comply with these Terms of Service and all applicable laws and regulations.
 
@@ -480,331 +428,13 @@ const SERVICES = [
   },
 ];
 
-const BLOG_POSTS = [
-  {
-    slug: "private-credit-cre-outlook-2026",
-    title: "2026 Private Credit & Commercial Real Estate Outlook",
-    excerpt:
-      "Why disciplined senior-secured bridge lending with conservative LTV cushions continues to attract institutional and individual allocators in 2026.",
-    content: `## Executive Summary
-Commercial real estate debt markets have entered a more disciplined era. With traditional banks remaining selective on transitional assets, private credit platforms with transparent underwriting and robust loan servicing are filling the financing gap.
+const BLOG_POSTS = [];
 
-## Key Themes Shaping 2026
-- Conservative Leverage: Senior-secured facilities averaging 55%–62% loan-to-value provide meaningful downside buffers against property valuation swings.
-- Shorter Durations: 12 to 24-month bridge loans allow lenders to reprice risk faster as interest rate environments stabilize.
-- Operational Transparency: Investors increasingly expect live data rooms, covenant tracking, and verifiable repayment schedules rather than quarterly static PDFs.
+const CAREERS = [];
 
-## How Accrelith Responds
-Every facility entering the Accrelith marketplace progresses through a six-stage verification checklist covering borrower identity, collateral valuation, legal documentation, and repayment feasibility. Once funded, our servicing workspace maintains real-time visibility through payoff.`,
-    category: "industry_update",
-    authorName: "Elena Vance",
-    authorRole: "Chief Credit Officer",
-    tags: ["Private Credit", "CRE", "Market Outlook"],
-    readTimeMinutes: 5,
-    isFeatured: true,
-    status: "published",
-    publishedAt: new Date("2026-11-18T10:00:00Z"),
-  },
-  {
-    slug: "introducing-dynamic-cms-and-admin-rbac",
-    title: "Introducing Accrelith’s Dynamic CMS & Role-Based Admin Controls",
-    excerpt:
-      "Our operations, marketing, HR, and compliance teams can now independently update every website page, job opening, article, and policy without waiting for code deploys.",
-    content: `## Built for Operational Independence
-Modern financial platforms evolve daily. Product offerings expand, new roles open, market insights publish, and compliance policies update. Waiting on developer deployments for content edits creates unnecessary bottlenecks.
+const PARTNERS = [];
 
-## What’s New
-- Unified Management Across All 10 Pages: Home, About Us, Services, Blog, Careers, Contact, Clients & Partners, Testimonials, FAQs, and Legal policies.
-- Granular Role-Based Access: Assign Super Admin, Content Editor, HR Manager, Marketing Manager, Compliance Editor, or read-only Viewer permissions.
-- Safe Media Library & Audit Logs: Upload validated images and videos while tracking every edit with actor attribution and timestamps.
-
-## Security First
-Every public submission and admin update passes strict server-side schema validation, URL sanitization, rate limiting, and authorization checks before going live.`,
-    category: "announcement",
-    authorName: "Rohan Kapoor",
-    authorRole: "VP of Engineering",
-    tags: ["Product Update", "CMS", "Security"],
-    readTimeMinutes: 4,
-    isFeatured: true,
-    status: "published",
-    publishedAt: new Date("2026-12-10T09:00:00Z"),
-  },
-  {
-    slug: "guide-to-evaluating-ltv-and-covenants",
-    title: "A Practical Guide to Evaluating LTV, DSCR & Loan Covenants",
-    excerpt:
-      "Learn how institutional credit teams evaluate downside protection before committing capital to asset-backed real estate debt.",
-    content: `## Understanding Loan-to-Value (LTV)
-LTV measures the loan principal relative to the appraised value of the underlying real estate collateral. Lower LTV ratios give lenders a larger equity cushion if property values decline during a downturn.
-
-## Why Covenants Matter
-- Reporting Covenants: Require borrowers to submit periodic financials and occupancy updates.
-- Reserve Requirements: Maintain interest or capital expenditure reserves inside controlled accounts.
-- Insurance & Tax Monitoring: Ensure underlying collateral remains continuously protected from liens or casualty loss.
-
-## Putting It Together
-Before allocating capital, review the full Data Room metadata alongside the deal’s maturity schedule, borrower track record, and servicing history.`,
-    category: "guide",
-    authorName: "Aarav Mehta",
-    authorRole: "Chief Executive Officer",
-    tags: ["Underwriting", "Education", "Risk Management"],
-    readTimeMinutes: 6,
-    isFeatured: false,
-    status: "published",
-    publishedAt: new Date("2026-10-28T12:00:00Z"),
-  },
-  {
-    slug: "modernizing-virtual-data-rooms-for-compliance",
-    title: "Why Role-Scoped Data Rooms Are Replacing Email Threads",
-    excerpt:
-      "How structured document versioning and server-side visibility rules reduce compliance risk across lenders and sponsors.",
-    content: `## The Hidden Risk of Ad-Hoc File Sharing
-Circulating appraisals, operating statements, and legal drafts over email exposes teams to outdated versions, accidental leaks, and missing audit trails.
-
-## The Role-Scoped Advantage
-With a centralized VDR integrated directly into the lending platform, administrators decide exactly which records are visible to public visitors, verified investors, or internal diligence reviewers—and every status change is logged automatically.`,
-    category: "article",
-    authorName: "Maya Lin",
-    authorRole: "Head of Compliance & Operations",
-    tags: ["Compliance", "VDR", "Governance"],
-    readTimeMinutes: 4,
-    isFeatured: false,
-    status: "published",
-    publishedAt: new Date("2026-10-12T15:30:00Z"),
-  },
-];
-
-const CAREERS = [
-  {
-    slug: "senior-full-stack-engineer-fintech",
-    title: "Senior Full-Stack Engineer (Fintech & Security)",
-    department: "Engineering",
-    location: "Austin, TX / Remote",
-    workMode: "hybrid",
-    employmentType: "full_time",
-    experienceLevel: "4+ years",
-    compensation: "$145,000 – $175,000 + Equity",
-    summary:
-      "Build secure, resilient APIs and polished Next.js workflows that power Accrelith’s private credit marketplace, servicing dashboards, and CMS infrastructure.",
-    responsibilities: [
-      "Architect RESTful Express/MongoDB services with strict Zod validation and RBAC enforcement.",
-      "Design accessible, high-performance React & Next.js interfaces for investors, borrowers, and admins.",
-      "Expand automated integration test coverage for financial and security-critical flows.",
-      "Partner with compliance and credit teams to translate operational requirements into clean software.",
-    ],
-    requirements: [
-      "Strong production experience with Node.js, Express, React/Next.js, and MongoDB.",
-      "Deep understanding of web security (auth cookies, CSRF, XSS prevention, input validation).",
-      "Experience building accessible, responsive design systems with Tailwind CSS.",
-      "Bonus: background in fintech, lending platforms, or payment integrations.",
-    ],
-    status: "open",
-    isFeatured: true,
-  },
-  {
-    slug: "commercial-real-estate-credit-analyst",
-    title: "Commercial Real Estate Credit Analyst",
-    department: "Credit & Underwriting",
-    location: "Austin, TX",
-    workMode: "hybrid",
-    employmentType: "full_time",
-    experienceLevel: "2–4 years",
-    compensation: "$95,000 – $120,000",
-    summary:
-      "Evaluate incoming commercial bridge and development loan proposals, stress-test collateral valuations, and guide deals through our six-stage verification process.",
-    responsibilities: [
-      "Underwrite multifamily, mixed-use, and commercial real estate credit submissions.",
-      "Prepare crisp credit memos highlighting LTV, DSCR, sponsor experience, and exit strategy.",
-      "Verify data room documentation and coordinate diligence requests with borrowers.",
-      "Monitor post-funding covenant compliance and quarterly asset performance.",
-    ],
-    requirements: [
-      "2+ years in CRE underwriting, commercial banking, or private debt investing.",
-      "Fluency in real estate financial modeling, rent rolls, and appraisal reviews.",
-      "Sharp analytical communication and attention to legal/compliance detail.",
-    ],
-    status: "open",
-    isFeatured: true,
-  },
-  {
-    slug: "product-marketing-intern-2026",
-    title: "Product Marketing & Content Intern",
-    department: "Growth & Marketing",
-    location: "Remote",
-    workMode: "remote",
-    employmentType: "internship",
-    experienceLevel: "Internship / Graduate",
-    compensation: "$28 / hr (Paid Internship)",
-    summary:
-      "Help shape Accrelith’s market voice across blog insights, partner showcases, case studies, and social storytelling using our dynamic CMS.",
-    responsibilities: [
-      "Research private credit trends and draft engaging industry articles and FAQs.",
-      "Publish approved website updates, announcements, and partner spotlights via the Admin CMS.",
-      "Support product launch communications and stakeholder newsletters.",
-    ],
-    requirements: [
-      "Currently pursuing or recently completed a degree in Finance, Marketing, Communications, or related field.",
-      "Strong writing clarity and curiosity about real estate or fintech.",
-      "Comfort working with modern content management tools.",
-    ],
-    status: "open",
-    isFeatured: false,
-  },
-  {
-    slug: "compliance-operations-associate",
-    title: "Compliance & Operations Associate",
-    department: "Operations & Risk",
-    location: "Austin, TX / Hybrid",
-    workMode: "hybrid",
-    employmentType: "full_time",
-    experienceLevel: "1–3 years",
-    compensation: "$72,000 – $90,000",
-    summary:
-      "Support investor onboarding, KYC/KYB verification workflows, policy governance, and audit-readiness across Accrelith’s admin department.",
-    responsibilities: [
-      "Review onboarding profiles, entity documents, and diligence checklists.",
-      "Maintain up-to-date legal disclosures and FAQ documentation inside the CMS.",
-      "Assist with internal audit trails and investor/borrower support escalations.",
-    ],
-    requirements: [
-      "Experience in financial operations, compliance, paralegal, or risk review.",
-      "High integrity and disciplined documentation habits.",
-    ],
-    status: "open",
-    isFeatured: false,
-  },
-];
-
-const PARTNERS = [
-  {
-    name: "Meridian Capital Group",
-    partnerType: "strategic_alliance",
-    industry: "Institutional Advisory",
-    description: "Co-investment and commercial real estate debt advisory partner supporting mid-market bridge origination.",
-    websiteUrl: "https://example.com",
-    isFeatured: true,
-    isPublished: true,
-    sortOrder: 1,
-  },
-  {
-    name: "Apex Property Holdings",
-    partnerType: "client",
-    industry: "Multifamily Real Estate",
-    description: "Regional residential and multifamily sponsor utilizing Accrelith’s borrower portal for streamlined capital raises.",
-    websiteUrl: "https://example.com",
-    isFeatured: true,
-    isPublished: true,
-    sortOrder: 2,
-  },
-  {
-    name: "Razorpay Enterprise",
-    partnerType: "partner",
-    industry: "Payments Infrastructure",
-    description: "Integrated digital payment rails enabling verified checkout, ledger reconciliation, and payout workflows.",
-    websiteUrl: "https://razorpay.com",
-    isFeatured: true,
-    isPublished: true,
-    sortOrder: 3,
-  },
-  {
-    name: "ClearTitle Legal Partners",
-    partnerType: "strategic_alliance",
-    industry: "Real Estate Legal & Diligence",
-    description: "Specialized legal counsel supporting title verification, lien reviews, and closing documentation checks.",
-    websiteUrl: "https://example.com",
-    isFeatured: true,
-    isPublished: true,
-    sortOrder: 4,
-  },
-  {
-    name: "Northstar Valuation Labs",
-    partnerType: "collaboration",
-    industry: "Collateral Analytics",
-    description: "Independent appraisal and market-comparable data provider strengthening LTV verification rigor.",
-    websiteUrl: "https://example.com",
-    isFeatured: false,
-    isPublished: true,
-    sortOrder: 5,
-  },
-  {
-    name: "Vanguardia Logistics REIT",
-    partnerType: "client",
-    industry: "Commercial & Industrial",
-    description: "Industrial facility operator partnering with Accrelith for flexible short-term refinancing facilities.",
-    websiteUrl: "https://example.com",
-    isFeatured: false,
-    isPublished: true,
-    sortOrder: 6,
-  },
-];
-
-const TESTIMONIALS = [
-  {
-    authorName: "David Thornton",
-    authorRole: "Managing Director",
-    companyName: "Thornton Family Office",
-    category: "institutional",
-    rating: 5,
-    headline: "Finally, private credit clarity in one portal",
-    quote:
-      "Accrelith replaced a dozen monthly spreadsheet trackers with clear target APY, LTV cushions, and role-protected data rooms. Our committee reviews opportunities twice as fast.",
-    isFeatured: true,
-    isPublished: true,
-    sortOrder: 1,
-  },
-  {
-    authorName: "Priya Nair",
-    authorRole: "Principal Developer",
-    companyName: "Apex Property Holdings",
-    category: "borrower",
-    rating: 5,
-    headline: "Frictionless commercial loan origination",
-    quote:
-      "Submitting our Austin multifamily bridge request and organizing supporting diligence metadata took minutes instead of weeks of fragmented emails.",
-    isFeatured: true,
-    isPublished: true,
-    sortOrder: 2,
-  },
-  {
-    authorName: "Marcus Sterling",
-    authorRole: "Independent Investor",
-    companyName: "Private Portfolio",
-    category: "investor",
-    rating: 5,
-    headline: "Institutional-grade visibility for every ticket",
-    quote:
-      "Seeing real-time funding progress, transparent loan servicing updates, and structured document categories gives me far more confidence when allocating capital.",
-    isFeatured: true,
-    isPublished: true,
-    sortOrder: 3,
-  },
-  {
-    authorName: "Sofia Alvarez",
-    authorRole: "Director of Credit Operations",
-    companyName: "Meridian Capital Group",
-    category: "partner",
-    rating: 5,
-    headline: "Built for real audit & compliance workflows",
-    quote:
-      "The combination of six-stage deal verification, granular Admin Department roles, and immutable audit logging makes governance effortless.",
-    isFeatured: true,
-    isPublished: true,
-    sortOrder: 4,
-  },
-  {
-    authorName: "Daniel Cho",
-    authorRole: "VP of Finance",
-    companyName: "Vanguardia Logistics REIT",
-    category: "borrower",
-    rating: 4,
-    headline: "Responsive team and transparent milestones",
-    quote:
-      "From intake through servicing schedules, everyone sees the exact same status and expectations. That alignment saves real execution time.",
-    isFeatured: false,
-    isPublished: true,
-    sortOrder: 5,
-  },
-];
+const TESTIMONIALS = [];
 
 const FAQS = [
   {

@@ -34,20 +34,20 @@ export function StatusBadge({ meta, fallbackLabel, size = "sm" }) {
 export function CompactStatCard({ label, value, hint, active, onClick, tone = "default" }) {
   const valueTone =
     tone === "amber"
-      ? "text-[#9a5b00]"
+      ? "text-[var(--accent-amber-text)]"
       : tone === "green"
-        ? "text-[#16794c]"
+        ? "text-[var(--accent-positive-text)]"
         : tone === "red"
-          ? "text-[#b42318]"
-          : "text-[#141416]";
+          ? "text-[var(--accent-negative-text)]"
+          : "text-[var(--ink-primary)]";
 
   const content = (
     <>
-      <p className="text-[11px] font-medium text-[#5c5f66]">{label}</p>
-      <p className={`mt-1.5 text-xl font-semibold tracking-tight tabular-nums ${valueTone}`}>
+      <p className="text-[13px] font-medium text-[var(--ink-secondary)]">{label}</p>
+      <p className={`mt-2 text-2xl font-bold tracking-tight tabular-nums sm:text-[26px] ${valueTone}`}>
         {value}
       </p>
-      {hint && <p className="mt-1 truncate text-[11px] text-[#757882]">{hint}</p>}
+      {hint && <p className="mt-1 truncate text-xs text-[var(--ink-muted)]">{hint}</p>}
     </>
   );
 
@@ -57,10 +57,10 @@ export function CompactStatCard({ label, value, hint, active, onClick, tone = "d
         type="button"
         onClick={onClick}
         aria-pressed={active}
-        className={`w-full rounded-xl border px-4 py-3.5 text-left transition ${
+        className={`w-full rounded-2xl border px-5 py-4 text-left transition ${
           active
-            ? "border-[#141416] bg-[#faf9fd]"
-            : "border-[#e6e6eb] bg-white hover:border-[#c8cbd4]"
+            ? "border-[var(--nav-active-bg)] bg-[var(--surface-inset)]"
+            : "border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[var(--border-strong)]"
         }`}
       >
         {content}
@@ -69,7 +69,7 @@ export function CompactStatCard({ label, value, hint, active, onClick, tone = "d
   }
 
   return (
-    <div className="rounded-xl border border-[#e6e6eb] bg-white px-4 py-3.5">
+    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-5 py-4">
       {content}
     </div>
   );

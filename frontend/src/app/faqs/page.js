@@ -72,7 +72,7 @@ export default function FaqsPage() {
   }
 
   return (
-    <main className="flex-1 bg-[#faf9fd] text-[#141416]">
+    <main className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <CmsPageHero
         eyebrow={pageMeta.eyebrow}
         headline={pageMeta.headline}
@@ -125,8 +125,8 @@ export default function FaqsPage() {
               }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 category === cat.id
-                  ? "bg-[#5e3bee] text-white"
-                  : "border border-[#e2e2ea] bg-white text-[#4b4e57] hover:border-[#6d4aff]"
+                  ? "bg-[var(--nav-active-bg)] text-[var(--nav-active-ink)]"
+                  : "border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
               }`}
             >
               {cat.label}

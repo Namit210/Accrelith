@@ -57,7 +57,7 @@ export default function BlogPage() {
   }, [posts, category, query]);
 
   return (
-    <main className="flex-1 bg-[#faf9fd] text-[#141416]">
+    <main className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <CmsPageHero
         eyebrow={pageMeta.eyebrow}
         headline={pageMeta.headline}
@@ -77,8 +77,8 @@ export default function BlogPage() {
                 onClick={() => setCategory(cat.id)}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                   category === cat.id
-                    ? "bg-[#5e3bee] text-white"
-                    : "border border-[#e2e2ea] bg-white text-[#4b4e57] hover:border-[#6d4aff]"
+                    ? "bg-[var(--nav-active-bg)] text-[var(--nav-active-ink)]"
+                    : "border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
                 }`}
               >
                 {cat.label}
@@ -128,7 +128,7 @@ export default function BlogPage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={cover} alt={post.title} className="h-44 w-full object-cover" />
                   ) : (
-                    <div className="flex h-28 items-end bg-[linear-gradient(135deg,_#6d4aff_0%,_#381e78_100%)] p-5">
+                    <div className="flex h-28 items-end bg-[var(--surface-inset)] p-5">
                       <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold text-white">
                         {formatLabel(post.category)}
                       </span>

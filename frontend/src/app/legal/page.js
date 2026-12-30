@@ -51,7 +51,7 @@ export default function LegalPage() {
   }
 
   return (
-    <main className="flex-1 bg-[#faf9fd] text-[#141416]">
+    <main className="flex-1 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       <CmsPageHero
         eyebrow={content.eyebrow}
         headline={content.headline}

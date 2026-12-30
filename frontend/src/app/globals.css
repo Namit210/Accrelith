@@ -1,28 +1,269 @@
 @import "tailwindcss";
 
+/* =====================================================================
+   CrediFi / Accrelith Clean Design System
+   Light Mode: Finvera + Aurex inspired (crisp off-white, pure white cards, lime accent, obsidian CTAs)
+   Dark Mode:  Portify inspired (deep obsidian canvas, matte charcoal cards, white active pills, lime gains)
+   ===================================================================== */
+
 :root {
-  --background: #faf9fd;
-  --surface: #ffffff;
-  --surface-variant: #f5f1ff;
-  --foreground: #141416;
-  --brand-violet: #6d4aff;
-  --brand-violet-deep: #4b29d6;
-  --brand-violet-mid: #5e3bee;
-  --brand-violet-bright: #8b6dff;
-  --brand-lavender-soft: #f2ecff;
-  --brand-lavender-glow: #e7dcff;
-  --brand-ink: #141416;
-  --brand-muted: #5c5f66;
-  --brand-border: #ececf1;
+  /* Raw light / dark palette tokens */
+  --bg-canvas-light: #f4f5f6;
+  --bg-canvas-dark: #0a0b0b;
+
+  --surface-light: #ffffff;
+  --surface-dark: #141515;
+
+  --surface-sidebar-light: #ffffff;
+  --surface-sidebar-dark: #0e0f0f;
+
+  --surface-inset-light: #f2f4f5;
+  --surface-inset-dark: #1b1d1d;
+
+  --surface-hover-light: #f5f7f8;
+  --surface-hover-dark: #1e2121;
+
+  --border-subtle-light: #e6e8ec;
+  --border-subtle-dark: #232626;
+
+  --border-strong-light: #d1d5dc;
+  --border-strong-dark: #343838;
+
+  --ink-primary-light: #0f1111;
+  --ink-primary-dark: #f4f5f6;
+
+  --ink-secondary-light: #4f5660;
+  --ink-secondary-dark: #a6adb6;
+
+  --ink-muted-light: #646c77;
+  --ink-muted-dark: #88909a;
+
+  --accent-lime-light: #9ae64c;
+  --accent-lime-dark: #b4f056;
+
+  --accent-lime-hover-light: #89d83b;
+  --accent-lime-hover-dark: #a4e443;
+
+  --accent-positive-text-light: #246f12;
+  --accent-positive-text-dark: #b4f056;
+
+  --accent-positive-bg-light: #eaf9dc;
+  --accent-positive-bg-dark: rgba(180, 240, 86, 0.12);
+
+  --accent-negative-text-light: #b91c1c;
+  --accent-negative-text-dark: #f87171;
+
+  --accent-negative-bg-light: #fef2f2;
+  --accent-negative-bg-dark: rgba(248, 113, 113, 0.14);
+
+  --accent-amber-text-light: #92400e;
+  --accent-amber-text-dark: #fcd34d;
+
+  --accent-amber-bg-light: #fef3c7;
+  --accent-amber-bg-dark: rgba(252, 211, 77, 0.14);
+
+  --accent-blue-text-light: #1d4ed8;
+  --accent-blue-text-dark: #93c5fd;
+
+  --accent-blue-bg-light: #eff6ff;
+  --accent-blue-bg-dark: rgba(147, 197, 253, 0.14);
+
+  --btn-primary-bg-light: #0f1111;
+  --btn-primary-bg-dark: #ffffff;
+  --btn-primary-ink-light: #ffffff;
+  --btn-primary-ink-dark: #0a0b0b;
+  --btn-primary-hover-light: #24272a;
+  --btn-primary-hover-dark: #e8eaec;
+
+  --nav-active-bg-light: #9ae64c;
+  --nav-active-bg-dark: #ffffff;
+  --nav-active-ink-light: #0f1111;
+  --nav-active-ink-dark: #0a0b0b;
+
+  --pill-active-bg-light: #0f1111;
+  --pill-active-bg-dark: #ffffff;
+  --pill-active-ink-light: #ffffff;
+  --pill-active-ink-dark: #0a0b0b;
+
+  --chart-bar-light: #0f1111;
+  --chart-bar-dark: #2f3437;
+  --chart-bar-active-light: #9ae64c;
+  --chart-bar-active-dark: #b4f056;
+  --chart-line-light: #248a1d;
+  --chart-line-dark: #b4f056;
+  --chart-area-top-light: #8ee53f;
+  --chart-area-top-dark: #9ae64c;
+
+  --tooltip-bg-light: #0f1111;
+  --tooltip-bg-dark: #f4f5f6;
+  --tooltip-ink-light: #ffffff;
+  --tooltip-ink-dark: #0a0b0b;
+
+  /* Fallback defaults (light) for browsers without light-dark() */
+  --bg-canvas: var(--bg-canvas-light);
+  --surface: var(--surface-light);
+  --surface-sidebar: var(--surface-sidebar-light);
+  --surface-inset: var(--surface-inset-light);
+  --surface-hover: var(--surface-hover-light);
+  --border-subtle: var(--border-subtle-light);
+  --border-strong: var(--border-strong-light);
+  --ink-primary: var(--ink-primary-light);
+  --ink-secondary: var(--ink-secondary-light);
+  --ink-muted: var(--ink-muted-light);
+  --accent-lime: var(--accent-lime-light);
+  --accent-lime-hover: var(--accent-lime-hover-light);
+  --accent-positive-text: var(--accent-positive-text-light);
+  --accent-positive-bg: var(--accent-positive-bg-light);
+  --accent-negative-text: var(--accent-negative-text-light);
+  --accent-negative-bg: var(--accent-negative-bg-light);
+  --accent-amber-text: var(--accent-amber-text-light);
+  --accent-amber-bg: var(--accent-amber-bg-light);
+  --accent-blue-text: var(--accent-blue-text-light);
+  --accent-blue-bg: var(--accent-blue-bg-light);
+  --btn-primary-bg: var(--btn-primary-bg-light);
+  --btn-primary-ink: var(--btn-primary-ink-light);
+  --btn-primary-hover: var(--btn-primary-hover-light);
+  --nav-active-bg: var(--nav-active-bg-light);
+  --nav-active-ink: var(--nav-active-ink-light);
+  --pill-active-bg: var(--pill-active-bg-light);
+  --pill-active-ink: var(--pill-active-ink-light);
+  --chart-bar: var(--chart-bar-light);
+  --chart-bar-active: var(--chart-bar-active-light);
+  --chart-line: var(--chart-line-light);
+  --chart-area-top: var(--chart-area-top-light);
+  --tooltip-bg: var(--tooltip-bg-light);
+  --tooltip-ink: var(--tooltip-ink-light);
+  --accent-dot: #3b82f6;
+  --focus-ring: #5aa81c;
+  --card-shadow: 0 1px 2px rgba(15, 17, 17, 0.03), 0 8px 24px -12px rgba(15, 17, 17, 0.06);
+  --card-shadow-hover: 0 4px 12px rgba(15, 17, 17, 0.05), 0 16px 32px -16px rgba(15, 17, 17, 0.1);
+  --scrollbar-track: #eef0f2;
+  --scrollbar-thumb: #9aa2ad;
+
+  /* Compatibility aliases */
+  --background: var(--bg-canvas);
+  --surface-variant: var(--surface-inset);
+  --foreground: var(--ink-primary);
+  --brand-violet: var(--accent-positive-text);
+  --brand-violet-deep: var(--accent-positive-text);
+  --brand-violet-mid: var(--accent-positive-text);
+  --brand-violet-bright: var(--accent-lime);
+  --brand-lavender-soft: var(--accent-positive-bg);
+  --brand-lavender-glow: var(--surface-inset);
+  --brand-ink: var(--ink-primary);
+  --brand-muted: var(--ink-secondary);
+  --brand-border: var(--border-subtle);
   --brand-amber: #f59e0b;
   --brand-emerald: #10b981;
   --brand-sky: #0ea5e9;
   --brand-rose: #e11d48;
+
+  /* Follow system preference by default */
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: var(--bg-canvas-dark);
+    --surface: var(--surface-dark);
+    --surface-sidebar: var(--surface-sidebar-dark);
+    --surface-inset: var(--surface-inset-dark);
+    --surface-hover: var(--surface-hover-dark);
+    --border-subtle: var(--border-subtle-dark);
+    --border-strong: var(--border-strong-dark);
+    --ink-primary: var(--ink-primary-dark);
+    --ink-secondary: var(--ink-secondary-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --accent-lime: var(--accent-lime-dark);
+    --accent-lime-hover: var(--accent-lime-hover-dark);
+    --accent-positive-text: var(--accent-positive-text-dark);
+    --accent-positive-bg: var(--accent-positive-bg-dark);
+    --accent-negative-text: var(--accent-negative-text-dark);
+    --accent-negative-bg: var(--accent-negative-bg-dark);
+    --accent-amber-text: var(--accent-amber-text-dark);
+    --accent-amber-bg: var(--accent-amber-bg-dark);
+    --accent-blue-text: var(--accent-blue-text-dark);
+    --accent-blue-bg: var(--accent-blue-bg-dark);
+    --btn-primary-bg: var(--btn-primary-bg-dark);
+    --btn-primary-ink: var(--btn-primary-ink-dark);
+    --btn-primary-hover: var(--btn-primary-hover-dark);
+    --nav-active-bg: var(--nav-active-bg-dark);
+    --nav-active-ink: var(--nav-active-ink-dark);
+    --pill-active-bg: var(--pill-active-bg-dark);
+    --pill-active-ink: var(--pill-active-ink-dark);
+    --chart-bar: var(--chart-bar-dark);
+    --chart-bar-active: var(--chart-bar-active-dark);
+    --chart-line: var(--chart-line-dark);
+    --chart-area-top: var(--chart-area-top-dark);
+    --tooltip-bg: var(--tooltip-bg-dark);
+    --tooltip-ink: var(--tooltip-ink-dark);
+    --accent-dot: #b4f056;
+    --focus-ring: #b4f056;
+    --card-shadow: none;
+    --card-shadow-hover: 0 8px 28px -12px rgba(0, 0, 0, 0.7);
+    --scrollbar-track: #141515;
+    --scrollbar-thumb: #4b5056;
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-sidebar: light-dark(var(--surface-sidebar-light), var(--surface-sidebar-dark));
+    --surface-inset: light-dark(var(--surface-inset-light), var(--surface-inset-dark));
+    --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --ink-primary: light-dark(var(--ink-primary-light), var(--ink-primary-dark));
+    --ink-secondary: light-dark(var(--ink-secondary-light), var(--ink-secondary-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --accent-lime: light-dark(var(--accent-lime-light), var(--accent-lime-dark));
+    --accent-lime-hover: light-dark(var(--accent-lime-hover-light), var(--accent-lime-hover-dark));
+    --accent-positive-text: light-dark(var(--accent-positive-text-light), var(--accent-positive-text-dark));
+    --accent-positive-bg: light-dark(var(--accent-positive-bg-light), var(--accent-positive-bg-dark));
+    --accent-negative-text: light-dark(var(--accent-negative-text-light), var(--accent-negative-text-dark));
+    --accent-negative-bg: light-dark(var(--accent-negative-bg-light), var(--accent-negative-bg-dark));
+    --accent-amber-text: light-dark(var(--accent-amber-text-light), var(--accent-amber-text-dark));
+    --accent-amber-bg: light-dark(var(--accent-amber-bg-light), var(--accent-amber-bg-dark));
+    --accent-blue-text: light-dark(var(--accent-blue-text-light), var(--accent-blue-text-dark));
+    --accent-blue-bg: light-dark(var(--accent-blue-bg-light), var(--accent-blue-bg-dark));
+    --btn-primary-bg: light-dark(var(--btn-primary-bg-light), var(--btn-primary-bg-dark));
+    --btn-primary-ink: light-dark(var(--btn-primary-ink-light), var(--btn-primary-ink-dark));
+    --btn-primary-hover: light-dark(var(--btn-primary-hover-light), var(--btn-primary-hover-dark));
+    --nav-active-bg: light-dark(var(--nav-active-bg-light), var(--nav-active-bg-dark));
+    --nav-active-ink: light-dark(var(--nav-active-ink-light), var(--nav-active-ink-dark));
+    --pill-active-bg: light-dark(var(--pill-active-bg-light), var(--pill-active-bg-dark));
+    --pill-active-ink: light-dark(var(--pill-active-ink-light), var(--pill-active-ink-dark));
+    --chart-bar: light-dark(var(--chart-bar-light), var(--chart-bar-dark));
+    --chart-bar-active: light-dark(var(--chart-bar-active-light), var(--chart-bar-active-dark));
+    --chart-line: light-dark(var(--chart-line-light), var(--chart-line-dark));
+    --chart-area-top: light-dark(var(--chart-area-top-light), var(--chart-area-top-dark));
+    --tooltip-bg: light-dark(var(--tooltip-bg-light), var(--tooltip-bg-dark));
+    --tooltip-ink: light-dark(var(--tooltip-ink-light), var(--tooltip-ink-dark));
+    --accent-dot: light-dark(#3b82f6, #b4f056);
+    --focus-ring: light-dark(#4d9a14, #b4f056);
+    --scrollbar-track: light-dark(#eef0f2, #141515);
+    --scrollbar-thumb: light-dark(#8c95a1, #4b5056);
+  }
+}
+
+/* Map <meta name="color-scheme"> override back to CSS color-scheme */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  --card-shadow: none;
+  --card-shadow-hover: 0 8px 28px -12px rgba(0, 0, 0, 0.7);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  --card-shadow: 0 1px 2px rgba(15, 17, 17, 0.03), 0 8px 24px -12px rgba(15, 17, 17, 0.06);
+  --card-shadow-hover: 0 4px 12px rgba(15, 17, 17, 0.05), 0 16px 32px -16px rgba(15, 17, 17, 0.1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--ink-primary);
   --font-sans: var(--font-roboto), system-ui, -apple-system, sans-serif;
   --font-display: var(--font-display), var(--font-roboto), system-ui, sans-serif;
   --font-mono: var(--font-roboto-mono), ui-monospace, monospace;
@@ -30,11 +271,27 @@
 
 html {
   scroll-behavior: smooth;
+  accent-color: var(--accent-lime);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
   font-family: var(--font-roboto), system-ui, -apple-system, sans-serif;
   overflow-x: clip;
 }
@@ -43,11 +300,18 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display), var(--font-roboto), system-ui, sans-serif;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+}
+
+/* Native form controls inherit clean colors */
+input,
+select,
+textarea {
+  color-scheme: inherit;
 }
 
 :where(a:any-link, button, input, select, textarea):focus-visible {
-  outline: 3px solid #6d4aff;
+  outline: 2.5px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -69,39 +333,46 @@ h3 {
   top: 0.75rem;
   z-index: 100;
   border-radius: 9999px;
-  background-color: #141416;
-  color: #ffffff;
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
   padding: 0.625rem 1.125rem;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
+}
+
+/* Adaptive Logo Wordmark for light/dark surfaces */
+.logo-wordmark-adaptive {
+  color: var(--ink-primary);
+}
+.logo-navy-fill-adaptive {
+  fill: var(--ink-primary);
 }
 
 /* =====================================================================
-   Material UI 3 Inspired Shining Tactile Buttons (Features Violet Theme)
+   Clean Tactile Buttons (Finvera Black/Lime Light + Portify White/Dark)
    ===================================================================== */
 .btn-m3-primary,
 .btn-m3-navy,
 .btn-m3-razorpay,
 .btn-m3-bronze,
 .btn-m3-tonal,
-.btn-m3-outlined {
+.btn-m3-outlined,
+.btn-lime {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  overflow: hidden;
   border-radius: 9999px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   cursor: pointer;
   transition:
-    box-shadow 180ms cubic-bezier(0.2, 0, 0, 1),
-    background-color 180ms cubic-bezier(0.2, 0, 0, 1),
-    border-color 180ms cubic-bezier(0.2, 0, 0, 1),
-    color 180ms cubic-bezier(0.2, 0, 0, 1),
-    translate 180ms cubic-bezier(0.2, 0, 0, 1),
-    scale 140ms cubic-bezier(0.2, 0, 0, 1);
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
 }
 
 .btn-m3-primary:disabled,
@@ -109,17 +380,11 @@ h3 {
 .btn-m3-razorpay:disabled,
 .btn-m3-bronze:disabled,
 .btn-m3-tonal:disabled,
-.btn-m3-outlined:disabled {
-  opacity: 0.55;
+.btn-m3-outlined:disabled,
+.btn-lime:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
   pointer-events: none;
-}
-
-.btn-m3-primary:hover,
-.btn-m3-navy:hover,
-.btn-m3-razorpay:hover,
-.btn-m3-bronze:hover {
-  translate: 0 -1px;
 }
 
 .btn-m3-primary:active,
@@ -127,199 +392,115 @@ h3 {
 .btn-m3-razorpay:active,
 .btn-m3-bronze:active,
 .btn-m3-tonal:active,
-.btn-m3-outlined:active {
-  translate: 0 0;
-  scale: 0.97;
+.btn-m3-outlined:active,
+.btn-lime:active {
+  transform: scale(0.975);
 }
 
-/* Specular light sheen sweep on hover/focus (compositor-only transform) */
-.btn-m3-primary::before,
-.btn-m3-navy::before,
-.btn-m3-razorpay::before,
-.btn-m3-bronze::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 18%,
-    rgba(255, 255, 255, 0.36) 48%,
-    rgba(255, 255, 255, 0.1) 62%,
-    transparent 82%
-  );
-  transform: translateX(-125%);
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .btn-m3-primary:hover::before,
-  .btn-m3-primary:focus-visible::before,
-  .btn-m3-navy:hover::before,
-  .btn-m3-navy:focus-visible::before,
-  .btn-m3-razorpay:hover::before,
-  .btn-m3-razorpay:focus-visible::before,
-  .btn-m3-bronze:hover::before,
-  .btn-m3-bronze:focus-visible::before {
-    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
-    transform: translateX(125%);
-  }
-}
-
-.btn-m3-primary {
-  background: linear-gradient(135deg, #7c5cff 0%, #5e3bee 55%, #4b29d6 100%);
-  color: #ffffff;
-  box-shadow:
-    0 1px 2px rgba(20, 20, 22, 0.14),
-    0 8px 20px -4px rgba(109, 74, 255, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.34);
-}
-
-.btn-m3-primary:hover {
-  box-shadow:
-    0 3px 8px rgba(20, 20, 22, 0.16),
-    0 12px 26px -4px rgba(109, 74, 255, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.44);
-}
-
+.btn-m3-primary,
 .btn-m3-navy {
-  background: linear-gradient(135deg, #272730 0%, #141416 100%);
-  color: #ffffff;
-  box-shadow:
-    0 1px 2px rgba(20, 20, 22, 0.18),
-    0 6px 16px -4px rgba(20, 20, 22, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  border: 1px solid transparent;
 }
 
+.btn-m3-primary:hover,
 .btn-m3-navy:hover {
-  box-shadow:
-    0 3px 8px rgba(20, 20, 22, 0.22),
-    0 10px 22px -4px rgba(20, 20, 22, 0.46),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  background-color: var(--btn-primary-hover);
+}
+
+.btn-lime {
+  background-color: var(--accent-lime);
+  color: #0f1111;
+  border: 1px solid transparent;
+}
+
+.btn-lime:hover {
+  background-color: var(--accent-lime-hover);
 }
 
 .btn-m3-razorpay {
-  background: linear-gradient(135deg, #6d4aff 0%, #4f46e5 52%, #0284c7 100%);
-  color: #ffffff;
-  box-shadow:
-    0 1px 3px rgba(20, 20, 22, 0.18),
-    0 8px 24px -4px rgba(94, 59, 238, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  background-color: var(--accent-lime);
+  color: #0f1111;
+  border: 1px solid transparent;
 }
 
 .btn-m3-razorpay:hover {
-  box-shadow:
-    0 3px 10px rgba(20, 20, 22, 0.22),
-    0 14px 28px -4px rgba(94, 59, 238, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.46);
+  background-color: var(--accent-lime-hover);
 }
 
 .btn-m3-bronze {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: #ffffff;
-  box-shadow:
-    0 1px 2px rgba(20, 20, 22, 0.12),
-    0 6px 18px -4px rgba(245, 158, 11, 0.46),
-    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  background-color: #f59e0b;
+  color: #0f1111;
+  border: 1px solid transparent;
+}
+
+.btn-m3-bronze:hover {
+  background-color: #fbbf24;
 }
 
 .btn-m3-tonal {
-  background-color: #f2ecff;
-  color: #4b29d6;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  background-color: var(--accent-positive-bg);
+  color: var(--accent-positive-text);
+  border: 1px solid transparent;
 }
 
 .btn-m3-tonal:hover {
-  background-color: #e6dcff;
-  box-shadow: 0 4px 12px -2px rgba(109, 74, 255, 0.24);
+  border-color: var(--accent-lime);
 }
 
 .btn-m3-outlined {
-  background-color: #ffffff;
-  color: #141416;
-  border: 1px solid #e2e2ea;
-  box-shadow: 0 1px 2px rgba(20, 20, 22, 0.04);
+  background-color: var(--surface);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-subtle);
 }
 
 .btn-m3-outlined:hover {
-  background-color: #f7f4ff;
-  border-color: #6d4aff;
-  color: #4b29d6;
-  box-shadow: 0 4px 14px -4px rgba(109, 74, 255, 0.22);
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
 }
 
-/* Elevated Material Surface Card + Hover Lift */
+/* =====================================================================
+   Clean Card Surfaces (.dash-card & .m3-card)
+   ===================================================================== */
+.dash-card,
 .m3-card {
-  background-color: #ffffff;
-  border: 1px solid #e8e6f0;
-  border-radius: 1.25rem;
-  box-shadow:
-    0 1px 3px rgba(20, 20, 22, 0.04),
-    0 8px 24px -10px rgba(94, 59, 238, 0.08);
+  background-color: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.375rem;
+  box-shadow: var(--card-shadow);
   transition:
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    translate 180ms ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .dash-card-interactive:hover,
   .m3-card-interactive:hover {
-    translate: 0 -3px;
-    border-color: #d6c9ff;
-    box-shadow:
-      0 6px 18px rgba(20, 20, 22, 0.06),
-      0 18px 34px -14px rgba(94, 59, 238, 0.2);
+    translate: 0 -2px;
+    border-color: var(--border-strong);
+    box-shadow: var(--card-shadow-hover);
   }
 
   @keyframes tab-panel-in {
     from {
       opacity: 0;
-      translate: 0 12px;
-      scale: 0.992;
+      translate: 0 8px;
     }
     to {
       opacity: 1;
       translate: 0 0;
-      scale: 1;
     }
   }
 
-  /* Triggers smooth entrance every time a tab panel mounts/switches */
   [role="tabpanel"] {
-    animation: tab-panel-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  @keyframes progress-shimmer {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(220%);
-    }
-  }
-
-  .progress-shine {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .progress-shine::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    width: 45%;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.45) 50%,
-      transparent 100%
-    );
-    animation: progress-shimmer 2.4s ease-in-out infinite;
-    pointer-events: none;
+    animation: tab-panel-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @keyframes nav-pill-pop {
     from {
-      scale: 0.96;
+      scale: 0.97;
     }
     to {
       scale: 1;
@@ -327,23 +508,23 @@ h3 {
   }
 
   .nav-active-pill {
-    animation: nav-pill-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: nav-pill-pop 0.16s ease both;
   }
 }
 
 .deal-card {
   position: relative;
   transition:
-    translate 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    translate 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .deal-card:hover {
-    translate: 0 -4px;
-    border-color: #cfc0ff;
-    box-shadow: 0 18px 36px -14px rgba(94, 59, 238, 0.22);
+    translate: 0 -3px;
+    border-color: var(--border-strong);
+    box-shadow: var(--card-shadow-hover);
   }
 }
 
@@ -355,7 +536,7 @@ h3 {
 }
 
 .deal-card:has(a.card-link:focus-visible) {
-  outline: 3px solid #6d4aff;
+  outline: 2.5px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -364,8 +545,8 @@ h3 {
 }
 
 ::selection {
-  background-color: #ebe2ff;
-  color: #3a1ea8;
+  background-color: var(--accent-lime);
+  color: #0f1111;
 }
 
 dialog:modal {
@@ -375,11 +556,13 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(20, 16, 40, 0.45);
-  backdrop-filter: blur(3px);
+  background-color: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(4px);
 }
 
-/* Minimal responsive container-query data tables */
+/* =====================================================================
+   Responsive Container-Query Data Tables
+   ===================================================================== */
 .dash-table-wrap {
   overflow: auto;
   max-inline-size: 100%;
@@ -398,22 +581,37 @@ dialog::backdrop {
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
-  background-color: #faf8ff;
+  background-color: var(--surface-inset);
+}
+
+.dash-table thead th {
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .dash-table tbody th {
   position: sticky;
   inset-inline-start: 0;
-  background-color: #ffffff;
+  background-color: var(--surface);
 }
 
 .dash-table tbody tr {
-  transition: background-color 140ms ease;
+  transition: background-color 120ms ease;
+}
+
+.dash-table tbody tr td,
+.dash-table tbody tr th {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.dash-table tbody tr:last-child td,
+.dash-table tbody tr:last-child th {
+  border-bottom: 0;
 }
 
 .dash-table tbody tr:hover td,
 .dash-table tbody tr:hover th {
-  background-color: #f6f3ff;
+  background-color: var(--surface-hover);
 }
 
 @container (width < 600px) {
@@ -432,13 +630,18 @@ dialog::backdrop {
 
   .dash-table tbody tr {
     padding: 0.875rem 1rem;
-    border-bottom: 1px solid #f0edf7;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .dash-table tbody tr:last-child {
+    border-bottom: 0;
   }
 
   .dash-table tbody th {
     position: static;
     padding: 0 0 0.5rem 0;
     background: transparent;
+    border: 0;
   }
 
   .dash-table tbody td {
@@ -456,7 +659,7 @@ dialog::backdrop {
     flex-shrink: 0;
     font-size: 0.75rem;
     font-weight: 500;
-    color: #757882;
+    color: var(--ink-muted);
     text-align: left;
   }
 }
@@ -471,8 +674,8 @@ dialog::backdrop {
   @keyframes dash-dialog-in {
     from {
       opacity: 0;
-      translate: 0 12px;
-      scale: 0.975;
+      translate: 0 10px;
+      scale: 0.98;
     }
     to {
       opacity: 1;
@@ -482,14 +685,14 @@ dialog::backdrop {
   }
 
   .dash-dialog[open] {
-    animation: dash-dialog-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: dash-dialog-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @keyframes toast-float-in {
     from {
       opacity: 0;
-      translate: 22px 14px;
-      scale: 0.95;
+      translate: 18px 10px;
+      scale: 0.96;
     }
     to {
       opacity: 1;
@@ -508,7 +711,7 @@ dialog::backdrop {
   }
 
   .toast-float {
-    animation: toast-float-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: toast-float-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .toast-progress {
@@ -538,7 +741,7 @@ dialog::backdrop {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  border-block-end: 2.5px solid #5e3bee;
+  border-block-end: 2.5px solid var(--accent-lime);
   border-radius: 9999px;
 }
 
@@ -546,8 +749,8 @@ dialog::backdrop {
   @keyframes accrelith-hero-enter {
     from {
       opacity: 0;
-      translate: 0 22px;
-      scale: 0.98;
+      translate: 0 18px;
+      scale: 0.985;
     }
     to {
       opacity: 1;
@@ -557,7 +760,7 @@ dialog::backdrop {
   }
 
   .hero-animate {
-    animation: accrelith-hero-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: accrelith-hero-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     animation-delay: var(--hero-delay, 0ms);
   }
 
@@ -565,8 +768,8 @@ dialog::backdrop {
     @keyframes accrelith-scroll-reveal {
       from {
         opacity: 0;
-        translate: 0 32px;
-        scale: 0.97;
+        translate: 0 24px;
+        scale: 0.98;
       }
       to {
         opacity: 1;
@@ -578,9 +781,8 @@ dialog::backdrop {
     @keyframes accrelith-fan-left {
       from {
         opacity: 0;
-        translate: 36px 28px;
-        rotate: 0deg;
-        scale: 0.94;
+        translate: 24px 20px;
+        scale: 0.96;
       }
       to {
         opacity: 1;
@@ -592,9 +794,8 @@ dialog::backdrop {
     @keyframes accrelith-fan-right {
       from {
         opacity: 0;
-        translate: -36px 28px;
-        rotate: 0deg;
-        scale: 0.94;
+        translate: -24px 20px;
+        scale: 0.96;
       }
       to {
         opacity: 1;
@@ -606,26 +807,26 @@ dialog::backdrop {
     .scroll-reveal {
       animation: accrelith-scroll-reveal auto linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 30%;
+      animation-range: entry 0% cover 28%;
     }
 
     .scroll-reveal-left {
       animation: accrelith-fan-left auto linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 34%;
+      animation-range: entry 0% cover 32%;
     }
 
     .scroll-reveal-right {
       animation: accrelith-fan-right auto linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 34%;
+      animation-range: entry 0% cover 32%;
     }
   }
 
   .reveal-fallback-pending {
     opacity: 0;
-    translate: 0 28px;
-    scale: 0.97;
+    translate: 0 20px;
+    scale: 0.98;
   }
 
   .reveal-fallback-visible {
@@ -633,9 +834,9 @@ dialog::backdrop {
     translate: 0 0;
     scale: 1;
     transition:
-      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-      translate 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-      scale 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      scale 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -644,15 +845,15 @@ dialog::backdrop {
    ===================================================================== */
 .cms-accordion details {
   border-radius: 1rem;
-  border: 1px solid #e8e6f0;
-  background-color: #ffffff;
-  box-shadow: 0 1px 3px rgba(20, 20, 22, 0.04);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface);
+  box-shadow: var(--card-shadow);
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .cms-accordion details[open] {
-  border-color: #cfc0ff;
-  box-shadow: 0 10px 26px -14px rgba(94, 59, 238, 0.2);
+  border-color: var(--border-strong);
+  box-shadow: var(--card-shadow-hover);
 }
 
 .cms-accordion summary {
@@ -664,7 +865,7 @@ dialog::backdrop {
   cursor: pointer;
   font-weight: 600;
   font-size: 0.95rem;
-  color: #141416;
+  color: var(--ink-primary);
   user-select: none;
 }
 
@@ -677,7 +878,7 @@ dialog::backdrop {
   inline-size: 1.1rem;
   block-size: 1.1rem;
   flex-shrink: 0;
-  background-color: #5e3bee;
+  background-color: var(--accent-positive-text);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
   rotate: -90deg;
 }
@@ -695,7 +896,7 @@ dialog::backdrop {
     interpolate-size: allow-keywords;
     overflow: clip;
     contain: layout;
-    transition: block-size 0.28s ease-in-out, content-visibility 0.28s ease-in-out;
+    transition: block-size 0.24s ease-in-out, content-visibility 0.24s ease-in-out;
     transition-behavior: allow-discrete;
   }
 
@@ -708,19 +909,189 @@ dialog::backdrop {
   padding: 0 1.25rem 1.2rem 3.1rem;
   font-size: 0.925rem;
   line-height: 1.65;
-  color: #52555f;
+  color: var(--ink-secondary);
 }
 
 /* Non-intrusive form validation feedback only after user interaction */
 .cms-form :where(input, textarea, select):user-invalid {
-  border-color: #e11d48;
-  background-color: #fff5f7;
+  border-color: var(--accent-negative-text);
+  background-color: var(--accent-negative-bg);
 }
 
 /* Active navigation indicator (not color alone) */
 .site-nav-link[aria-current="page"] {
-  color: #4b29d6;
-  background-color: #f2ecff;
-  box-shadow: inset 0 -2px 0 #5e3bee;
+  background-color: var(--nav-active-bg);
+  color: var(--nav-active-ink);
+  font-weight: 600;
 }
 
+/* =====================================================================
+   Legacy Sub-Panel Theme Compatibility Bridge
+   Ensures untouched sub-panels (repayments, recovery, reports, investors,
+   CMS, marketplace, data-room, public pages) harmonize with the clean
+   neutral + lime Light Mode and obsidian Dark Mode automatically.
+   ===================================================================== */
+:where(
+  .text-\[\#5e3bee\],
+  .text-\[\#6d4aff\],
+  .text-\[\#4b29d6\],
+  .text-\[\#623cea\]
+) {
+  color: var(--accent-positive-text);
+}
+
+:where(
+  .bg-\[\#f2ecff\],
+  .bg-\[\#f5f1ff\],
+  .bg-\[\#faf8ff\],
+  .bg-\[\#f7f4ff\],
+  .bg-\[\#f8f6ff\]
+) {
+  background-color: var(--surface-inset);
+}
+
+:where(
+  .border-\[\#d8ccff\],
+  .border-\[\#cfc0ff\],
+  .border-\[\#e6e2f5\],
+  .border-\[\#ececf1\],
+  .border-\[\#e2e2ea\],
+  .border-\[\#e8e6f0\],
+  .border-\[\#e6edf0\],
+  .border-\[\#f2f2f6\],
+  .border-\[\#f0edf7\]
+) {
+  border-color: var(--border-subtle);
+}
+
+:where(.divide-\[\#f2f2f6\] > :not(:last-child)) {
+  border-color: var(--border-subtle);
+}
+
+/* Adapt hardcoded light backgrounds & dark text when in Dark Mode (system or forced) */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.bg-white, .bg-white\/90, .bg-white\/80, .bg-white\/92, .bg-\[\#fcfcfd\]) {
+  background-color: var(--surface);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.bg-\[\#faf9fd\], .bg-\[\#fafafa\], .bg-\[\#f7f7fa\], .bg-\[\#f4f3f8\], .bg-\[\#f2f2f6\], .bg-\[\#f5f5f8\], .bg-\[\#f7f5fc\], .bg-\[\#f8fafc\], .bg-\[\#f9fafb\], .bg-slate-50, .bg-gray-50, .bg-\[\#efeafd\], .bg-\[\#eaf0f2\]) {
+  background-color: var(--surface-inset);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.text-\[\#141416\], .text-\[\#111d28\], .text-\[\#1f2e3b\], .text-\[\#343740\], .text-\[\#1f1f1f\], .text-slate-900, .text-gray-900) {
+  color: var(--ink-primary);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.text-\[\#5c5f66\], .text-\[\#62727f\], .text-\[\#52555f\], .text-\[\#4b4e57\], .text-\[\#454851\], .text-\[\#3f424a\], .text-\[\#444746\], .text-slate-600, .text-gray-600) {
+  color: var(--ink-secondary);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.text-\[\#757882\], .text-\[\#6d6f78\], .text-\[\#8c9099\], .text-\[\#62646c\], .text-\[\#7d808c\], .text-\[\#5e606b\], .text-\[\#8c8f97\], .text-slate-500, .text-gray-500) {
+  color: var(--ink-muted);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.text-\[\#146c43\], .text-\[\#16794c\], .text-\[\#137333\]) {
+  color: var(--accent-positive-text);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.text-\[\#9a5700\], .text-\[\#b06000\]) {
+  color: var(--accent-amber-text);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.text-\[\#b91c1c\], .text-\[\#c5221f\]) {
+  color: var(--accent-negative-text);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.bg-\[\#edf9f2\], .bg-\[\#e8f6ee\], .bg-\[\#e6f4ea\]) {
+  background-color: var(--accent-positive-bg);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.bg-\[\#fffbeb\], .bg-\[\#fef7e0\]) {
+  background-color: var(--accent-amber-bg);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.bg-\[\#fef2f2\], .bg-\[\#fce8e6\]) {
+  background-color: var(--accent-negative-bg);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.border-gray-200, .border-slate-200, .border-zinc-200, .border-\[\#f0f0f4\], .border-\[\#efedf7\], .border-\[\#efeff4\], .border-\[\#efeff3\], .border-\[\#e6e6eb\], .border-\[\#e6e0f8\], .border-\[\#d6d6e2\], .border-\[\#e2ddf5\], .border-\[\#d8cbf9\], .border-\[\#dadce0\], .border-\[\#ece7fa\], .border-\[\#d6c9ff\]) {
+  border-color: var(--border-subtle);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(.hover\:bg-\[\#f8f6ff\]:hover, .hover\:bg-\[\#f6f3ff\]:hover, .hover\:bg-\[\#f5f1ff\]:hover, .hover\:bg-\[\#f7f4ff\]:hover, .hover\:bg-\[\#f4f3f8\]:hover, .hover\:bg-\[\#f7f5fc\]:hover) {
+  background-color: var(--surface-hover);
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  background-color: var(--surface-inset);
+  color: var(--ink-primary);
+  border-color: var(--border-subtle);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.bg-white, .bg-white\/90, .bg-white\/80, .bg-white\/92, .bg-\[\#fcfcfd\]) {
+    background-color: var(--surface);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.bg-\[\#faf9fd\], .bg-\[\#fafafa\], .bg-\[\#f7f7fa\], .bg-\[\#f4f3f8\], .bg-\[\#f2f2f6\], .bg-\[\#f5f5f8\], .bg-\[\#f7f5fc\], .bg-\[\#f8fafc\], .bg-\[\#f9fafb\], .bg-slate-50, .bg-gray-50, .bg-\[\#efeafd\], .bg-\[\#eaf0f2\]) {
+    background-color: var(--surface-inset);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.text-\[\#141416\], .text-\[\#111d28\], .text-\[\#1f2e3b\], .text-\[\#343740\], .text-\[\#1f1f1f\], .text-slate-900, .text-gray-900) {
+    color: var(--ink-primary);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.text-\[\#5c5f66\], .text-\[\#62727f\], .text-\[\#52555f\], .text-\[\#4b4e57\], .text-\[\#454851\], .text-\[\#3f424a\], .text-\[\#444746\], .text-slate-600, .text-gray-600) {
+    color: var(--ink-secondary);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.text-\[\#757882\], .text-\[\#6d6f78\], .text-\[\#8c9099\], .text-\[\#62646c\], .text-\[\#7d808c\], .text-\[\#5e606b\], .text-\[\#8c8f97\], .text-slate-500, .text-gray-500) {
+    color: var(--ink-muted);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.text-\[\#146c43\], .text-\[\#16794c\], .text-\[\#137333\]) {
+    color: var(--accent-positive-text);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.text-\[\#9a5700\], .text-\[\#b06000\]) {
+    color: var(--accent-amber-text);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.text-\[\#b91c1c\], .text-\[\#c5221f\]) {
+    color: var(--accent-negative-text);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.bg-\[\#edf9f2\], .bg-\[\#e8f6ee\], .bg-\[\#e6f4ea\]) {
+    background-color: var(--accent-positive-bg);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.bg-\[\#fffbeb\], .bg-\[\#fef7e0\]) {
+    background-color: var(--accent-amber-bg);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.bg-\[\#fef2f2\], .bg-\[\#fce8e6\]) {
+    background-color: var(--accent-negative-bg);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.border-gray-200, .border-slate-200, .border-zinc-200, .border-\[\#f0f0f4\], .border-\[\#efedf7\], .border-\[\#efeff4\], .border-\[\#efeff3\], .border-\[\#e6e6eb\], .border-\[\#e6e0f8\], .border-\[\#d6d6e2\], .border-\[\#e2ddf5\], .border-\[\#d8cbf9\], .border-\[\#dadce0\], .border-\[\#ece7fa\], .border-\[\#d6c9ff\]) {
+    border-color: var(--border-subtle);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(.hover\:bg-\[\#f8f6ff\]:hover, .hover\:bg-\[\#f6f3ff\]:hover, .hover\:bg-\[\#f5f1ff\]:hover, .hover\:bg-\[\#f7f4ff\]:hover, .hover\:bg-\[\#f4f3f8\]:hover, .hover\:bg-\[\#f7f5fc\]:hover) {
+    background-color: var(--surface-hover);
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+    background-color: var(--surface-inset);
+    color: var(--ink-primary);
+    border-color: var(--border-subtle);
+  }
+}
+
+/* Remove legacy purple radial backgrounds on landing/auth/marketplace/data-room */
+.bg-\[radial-gradient\(ellipse_at_top\,_\#e7dcff_0\%\,_\#f5f1ff_45\%\,_\#faf9fd_100\%\)\],
+.bg-\[radial-gradient\(ellipse_at_top\,_\#e7dcff_0\%\,_\#f5f1ff_45\%\,_\#faf9fd_90\%\)\],
+.bg-\[radial-gradient\(ellipse_at_top\,_\#e7dcff_0\%\,_\#f5f1ff_48\%\,_\#ffffff_92\%\)\],
+.bg-\[radial-gradient\(ellipse_at_top\,_\#e7dcff_0\%\,_\#f5f1ff_35\%\,_\#faf9fd_85\%\)\],
+.bg-\[radial-gradient\(ellipse_at_top_left\,_\#e7dcff_0\%\,_\#f5f1ff_35\%\,_\#faf9fd_75\%\,_\#fff7ed_100\%\)\],
+.bg-\[radial-gradient\(circle_at_center\,_\#ebe2ff_0\%\,_\#f5f1ff_60\%\,_\#f9f7ff_100\%\)\] {
+  background-image: none;
+  background-color: var(--bg-canvas);
+}
+
+/* Harmonize active purple filter tabs across public pages */
+.bg-\[\#5e3bee\].text-white,
+.bg-\[\#623cea\].text-white,
+.bg-\[\#6d4aff\].text-white {
+  background-color: var(--nav-active-bg);
+  color: var(--nav-active-ink);
+}
+
+/* Neutralize purple/blue inline button & link accents in light mode */
+.bg-\[\#141416\].text-white {
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+
+@media (forced-colors: active) {
+  .dash-card,
+  .m3-card,
+  .btn-m3-primary,
+  .btn-m3-outlined,
+  .btn-lime {
+    border: 1px solid CanvasText;
+  }
+}

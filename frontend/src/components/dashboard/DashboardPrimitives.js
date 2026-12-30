@@ -1,36 +1,41 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, X } from "lucide-react";
+import { DotSparkline } from "@/components/dashboard/DashboardCharts";
 
 const TONE_STYLES = {
   neutral: {
-    wrap: "border-[#e6e6eb] bg-[#f7f7fa] text-[#5c5f66]",
-    dot: "bg-[#8c9099]",
+    wrap: "border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--ink-secondary)]",
+    dot: "bg-[var(--ink-muted)]",
   },
   teal: {
-    wrap: "border-[#d8ccff] bg-[#f2ecff] text-[#4b29d6]",
-    dot: "bg-[#6d4aff]",
+    wrap: "border-transparent bg-[var(--accent-positive-bg)] text-[var(--accent-positive-text)]",
+    dot: "bg-[var(--accent-lime)]",
   },
   bronze: {
-    wrap: "border-[#f3dfa9] bg-[#fffbeb] text-[#9a5700]",
+    wrap: "border-transparent bg-[var(--accent-amber-bg)] text-[var(--accent-amber-text)]",
     dot: "bg-[#f59e0b]",
   },
   green: {
-    wrap: "border-[#c4e5d3] bg-[#edf9f2] text-[#146c43]",
-    dot: "bg-[#10b981]",
+    wrap: "border-transparent bg-[var(--accent-positive-bg)] text-[var(--accent-positive-text)]",
+    dot: "bg-[var(--accent-lime)]",
   },
   amber: {
-    wrap: "border-[#f3dfa9] bg-[#fffbeb] text-[#9a5700]",
+    wrap: "border-transparent bg-[var(--accent-amber-bg)] text-[var(--accent-amber-text)]",
     dot: "bg-[#f59e0b]",
   },
   red: {
-    wrap: "border-[#f5c6c3] bg-[#fef2f2] text-[#b91c1c]",
-    dot: "bg-[#e11d48]",
+    wrap: "border-transparent bg-[var(--accent-negative-bg)] text-[var(--accent-negative-text)]",
+    dot: "bg-[#f87171]",
   },
   violet: {
-    wrap: "border-[#d8ccff] bg-[#f2ecff] text-[#4b29d6]",
-    dot: "bg-[#6d4aff]",
+    wrap: "border-transparent bg-[var(--accent-blue-bg)] text-[var(--accent-blue-text)]",
+    dot: "bg-[#60a5fa]",
+  },
+  blue: {
+    wrap: "border-transparent bg-[var(--accent-blue-bg)] text-[var(--accent-blue-text)]",
+    dot: "bg-[#60a5fa]",
   },
 };
 
@@ -38,7 +43,7 @@ export function StatusPill({ tone = "neutral", children, className = "" }) {
   const style = TONE_STYLES[tone] || TONE_STYLES.neutral;
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${style.wrap} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${style.wrap} ${className}`}
     >
       <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
       {children}
@@ -46,49 +51,89 @@ export function StatusPill({ tone = "neutral", children, className = "" }) {
   );
 }
 
-const KPI_ACCENTS = [
-  "bg-[linear-gradient(90deg,_#5e3bee_0%,_#8b6dff_100%)]",
-  "bg-[linear-gradient(90deg,_#059669_0%,_#10b981_100%)]",
-  "bg-[linear-gradient(90deg,_#0284c7_0%,_#38bdf8_100%)]",
-  "bg-[linear-gradient(90deg,_#f59e0b_0%,_#fbbf24_100%)]",
-];
-
+/**
+ * Clean Finvera + Aurex inspired separated KPI cards:
+ * Crisp icon bubble, label, bold tabular value, delta/trend pill, optional dot sparkline.
+ */
 export function KpiStrip({ items, ariaLabel = "Key metrics" }) {
   return (
     <section
       aria-label={ariaLabel}
-      className="m3-card grid grid-cols-1 overflow-hidden min-[360px]:grid-cols-2 lg:grid-cols-4"
+      className="grid grid-cols-1 gap-3.5 min-[420px]:grid-cols-2 lg:grid-cols-4 sm:gap-4"
     >
-      {items.map((item, idx) => {
-        const isTopRow = idx < 2;
-        const isLeftCol = idx % 2 === 0;
-        const borderClasses = [
-          idx < items.length - 1 ? "border-b border-[#e6edf0] min-[360px]:border-b-0" : "",
-          isTopRow ? "min-[360px]:border-b min-[360px]:border-[#e6edf0] lg:border-b-0" : "",
-          isLeftCol ? "min-[360px]:border-r min-[360px]:border-[#e6edf0]" : "",
-          idx === 1 ? "lg:border-r lg:border-[#e6edf0]" : "",
-        ]
-          .filter(Boolean)
-          .join(" ");
+      {items.map((item) => {
+        const Icon = item.icon;
+        const isNegative = item.trend === "down";
+        const hasTrend = item.trend === "up" || item.trend === "down";
 
         return (
-          <div key={item.label} className={`relative min-w-0 px-4 py-4 sm:px-6 sm:py-5 ${borderClasses}`}>
-            <span
-              aria-hidden="true"
-              className={`absolute inset-x-0 top-0 h-[3px] ${KPI_ACCENTS[idx % KPI_ACCENTS.length]}`}
-            />
-            <p className="truncate text-xs font-medium text-[#62727f]">{item.label}</p>
-            <p
-              className={`mt-1.5 text-xl font-semibold tracking-tight tabular-nums sm:mt-2 sm:text-[26px] ${
-                item.valueClassName || "text-[#111d28]"
-              }`}
-            >
-              {item.value}
-            </p>
-            {item.subtext && (
-              <p className="mt-1 text-xs leading-snug text-[#62727f]">{item.subtext}</p>
-            )}
-          </div>
+          <article
+            key={item.label}
+            className="dash-card dash-card-interactive flex min-w-0 flex-col justify-between p-4 sm:p-5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                {Icon && (
+                  <span
+                    aria-hidden="true"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] text-[var(--ink-secondary)]"
+                  >
+                    <Icon className="h-4 w-4" strokeWidth={1.8} />
+                  </span>
+                )}
+                <p className="truncate text-xs font-medium text-[var(--ink-secondary)]">
+                  {item.label}
+                </p>
+              </div>
+              {item.badge && (
+                <span className="shrink-0 rounded-full bg-[var(--accent-positive-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-positive-text)]">
+                  {item.badge}
+                </span>
+              )}
+            </div>
+
+            <div className="mt-3.5 flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <p
+                  className={`truncate text-2xl font-bold tracking-tight tabular-nums sm:text-[26px] ${
+                    item.valueClassName || "text-[var(--ink-primary)]"
+                  }`}
+                >
+                  {item.value}
+                </p>
+
+                {item.subtext && (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-muted)]">
+                    {hasTrend && (
+                      <span
+                        aria-hidden="true"
+                        className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                          isNegative
+                            ? "bg-[var(--accent-negative-bg)] text-[var(--accent-negative-text)]"
+                            : "bg-[var(--accent-positive-bg)] text-[var(--accent-positive-text)]"
+                        }`}
+                      >
+                        {isNegative ? (
+                          <ArrowDownRight className="h-3 w-3" strokeWidth={2.4} />
+                        ) : (
+                          <ArrowUpRight className="h-3 w-3" strokeWidth={2.4} />
+                        )}
+                      </span>
+                    )}
+                    <span className="truncate">{item.subtext}</span>
+                  </p>
+                )}
+              </div>
+
+              {Array.isArray(item.sparkline) && item.sparkline.length > 0 && (
+                <DotSparkline
+                  values={item.sparkline}
+                  color={item.sparklineColor || "var(--accent-dot)"}
+                  className="hidden shrink-0 xl:flex"
+                />
+              )}
+            </div>
+          </article>
         );
       })}
     </section>
@@ -126,7 +171,7 @@ export function DashboardTabs({ tabs, activeId, onChange, ariaLabel, idPrefix = 
   }
 
   return (
-    <div className="border-b border-[#ececf1]">
+    <div className="border-b border-[var(--border-subtle)]">
       <div
         role="tablist"
         aria-label={ariaLabel}
@@ -152,17 +197,17 @@ export function DashboardTabs({ tabs, activeId, onChange, ariaLabel, idPrefix = 
               onKeyDown={(e) => handleKeyDown(e, index)}
               className={`dash-tab inline-flex items-center gap-2 whitespace-nowrap pb-3 pt-1 text-sm font-medium transition-colors ${
                 isSelected
-                  ? "text-[#141416]"
-                  : "text-[#757882] hover:text-[#141416]"
+                  ? "font-semibold text-[var(--ink-primary)]"
+                  : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
               }`}
             >
               <span>{tab.label}</span>
               {typeof tab.count === "number" && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${
+                  className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                     isSelected
-                      ? "bg-[#f2ecff] text-[#4b29d6]"
-                      : "bg-[#f2f2f6] text-[#757882]"
+                      ? "bg-[var(--nav-active-bg)] text-[var(--nav-active-ink)]"
+                      : "bg-[var(--surface-inset)] text-[var(--ink-muted)]"
                   }`}
                 >
                   {tab.count}
@@ -178,15 +223,15 @@ export function DashboardTabs({ tabs, activeId, onChange, ariaLabel, idPrefix = 
 
 export function EmptyState({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#e2e2ea] bg-white px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-6 py-12 text-center">
       {Icon && (
-        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#f4f3f8] text-[#757882]">
-          <Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--surface-inset)] text-[var(--ink-muted)]">
+          <Icon className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
         </div>
       )}
-      <p className="text-sm font-medium text-[#141416]">{title}</p>
+      <p className="text-sm font-semibold text-[var(--ink-primary)]">{title}</p>
       {description && (
-        <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#757882]">
+        <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--ink-muted)]">
           {description}
         </p>
       )}
@@ -228,7 +273,6 @@ export function ModalDialog({
 
     dialog.addEventListener("close", handleClose);
 
-    // Light-dismiss fallback for browsers without native dialog closedby="any"
     let cleanupPointer = null;
     if (
       typeof HTMLDialogElement !== "undefined" &&
@@ -272,22 +316,22 @@ export function ModalDialog({
       ref={dialogRef}
       closedby="any"
       aria-labelledby={titleId}
-      className={`dash-dialog m-auto max-h-[88dvh] w-[calc(100%-1.5rem)] ${maxWidthClass} overflow-hidden rounded-2xl border border-[#ececf1] bg-white p-0 text-[#141416] shadow-[0_24px_60px_rgba(20,20,22,0.16)]`}
+      className={`dash-dialog m-auto max-h-[88dvh] w-[calc(100%-1.5rem)] ${maxWidthClass} overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-0 text-[var(--ink-primary)] shadow-2xl`}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-[#ececf1] px-6 py-4">
+      <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-6 py-4">
         <div className="min-w-0">
-          <h1 id={titleId} className="text-base font-semibold text-[#141416]">
+          <h1 id={titleId} className="text-base font-bold text-[var(--ink-primary)]">
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-0.5 text-xs text-[#757882]">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-[var(--ink-muted)]">{subtitle}</p>
           )}
         </div>
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Close dialog"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#757882] transition hover:bg-[#f4f3f8] hover:text-[#141416]"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] transition hover:bg-[var(--surface-inset)] hover:text-[var(--ink-primary)]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

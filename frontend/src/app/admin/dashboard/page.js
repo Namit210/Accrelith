@@ -22,6 +22,7 @@ import {
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PortalShell from "@/components/layout/PortalShell";
 import { KpiStrip, StatusPill } from "@/components/dashboard/DashboardPrimitives";
+import { BarChartCard, DonutAllocationCard } from "@/components/dashboard/DashboardCharts";
 import AdminDealVerificationPanel from "@/components/AdminDealVerificationPanel";
 import AdminLoanServicingPanel from "@/components/AdminLoanServicingPanel";
 import AdminRepaymentManagementPanel from "@/components/repayments/AdminRepaymentManagementPanel";
@@ -385,24 +386,41 @@ export default function AdminDashboard() {
       label: "Razorpay Volume",
       value: formatCurrency(txSummary.capturedVolumeUsd ?? 0),
       subtext: `${txSummary.capturedCount ?? 0} verified txns`,
-      valueClassName: "text-[#4b29d6]",
+      trend: (txSummary.capturedVolumeUsd ?? 0) > 0 ? "up" : undefined,
+      icon: Receipt,
+      sparkline: [2, 3, 4, 3, 5, 6, 6, 7],
+      sparklineColor: "var(--accent-dot)",
     },
     {
       label: "Pending Review",
       value: String(statusMap.pending_review ?? 0),
-      valueClassName: (statusMap.pending_review ?? 0) > 0 ? "text-[#9a5700]" : "text-[#141416]",
+      valueClassName:
+        (statusMap.pending_review ?? 0) > 0
+          ? "text-[var(--accent-amber-text)]"
+          : "text-[var(--ink-primary)]",
       subtext: "Awaiting verification",
+      icon: ShieldCheck,
+      sparkline: [3, 4, 3, 2, 3, 2, 3, 2],
+      sparklineColor: "#f09436",
     },
     {
       label: "Open Deals",
       value: String(statusMap.open ?? 0),
-      valueClassName: "text-[#146c43]",
+      valueClassName: "text-[var(--accent-positive-text)]",
       subtext: `of ${overview?.summary?.totalDeals ?? 0} total · ${overview?.summary?.activeTokenSeriesCount ?? 0} series`,
+      trend: (statusMap.open ?? 0) > 0 ? "up" : undefined,
+      icon: Briefcase,
+      sparkline: [1, 2, 3, 3, 4, 5, 5, 6],
+      sparklineColor: "var(--chart-line)",
     },
     {
       label: "Registered Users",
       value: String(overview?.summary?.registeredUsers ?? 0),
       subtext: `${overview?.summary?.publishedDocuments ?? 0} published docs`,
+      trend: (overview?.summary?.registeredUsers ?? 0) > 0 ? "up" : undefined,
+      icon: Users,
+      sparkline: [2, 3, 4, 4, 5, 5, 6, 7],
+      sparklineColor: "#5b8def",
     },
   ];
 
@@ -442,7 +460,63 @@ export default function AdminDashboard() {
             <section role="tabpanel" aria-labelledby="portal-tab-overview" className="space-y-5">
               <KpiStrip items={overviewKpis} ariaLabel="Platform metrics" />
 
-              <div className="m3-card p-6">
+              {/* Platform Pipeline Charts (Finvera + Portify inspired) */}
+              {!loadingData && deals.length > 0 && (() => {
+                const statusOrder = [
+                  { key: "open", label: "Open", color: "#9ae64c" },
+                  { key: "funded", label: "Funded", color: "#5b8def" },
+                  { key: "pending_review", label: "Pending", color: "#f09436" },
+                  { key: "draft", label: "Draft", color: "#94a3b8" },
+                  { key: "declined", label: "Declined", color: "#f87171" },
+                ];
+                const barData = statusOrder
+                  .map((s) => ({
+                    label: s.label,
+                    value: Number(statusMap[s.key] ?? 0),
+                    formattedValue: `${statusMap[s.key] ?? 0} deals`,
+                  }))
+                  .filter((d) => d.value > 0);
+                const totalDealsCount = Math.max(1, deals.length);
+                const donutSegments = statusOrder
+                  .map((s) => {
+                    const count = Number(statusMap[s.key] ?? 0);
+                    return {
+                      label: s.label,
+                      value: count,
+                      pct: Math.round((count / totalDealsCount) * 100),
+                      color: s.color,
+                    };
+                  })
+                  .filter((s) => s.value > 0);
+
+                return (
+                  <div className="grid gap-5 xl:grid-cols-12">
+                    <div className="xl:col-span-8">
+                      <BarChartCard
+                        title="Deal pipeline distribution"
+                        headlineValue={`${deals.length} total deals`}
+                        subtitle="Live status breakdown across platform"
+                        data={barData}
+                        valueFormatter={(v) => `${Math.round(v)}`}
+                      />
+                    </div>
+                    <div className="xl:col-span-4">
+                      <DonutAllocationCard
+                        title="Status mix"
+                        centerValue={String(deals.length)}
+                        centerLabel="Total deals"
+                        segments={donutSegments}
+                        miniStats={[
+                          { label: "Open", value: String(statusMap.open ?? 0) },
+                          { label: "Pending", value: String(statusMap.pending_review ?? 0) },
+                        ]}
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <div className="dash-card p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-base font-semibold text-[#141416]">Approval Queue</h2>
