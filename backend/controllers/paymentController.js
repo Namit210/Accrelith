@@ -8,10 +8,20 @@ import TokenSeries from "../models/TokenSeries.js";
 import User from "../models/User.js";
 import { serializePublicTokenSeries } from "./tokenSeriesController.js";
 import {
+  getBlockchainConfig,
+  isWalletVerified,
+  mintSeriesTokens,
+} from "../services/blockchainService.js";
+import {
+  ensureInvestorWhitelistedOnChain,
+  provisionEmbeddedWalletForUser,
+} from "../services/embeddedWalletService.js";
+import {
   computeSimulatedUnits,
   escapeRegex,
   formatZodErrors,
   isValidObjectId,
+  isWholeTokenAmount,
 } from "../utils/validation.js";
 import {
   adminPayoutSchema,
@@ -212,6 +222,91 @@ async function settleCapturedTransaction(txId, { paymentId, signature, method, a
         $set: { investment: investment._id },
       });
       tx.investment = investment._id;
+
+      // Best-effort automatic ERC-3643 on-chain provisioning, allowlisting & minting for every investor
+      if (activeSeries?.contractAddress && simulatedUnits > 0 && getBlockchainConfig().canWrite) {
+        try {
+          let investorUser = await User.findById(tx.user)
+            .select("walletAddress walletType walletVerified kycOnChainStatus")
+            .lean();
+
+          // Auto-create an embedded wallet if this non-crypto investor doesn't have one yet
+          if (investorUser && !investorUser.walletAddress) {
+            const provisioned = await provisionEmbeddedWalletForUser(tx.user);
+            if (provisioned) {
+              investorUser = {
+                ...investorUser,
+                walletAddress: provisioned.walletAddress,
+                walletType: provisioned.walletType,
+                walletVerified: true,
+              };
+            }
+          }
+
+          if (investorUser?.walletAddress && investorUser.walletVerified) {
+            if (investorUser.kycOnChainStatus === "frozen") {
+              await Investment.findByIdAndUpdate(investment._id, {
+                $set: { mintStatus: "pending", recipientWallet: investorUser.walletAddress },
+              });
+            } else {
+              let onChainOk = await isWalletVerified(investorUser.walletAddress);
+              const allowAutoWhitelist =
+                investorUser.kycOnChainStatus === "verified" ||
+                (investorUser.walletType === "embedded" &&
+                  String(process.env.BLOCKCHAIN_AUTO_WHITELIST_EMBEDDED || "true").toLowerCase() !== "false");
+
+              if (!onChainOk && allowAutoWhitelist) {
+                const wlRes = await ensureInvestorWhitelistedOnChain(tx.user);
+                onChainOk = Boolean(wlRes?.whitelisted);
+              }
+
+              if (onChainOk) {
+                const mintRes = await mintSeriesTokens(
+                  activeSeries.contractAddress,
+                  investorUser.walletAddress,
+                  simulatedUnits
+                );
+                await Promise.all([
+                  Investment.findByIdAndUpdate(investment._id, {
+                    $set: {
+                      mintStatus: "minted",
+                      mintTxHash: mintRes.txHash,
+                      mintedTokenUnits: mintRes.unitsMinted,
+                      recipientWallet: mintRes.recipientWallet,
+                      chainNetwork: mintRes.network,
+                      chainId: mintRes.chainId,
+                    },
+                  }),
+                  TokenSeries.findByIdAndUpdate(activeSeries._id, {
+                    $inc: { totalMintedUnits: mintRes.unitsMinted },
+                  }),
+                ]);
+                investment.mintStatus = "minted";
+                investment.mintTxHash = mintRes.txHash;
+                await logPaymentAudit({
+                  eventType: "BLOCKCHAIN_TOKENS_MINTED",
+                  transaction: tx,
+                  actor,
+                  summary: `Auto-minted ${mintRes.unitsMinted} ${activeSeries.symbol} to ${investorUser.walletAddress.slice(0, 6)}...${investorUser.walletAddress.slice(-4)} (${investorUser.walletType || "wallet"})`,
+                });
+              } else {
+                await Investment.findByIdAndUpdate(investment._id, {
+                  $set: { mintStatus: "pending", recipientWallet: investorUser.walletAddress },
+                });
+              }
+            }
+          } else {
+            await Investment.findByIdAndUpdate(investment._id, {
+              $set: { mintStatus: "skipped_no_wallet" },
+            });
+          }
+        } catch (mintErr) {
+          console.error("Auto-mint skipped:", mintErr.message);
+          await Investment.findByIdAndUpdate(investment._id, {
+            $set: { mintStatus: "failed" },
+          });
+        }
+      }
     }
 
     await logPaymentAudit({
@@ -348,6 +443,32 @@ export const createRazorpayOrder = async (req, res, next) => {
           success: false,
           code: "DEAL_NOT_OPEN",
           message: "Only open deals can accept investments",
+        });
+      }
+
+      const activeSeries = await TokenSeries.findOne({
+        deal: deal._id,
+        dealVersion: Number(deal.version || 1),
+        status: "active",
+      }).lean();
+
+      if (!activeSeries) {
+        return res.status(409).json({
+          success: false,
+          code: "TOKEN_SERIES_REQUIRED",
+          message:
+            "This deal does not have an active Token Series yet. Investing is unavailable until an administrator creates and confirms one.",
+        });
+      }
+
+      if (!isWholeTokenAmount(amount, activeSeries.unitDenomination)) {
+        const denom = Number(activeSeries.unitDenomination);
+        const suggestedUnits = Math.max(1, Math.round(amount / denom));
+        const suggestedAmount = Number((suggestedUnits * denom).toFixed(2));
+        return res.status(400).json({
+          success: false,
+          code: "WHOLE_TOKENS_REQUIRED",
+          message: `Only whole ${activeSeries.symbol} tokens can be purchased. Enter a multiple of $${denom.toLocaleString()} (e.g. $${suggestedAmount.toLocaleString()} for ${suggestedUnits} token${suggestedUnits === 1 ? "" : "s"}).`,
         });
       }
 

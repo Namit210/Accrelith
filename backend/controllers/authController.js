@@ -35,6 +35,7 @@ export const getCookieOptions = (req) => {
 import {
   resolveUserPermissions,
 } from "../middleware/authMiddleware.js";
+import { provisionEmbeddedWalletForUser } from "../services/embeddedWalletService.js";
 
 const sanitizeUser = (user) => ({
   id: user._id,
@@ -44,6 +45,10 @@ const sanitizeUser = (user) => ({
   isEmailVerified: Boolean(user.isEmailVerified),
   customerType: user.customerType || "individual",
   onboardingCompleted: Boolean(user.onboardingCompleted),
+  walletAddress: user.walletAddress || null,
+  walletType: user.walletType || "none",
+  walletVerified: Boolean(user.walletVerified),
+  kycOnChainStatus: user.kycOnChainStatus || "not_registered",
   ...(user.role === "admin"
     ? {
         adminAccessLevel: user.adminAccessLevel || "super_admin",
@@ -153,6 +158,21 @@ export const register = async (req, res, next) => {
 
     const user = await User.create(userPayload);
 
+    // Auto-provision an embedded EVM wallet for every new investor (non-blocking)
+    if (user.role === "investor") {
+      try {
+        const provisioned = await provisionEmbeddedWalletForUser(user._id);
+        if (provisioned) {
+          user.walletAddress = provisioned.walletAddress;
+          user.walletType = provisioned.walletType;
+          user.walletVerified = provisioned.walletVerified;
+          user.kycOnChainStatus = provisioned.kycOnChainStatus;
+        }
+      } catch (walletErr) {
+        console.warn("[embeddedWallet] Signup provisioning skipped:", walletErr.message);
+      }
+    }
+
     const token = createToken(user._id);
 
     res.cookie("token", token, getCookieOptions(req));
@@ -209,6 +229,21 @@ export const login = async (req, res, next) => {
         code: "INVALID_CREDENTIALS",
         message: "Invalid email or password",
       });
+    }
+
+    // Ensure existing investors automatically receive an embedded wallet on login
+    if (user.role === "investor" && !user.walletAddress) {
+      try {
+        const provisioned = await provisionEmbeddedWalletForUser(user._id);
+        if (provisioned) {
+          user.walletAddress = provisioned.walletAddress;
+          user.walletType = provisioned.walletType;
+          user.walletVerified = provisioned.walletVerified;
+          user.kycOnChainStatus = provisioned.kycOnChainStatus;
+        }
+      } catch (walletErr) {
+        console.warn("[embeddedWallet] Login provisioning skipped:", walletErr.message);
+      }
     }
 
     const token = createToken(user._id);

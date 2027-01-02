@@ -19,6 +19,7 @@ import {
   formatZodErrors,
   investSchema,
   isValidObjectId,
+  isWholeTokenAmount,
   updateDocumentSchema,
 } from "../utils/validation.js";
 
@@ -340,6 +341,32 @@ export const createSimulatedInvestment = async (req, res, next) => {
       });
     }
 
+    const activeSeries = await TokenSeries.findOne({
+      deal: dealId,
+      dealVersion: Number(existingDeal.version || 1),
+      status: "active",
+    }).lean();
+
+    if (!activeSeries) {
+      return res.status(409).json({
+        success: false,
+        code: "TOKEN_SERIES_REQUIRED",
+        message:
+          "This deal does not have an active Token Series yet. Investing is unavailable until an administrator creates and confirms one.",
+      });
+    }
+
+    if (!isWholeTokenAmount(amount, activeSeries.unitDenomination)) {
+      const denom = Number(activeSeries.unitDenomination);
+      const suggestedUnits = Math.max(1, Math.round(amount / denom));
+      const suggestedAmount = Number((suggestedUnits * denom).toFixed(2));
+      return res.status(400).json({
+        success: false,
+        code: "WHOLE_TOKENS_REQUIRED",
+        message: `Only whole ${activeSeries.symbol} tokens can be purchased. Enter a multiple of $${denom.toLocaleString()} (e.g. $${suggestedAmount.toLocaleString()} for ${suggestedUnits} token${suggestedUnits === 1 ? "" : "s"}).`,
+      });
+    }
+
     // Atomic conditional update to prevent race-condition overfunding
     let updatedDeal = await Deal.findOneAndUpdate(
       {
@@ -373,15 +400,7 @@ export const createSimulatedInvestment = async (req, res, next) => {
       });
     }
 
-    const activeSeries = await TokenSeries.findOne({
-      deal: dealId,
-      dealVersion: Number(existingDeal.version || 1),
-      status: "active",
-    }).lean();
-
-    const simulatedUnits = activeSeries
-      ? computeSimulatedUnits(amount, activeSeries.unitDenomination)
-      : null;
+    const simulatedUnits = computeSimulatedUnits(amount, activeSeries.unitDenomination);
 
     const investment = await Investment.create({
       investor: req.user._id,
@@ -941,6 +960,30 @@ export const updateAdminDealStatus = async (req, res, next) => {
 
     const updatePayload = { status: parsed.data.status };
     if (parsed.data.status === "open") {
+      const existingDeal = await Deal.findById(id).select("version status dealCode").lean();
+      if (!existingDeal) {
+        return res.status(404).json({
+          success: false,
+          code: "DEAL_NOT_FOUND",
+          message: "Deal not found",
+        });
+      }
+
+      const activeSeries = await TokenSeries.findOne({
+        deal: id,
+        dealVersion: Number(existingDeal.version || 1),
+        status: "active",
+      }).lean();
+
+      if (!activeSeries) {
+        return res.status(409).json({
+          success: false,
+          code: "TOKEN_SERIES_REQUIRED",
+          message:
+            "Create and confirm an active Token Series before publishing this deal to the Marketplace.",
+        });
+      }
+
       updatePayload.approvedAt = new Date();
       updatePayload.approvedBy = req.user._id;
     }

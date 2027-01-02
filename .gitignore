@@ -26,6 +26,14 @@ npm-debug.log*
 .DS_Store
 coverage/
 
+# Hardhat local blockchain build output & local deployments
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+contracts/deployments/localhost.json
+contracts/deployments/hardhat.json
+contracts/ignition/deployments/chain-31337/
+
 logo.png
 logos/
 designs/

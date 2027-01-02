@@ -19,6 +19,7 @@ function getStatusTone(status) {
 function getTypeTone(type) {
   if (type === "investment") return "blue";
   if (type === "repayment") return "green";
+  if (type === "disbursement") return "teal";
   if (type === "payout") return "bronze";
   return "amber";
 }

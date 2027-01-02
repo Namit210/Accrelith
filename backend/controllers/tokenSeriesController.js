@@ -3,6 +3,11 @@ import AuditEvent from "../models/AuditEvent.js";
 import Deal from "../models/Deal.js";
 import TokenSeries from "../models/TokenSeries.js";
 import {
+  getBlockchainConfig,
+  pauseSeriesContract,
+  unpauseSeriesContract,
+} from "../services/blockchainService.js";
+import {
   createTokenSeriesSchema,
   formatZodErrors,
   isDealEligibleForTokenSeries,
@@ -35,10 +40,21 @@ export function serializePublicTokenSeries(series) {
     status: series.status,
     isSimulation: true,
     isLiveOffer: false,
-    simulationLabel: "Simulation Only — Not a Live Offer",
+    simulationLabel: series.contractAddress
+      ? `On-Chain ERC-3643 (${series.chainNetwork || "EVM"})`
+      : "Simulation Only — Not a Live Offer",
     simulationDisclaimer:
       series.simulationDisclaimer ||
       "Simulation only — illustrative demo token series, not a live securities offer.",
+    chainEnabled: Boolean(series.chainEnabled && series.contractAddress),
+    chainNetwork: series.chainNetwork || "",
+    chainId: series.chainId || null,
+    contractAddress: series.contractAddress || "",
+    deployTxHash: series.deployTxHash || "",
+    deployedAt: series.deployedAt || null,
+    totalMintedUnits: Number(series.totalMintedUnits || 0),
+    totalBurnedUnits: Number(series.totalBurnedUnits || 0),
+    explorerBaseUrl: series.explorerBaseUrl || "",
     confirmedAt: series.confirmedAt || null,
     pausedAt: series.pausedAt || null,
   };
@@ -370,6 +386,19 @@ async function transitionSeriesStatus(
     }
 
     await series.save();
+
+    // Sync pause / resume to on-chain ERC-3643 contract if deployed
+    if (series.contractAddress && getBlockchainConfig().canWrite) {
+      try {
+        if (targetStatus === "paused") {
+          await pauseSeriesContract(series.contractAddress);
+        } else if (targetStatus === "active" && previousStatus === "paused") {
+          await unpauseSeriesContract(series.contractAddress);
+        }
+      } catch (chainErr) {
+        console.warn("On-chain pause/unpause sync skipped:", chainErr.message);
+      }
+    }
 
     const auditEvent = await recordAuditEvent({
       eventType,

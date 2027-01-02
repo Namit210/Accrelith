@@ -1,0 +1,12 @@
+{
+  "network": "polygonAmoy",
+  "chainId": 80002,
+  "deployer": "0x1C0467f4e5e51E698F2bAcFF53759753E70d7087",
+  "explorerUrl": "https://amoy.polygonscan.com",
+  "deployedAt": "2027-01-02T13:54:42.612Z",
+  "contracts": {
+    "identityRegistry": "0x837Be195c3d79ABA4e364DCe5Ce3B009dd32b434",
+    "tokenFactory": "0xbd5b23F63bb2A290d20Ebb966Be840868Ca22AE5",
+    "auditAnchor": "0x7c1489C491f07f1fA289352EB429198b1EF19d44"
+  }
+}

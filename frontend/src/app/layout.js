@@ -42,7 +42,10 @@ export default function RootLayout({ children }) {
         <meta name="color-scheme" content="light dark" />
         <script dangerouslySetInnerHTML={{ __html: COLOR_SCHEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-colors duration-200"
+      >
         <a href="#main-content" className="skip-link visually-hidden">
           Skip to main content
         </a>

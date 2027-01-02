@@ -347,9 +347,36 @@ describe("Deal Verification API", () => {
     );
     assert.equal(approveRes.status, 200);
     assert.equal(approveRes.body.verification.status, "approved");
-    assert.equal(approveRes.body.deal.status, "open");
+    // Without an active Token Series, deal moves to draft instead of publishing directly
+    assert.equal(approveRes.body.deal.status, "draft");
+    assert.equal(approveRes.body.publishBlockedByTokenSeries, true);
     assert.equal(approveRes.body.verification.decision.authorizedByEmail, "v.admin@credifi.test");
     assert.equal(approveRes.body.auditEvents[0].eventType, "DEAL_VERIFICATION_AUTHORIZED");
+
+    // Admin creates & confirms an active Token Series, then publishes the deal to open
+    const createSeriesRes = await request(`/api/admin/deals/${submittedDeal._id}/token-series`, {
+      method: "POST",
+      cookie: adminCookie,
+      body: {
+        totalIllustrativePrincipal: submittedDeal.targetAmount,
+        unitCount: 1000,
+        unitDenomination: submittedDeal.targetAmount / 1000,
+      },
+    });
+    assert.equal(createSeriesRes.status, 201);
+    const confirmSeriesRes = await request(
+      `/api/admin/token-series/${createSeriesRes.body.tokenSeries._id}/confirm`,
+      { method: "POST", cookie: adminCookie, body: {} }
+    );
+    assert.equal(confirmSeriesRes.status, 200);
+
+    const publishRes = await request(`/api/admin/deals/${submittedDeal._id}/status`, {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { status: "open" },
+    });
+    assert.equal(publishRes.status, 200);
+    assert.equal(publishRes.body.deal.status, "open");
 
     // Verify internal adminComments/rejectionReason never leak to investor VDR endpoint
     const vdrRes = await request(`/api/documents/${submittedDeal._id}`, {

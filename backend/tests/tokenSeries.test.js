@@ -261,13 +261,14 @@ describe("Demo Token Series Lifecycle & Audit History", () => {
   });
 
   test("Admin confirms demo series -> visible as simulation; Investor sees simulated allocation and unit balance", async () => {
-    // Investor places an initial simulated allocation before confirmation ($2,500 = 25 units @ $100)
+    // Before confirmation, investing is blocked with 409 TOKEN_SERIES_REQUIRED
     const preConfirmInvest = await request("/investor/investments", {
       method: "POST",
       cookie: investorCookie,
       body: { dealId: approvedDeal._id, amount: 2500, note: "Pre-confirm test" },
     });
-    assert.equal(preConfirmInvest.status, 201);
+    assert.equal(preConfirmInvest.status, 409);
+    assert.equal(preConfirmInvest.body.code, "TOKEN_SERIES_REQUIRED");
 
     // Before confirmation, investor overview does not report active unit balance
     const preOverview = await request("/investor/overview", { cookie: investorCookie });
@@ -295,7 +296,24 @@ describe("Demo Token Series Lifecycle & Audit History", () => {
     assert.equal(publicDeal.body.deal.tokenSeries.isSimulation, true);
     assert.equal(publicDeal.body.deal.tokenSeries.isLiveOffer, false);
 
-    // Investor places another simulated allocation ($1,500 = 15 units @ $100)
+    // Investor places allocations after confirmation ($2,500 + $1,500 = 40 units @ $100)
+    const firstInvest = await request("/investor/investments", {
+      method: "POST",
+      cookie: investorCookie,
+      body: { dealId: approvedDeal._id, amount: 2500, note: "First confirmed test" },
+    });
+    assert.equal(firstInvest.status, 201);
+    assert.equal(firstInvest.body.simulatedUnits, 25);
+
+    // Fractional token purchase rejected (1550 / 100 = 15.5 tokens)
+    const fractionalInvest = await request("/investor/investments", {
+      method: "POST",
+      cookie: investorCookie,
+      body: { dealId: approvedDeal._id, amount: 1550, note: "Fractional test" },
+    });
+    assert.equal(fractionalInvest.status, 400);
+    assert.equal(fractionalInvest.body.code, "WHOLE_TOKENS_REQUIRED");
+
     const postConfirmInvest = await request("/investor/investments", {
       method: "POST",
       cookie: investorCookie,

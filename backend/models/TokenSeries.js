@@ -146,6 +146,58 @@ const tokenSeriesSchema = new mongoose.Schema(
       maxlength: 300,
       default: "",
     },
+
+    // On-chain ERC-3643-style deployment metadata
+    chainEnabled: {
+      type: Boolean,
+      default: false,
+    },
+
+    chainNetwork: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    chainId: {
+      type: Number,
+      default: null,
+    },
+
+    contractAddress: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    deployTxHash: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    deployedAt: {
+      type: Date,
+      default: null,
+    },
+
+    totalMintedUnits: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    totalBurnedUnits: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    explorerBaseUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
   },
   {
     timestamps: true,

@@ -18,6 +18,12 @@ import {
   previewDistribution,
   updateDistributionSettings,
 } from "../controllers/distributionController.js";
+import {
+  disburseBorrowerFunds,
+  getAdminDisbursements,
+  getBorrowerPayoutDetails,
+  updateBorrowerPayoutDetails,
+} from "../controllers/disbursementController.js";
 
 const router = express.Router();
 
@@ -67,6 +73,34 @@ router.patch(
   protect,
   authorize("admin"),
   updateDistributionSettings
+);
+
+// Borrower payout bank / UPI details
+router.get(
+  "/borrower/payout-details",
+  protect,
+  authorize("borrower"),
+  getBorrowerPayoutDetails
+);
+router.put(
+  "/borrower/payout-details",
+  protect,
+  authorize("borrower"),
+  updateBorrowerPayoutDetails
+);
+
+// Admin borrower loan disbursements (RazorpayX Live or Sandbox)
+router.get(
+  "/admin/disbursements",
+  protect,
+  authorize("admin"),
+  getAdminDisbursements
+);
+router.post(
+  "/admin/disbursements/:dealId",
+  protect,
+  authorize("admin"),
+  disburseBorrowerFunds
 );
 
 export default router;

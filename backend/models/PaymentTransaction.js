@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export const PAYMENT_TYPES = ["investment", "repayment", "payout", "refund"];
+export const PAYMENT_TYPES = ["investment", "repayment", "payout", "disbursement", "refund"];
 export const PAYMENT_PROVIDERS = ["razorpay", "razorpay_sandbox", "simulated"];
 export const PAYMENT_STATUSES = [
   "created",

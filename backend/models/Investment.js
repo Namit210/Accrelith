@@ -77,6 +77,49 @@ const investmentSchema = new mongoose.Schema(
       default: null,
       min: 0,
     },
+
+    // On-chain ERC-3643 mint/burn tracking
+    mintStatus: {
+      type: String,
+      enum: ["none", "pending", "minted", "burned", "skipped_no_wallet", "failed"],
+      default: "none",
+    },
+
+    mintTxHash: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    burnTxHash: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    mintedTokenUnits: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    recipientWallet: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: "",
+    },
+
+    chainNetwork: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    chainId: {
+      type: Number,
+      default: null,
+    },
   },
   {
     timestamps: true,

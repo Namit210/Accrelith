@@ -1,23 +1,32 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
+  Banknote,
+  Blocks,
   Briefcase,
+  Building2,
   CalendarClock,
   Compass,
   FileBarChart2,
   FilePlus2,
+  FileText,
   FolderOpen,
   Globe,
+  Layers,
   LayoutDashboard,
+  MapPin,
   Receipt,
+  Search,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Trash2,
   UserCheck,
   Users,
+  X,
 } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PortalShell from "@/components/layout/PortalShell";
@@ -33,7 +42,9 @@ import { INITIAL_INVESTORS } from "@/components/investors/investorMockData";
 import AdminReportsAuditPanel from "@/components/reports/AdminReportsAuditPanel";
 import AdminTransactionsPanel from "@/components/admin/AdminTransactionsPanel";
 import AdminDistributionPanel from "@/components/admin/AdminDistributionPanel";
+import AdminDisbursementsPanel from "@/components/admin/AdminDisbursementsPanel";
 import AdminTokenSeriesPanel from "@/components/AdminTokenSeriesPanel";
+import AdminBlockchainPanel from "@/components/blockchain/AdminBlockchainPanel";
 import AdminCmsPanel from "@/components/cms/AdminCmsPanel";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -82,6 +93,10 @@ const TAB_META = {
     title: "Deals Pipeline",
     subtitle: "Publish deals, configure demo token series, and manage data rooms.",
   },
+  blockchain: {
+    title: "Blockchain & Tokenization",
+    subtitle: "ERC-3643 smart contracts, on-chain KYC allowlist, and immutable audit anchoring.",
+  },
   create: {
     title: "Create Deal",
     subtitle: "Originate a new marketplace deal directly as draft or open.",
@@ -93,6 +108,10 @@ const TAB_META = {
   transactions: {
     title: "Razorpay Ledger",
     subtitle: "Live & sandbox transaction log with refunds and investor payouts.",
+  },
+  disbursements: {
+    title: "Borrower Disbursements",
+    subtitle: "Release 100%-funded loan proceeds directly to borrowers via RazorpayX (Live/Sandbox).",
   },
   distributions: {
     title: "Investor Distributions",
@@ -157,6 +176,20 @@ export default function AdminDashboard() {
   const [busyDealId, setBusyDealId] = useState(null);
   const [managingDocsDeal, setManagingDocsDeal] = useState(null);
   const [managingSeriesDeal, setManagingSeriesDeal] = useState(null);
+  const sidePanelRef = useRef(null);
+  const activeSidePanelKey = managingSeriesDeal?._id
+    ? `series:${managingSeriesDeal._id}`
+    : managingDocsDeal?._id
+      ? `docs:${managingDocsDeal._id}`
+      : null;
+
+  useEffect(() => {
+    if (!activeSidePanelKey || typeof window === "undefined") return;
+    if (window.innerWidth < 1280) {
+      sidePanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [activeSidePanelKey]);
+
   const [verificationFocusDealId, setVerificationFocusDealId] = useState(null);
   const [servicingFocusDealId, setServicingFocusDealId] = useState(null);
   const [recoveryFocusDealId, setRecoveryFocusDealId] = useState(null);
@@ -280,12 +313,23 @@ export default function AdminDashboard() {
     }
   }
 
+  function openSeriesPanel(deal) {
+    if (managingSeriesDeal?._id === deal._id) {
+      setManagingSeriesDeal(null);
+      return;
+    }
+    setManagingDocsDeal(null);
+    setDealDocs([]);
+    setManagingSeriesDeal(deal);
+  }
+
   async function openDocsPanel(deal) {
     if (managingDocsDeal?._id === deal._id) {
       setManagingDocsDeal(null);
       setDealDocs([]);
       return;
     }
+    setManagingSeriesDeal(null);
     setManagingDocsDeal(deal);
     setLoadingDocs(true);
     try {
@@ -343,12 +387,14 @@ export default function AdminDashboard() {
         { id: "overview", label: "Overview", icon: LayoutDashboard },
         { id: "verification", label: "Verification", icon: ShieldCheck, badge: openVerificationCount },
         { id: "deals", label: "Deals Pipeline", icon: Briefcase, badge: deals.length },
+        { id: "blockchain", label: "Blockchain", icon: Blocks },
         { id: "servicing", label: "Loan Servicing", icon: Activity, badge: ss?.totalLoans ?? 0 },
       ],
     },
     {
       label: "Finance & Recovery",
       items: [
+        { id: "disbursements", label: "Disbursements", icon: Banknote },
         { id: "distributions", label: "Distributions", icon: Sparkles },
         { id: "transactions", label: "Transactions", icon: Receipt, badge: txSummary.totalCount ?? 0 },
         { id: "repayments", label: "Repayments", icon: CalendarClock },
@@ -592,6 +638,12 @@ export default function AdminDashboard() {
             </section>
           )}
 
+          {activeTab === "disbursements" && (
+            <section role="tabpanel" aria-labelledby="portal-tab-disbursements">
+              <AdminDisbursementsPanel onUpdated={() => setReloadKey((k) => k + 1)} />
+            </section>
+          )}
+
           {activeTab === "distributions" && (
             <section role="tabpanel" aria-labelledby="portal-tab-distributions">
               <AdminDistributionPanel
@@ -653,251 +705,504 @@ export default function AdminDashboard() {
             </section>
           )}
 
+          {activeTab === "blockchain" && (
+            <section role="tabpanel" aria-labelledby="portal-tab-blockchain">
+              <AdminBlockchainPanel deals={deals} />
+            </section>
+          )}
+
           {activeTab === "cms" && (
             <section role="tabpanel" aria-labelledby="portal-tab-cms">
               <AdminCmsPanel />
             </section>
           )}
 
-          {activeTab === "deals" && (
-            <section role="tabpanel" aria-labelledby="portal-tab-deals" className="space-y-5">
-              <div className="m3-card m3-card-interactive p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-1 flex-wrap items-center gap-3">
-                    <input
-                      type="search"
-                      aria-label="Search deals"
-                      value={dealSearch}
-                      onChange={(e) => setDealSearch(e.target.value)}
-                      placeholder="Search deals by code, title, borrower..."
-                      className="w-full max-w-xs rounded-full border border-[#e2e2ea] bg-[#faf9fd] px-4 py-2 text-sm text-[#141416] focus:border-[#5e3bee]"
-                    />
-                    <select
-                      aria-label="Filter by status"
-                      value={dealStatusFilter}
-                      onChange={(e) => setDealStatusFilter(e.target.value)}
-                      className="rounded-full border border-[#e2e2ea] bg-white px-4 py-2 text-xs font-medium text-[#141416]"
+          {activeTab === "deals" && (() => {
+            const hasSidePanel = Boolean(managingSeriesDeal || managingDocsDeal);
+            const seriesStatusTone = (seriesStatus) => {
+              if (seriesStatus === "active") return "green";
+              if (seriesStatus === "paused") return "amber";
+              if (seriesStatus === "draft") return "bronze";
+              return "neutral";
+            };
+            const seriesStatusLabel = (series) => {
+              if (!series) return "No Token Series";
+              if (series.status === "active") return `Series Active · ${series.symbol}`;
+              if (series.status === "paused") return `Series Paused · ${series.symbol}`;
+              if (series.status === "draft") return `Series Draft · ${series.symbol}`;
+              return "No Token Series";
+            };
+
+            return (
+              <section role="tabpanel" aria-labelledby="portal-tab-deals" className="space-y-5">
+                {/* Filter & Actions Toolbar (matching Investors tab scale) */}
+                <div className="dash-card p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+                      <div className="relative w-full max-w-sm">
+                        <Search
+                          aria-hidden="true"
+                          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]"
+                        />
+                        <input
+                          type="search"
+                          aria-label="Search deals"
+                          value={dealSearch}
+                          onChange={(e) => setDealSearch(e.target.value)}
+                          placeholder="Search by code, title, borrower..."
+                          className="w-full rounded-full border border-[var(--border-subtle)] bg-[var(--surface-inset)] py-2.5 pl-10 pr-4 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[#5e3bee]"
+                        />
+                      </div>
+
+                      <select
+                        aria-label="Filter by status"
+                        value={dealStatusFilter}
+                        onChange={(e) => setDealStatusFilter(e.target.value)}
+                        className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--ink-primary)]"
+                      >
+                        <option value="all">All statuses</option>
+                        <option value="pending_review">Pending review</option>
+                        <option value="open">Open</option>
+                        <option value="funded">Funded</option>
+                        <option value="draft">Draft</option>
+                        <option value="closed">Closed</option>
+                        <option value="declined">Declined</option>
+                      </select>
+
+                      <span className="text-sm font-medium text-[var(--ink-muted)]">
+                        {filteredDeals.length} deal{filteredDeals.length === 1 ? "" : "s"}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("create")}
+                      className="btn-m3-primary px-5 py-2.5 text-sm font-semibold"
                     >
-                      <option value="all">All statuses</option>
-                      <option value="pending_review">Pending review</option>
-                      <option value="open">Open</option>
-                      <option value="funded">Funded</option>
-                      <option value="draft">Draft</option>
-                      <option value="closed">Closed</option>
-                      <option value="declined">Declined</option>
-                    </select>
+                      + New Deal
+                    </button>
                   </div>
-                  <button type="button" onClick={() => setActiveTab("create")} className="btn-m3-primary px-4 py-2 text-xs font-semibold">
-                    + New Deal
-                  </button>
                 </div>
 
+                {/* Master-Detail Split Layout: Cards left, Demo Token Series / Docs sticky right */}
                 {loadingData ? (
-                  <p className="mt-5 text-sm text-[#757882]">Loading deals...</p>
+                  <div className="dash-card p-8 text-center text-base text-[var(--ink-secondary)]">
+                    Loading deals...
+                  </div>
                 ) : filteredDeals.length === 0 ? (
-                  <p className="mt-5 rounded-xl bg-[#faf9fd] p-6 text-center text-sm text-[#5c5f66]">
-                    No deals match your filter.
-                  </p>
+                  <div className="dash-card px-6 py-14 text-center">
+                    <p className="text-base font-semibold text-[var(--ink-primary)]">
+                      No deals match your filter
+                    </p>
+                    <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
+                      Try adjusting your search query or status filter.
+                    </p>
+                  </div>
                 ) : (
-                  <div className="dash-table-wrap mt-5">
-                    <table className="dash-table">
-                      <thead>
-                        <tr className="border-b border-[#ececf1] text-[11px] font-semibold uppercase tracking-wider text-[#757882]">
-                          <th scope="col" className="py-3 pr-4">Deal</th>
-                          <th scope="col" className="py-3 pr-4">Borrower</th>
-                          <th scope="col" className="py-3 pr-4">Terms</th>
-                          <th scope="col" className="py-3 pr-4">Funding</th>
-                          <th scope="col" className="py-3 pr-4">Status</th>
-                          <th scope="col" className="py-3">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {filteredDeals.map((deal) => {
-                          const progress = calculateFundingProgress(deal.fundedAmount, deal.targetAmount);
-                          return (
-                            <tr key={deal._id} className="border-b border-[#f2f2f6] align-top last:border-b-0">
-                              <th scope="row" className="py-3.5 pr-4 font-normal">
-                                <span className="font-mono text-xs font-semibold text-[#5e3bee]">
-                                  {deal.dealCode}
-                                </span>
-                                <p className="text-sm font-semibold text-[#141416]">{deal.title}</p>
-                              </th>
-                              <td data-label="Borrower" className="py-3.5 pr-4 text-xs text-[#5c5f66]">
-                                <p className="font-medium text-[#141416]">{formatAssetType(deal.assetType)}</p>
-                                <p>{deal.borrowerName}</p>
-                              </td>
-                              <td data-label="Terms" className="py-3.5 pr-4 text-xs text-[#5c5f66]">
-                                <p className="font-semibold text-[#146c43]">{deal.targetAPY}% APY</p>
-                                <p>{deal.durationMonths} mo · {deal.LTV}% LTV</p>
-                              </td>
-                              <td data-label="Funding" className="py-3.5 pr-4 text-xs tabular-nums">
-                                <p className="font-semibold text-[#141416]">
-                                  {formatCurrency(deal.fundedAmount)} ({progress.toFixed(0)}%)
+                  <div
+                    className={`grid items-start gap-5 ${
+                      hasSidePanel
+                        ? "xl:grid-cols-[minmax(0,1fr)_minmax(460px,540px)]"
+                        : "grid-cols-1"
+                    }`}
+                  >
+                    {/* Deal Cards Grid */}
+                    <div
+                      className={`grid gap-5 ${
+                        hasSidePanel
+                          ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2"
+                          : "grid-cols-1 md:grid-cols-2 2xl:grid-cols-3"
+                      }`}
+                    >
+                      {filteredDeals.map((deal) => {
+                        const progress = calculateFundingProgress(
+                          deal.fundedAmount,
+                          deal.targetAmount
+                        );
+                        const isSeriesOpen = managingSeriesDeal?._id === deal._id;
+                        const isDocsOpen = managingDocsDeal?._id === deal._id;
+                        const isSelected = isSeriesOpen || isDocsOpen;
+
+                        return (
+                          <article
+                            key={deal._id}
+                            className={`dash-card flex h-full min-w-0 flex-col p-6 transition-shadow ${
+                              isSelected
+                                ? "ring-2 ring-[var(--nav-active-bg)] shadow-[0_12px_28px_rgba(15,17,17,0.10)]"
+                                : "dash-card-interactive"
+                            }`}
+                          >
+                            {/* Card Header */}
+                            <header className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-mono text-xs font-semibold text-[#5e3bee]">
+                                    {deal.dealCode}
+                                  </span>
+                                  <span className="rounded-full bg-[var(--surface-inset)] px-2 py-0.5 text-xs font-medium text-[var(--ink-muted)]">
+                                    v{deal.version || 1}
+                                  </span>
+                                </div>
+                                <h3 className="mt-1.5 text-lg font-bold leading-snug text-[var(--ink-primary)]">
+                                  {deal.title}
+                                </h3>
+                              </div>
+
+                              <StatusPill
+                                tone={statusTone(deal.status)}
+                                className="shrink-0 capitalize text-xs"
+                              >
+                                {deal.status.replace("_", " ")}
+                              </StatusPill>
+                            </header>
+
+                            {/* Card Content: Borrower, Location & Metrics */}
+                            <div className="mt-4 space-y-4">
+                              <div className="space-y-1.5 text-sm text-[var(--ink-secondary)]">
+                                <p className="flex items-center gap-2">
+                                  <Building2
+                                    className="h-4 w-4 shrink-0 text-[var(--ink-muted)]"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="truncate font-medium text-[var(--ink-primary)]">
+                                    {formatAssetType(deal.assetType)}
+                                  </span>
+                                  <span aria-hidden="true" className="text-[var(--ink-muted)]">
+                                    ·
+                                  </span>
+                                  <span className="truncate">{deal.borrowerName}</span>
                                 </p>
-                                <p className="text-[#757882]">of {formatCurrency(deal.targetAmount)}</p>
-                              </td>
-                              <td data-label="Status" className="py-3.5 pr-4">
-                                <StatusPill tone={statusTone(deal.status)} className="capitalize">
-                                  {deal.status.replace("_", " ")}
+                                {deal.location && (
+                                  <p className="flex items-center gap-2 truncate">
+                                    <MapPin
+                                      className="h-4 w-4 shrink-0 text-[var(--ink-muted)]"
+                                      aria-hidden="true"
+                                    />
+                                    <span className="truncate">{deal.location}</span>
+                                  </p>
+                                )}
+                              </div>
+
+                              {/* Key Metrics Box */}
+                              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4">
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <p className="text-xs font-medium text-[var(--ink-muted)]">
+                                      Target APY
+                                    </p>
+                                    <p className="mt-1 text-xl font-bold tabular-nums text-[var(--accent-positive-text)]">
+                                      {deal.targetAPY}%
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <p className="text-xs font-medium text-[var(--ink-muted)]">
+                                      Term &amp; LTV
+                                    </p>
+                                    <p className="mt-1 text-base font-bold tabular-nums text-[var(--ink-primary)]">
+                                      {deal.durationMonths} mo · {deal.LTV}%
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="mt-4">
+                                  <div className="flex items-baseline justify-between gap-2 text-sm tabular-nums">
+                                    <span className="font-semibold text-[var(--ink-primary)]">
+                                      {formatCurrency(deal.fundedAmount)}
+                                    </span>
+                                    <span className="text-xs font-medium text-[var(--ink-muted)]">
+                                      {progress.toFixed(0)}% of {formatCurrency(deal.targetAmount)}
+                                    </span>
+                                  </div>
+                                  <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
+                                    <div
+                                      className="h-full rounded-full bg-[var(--nav-active-bg)] transition-all"
+                                      style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Token Series Summary Pill */}
+                              <div className="flex flex-wrap items-center gap-2">
+                                <StatusPill
+                                  tone={seriesStatusTone(deal.tokenSeries?.status)}
+                                  className="px-3 py-1 text-xs"
+                                >
+                                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                                  {seriesStatusLabel(deal.tokenSeries)}
                                 </StatusPill>
-                              </td>
-                              <td data-label="Actions" className="py-3.5">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  {deal.status !== "open" && (
+                              </div>
+                            </div>
+
+                            {/* Card Footer Actions */}
+                            <footer className="mt-auto space-y-2.5 pt-5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => openSeriesPanel(deal)}
+                                  aria-pressed={isSeriesOpen}
+                                  className={`${
+                                    isSeriesOpen ? "btn-m3-primary" : "btn-m3-tonal"
+                                  } flex-1 px-4 py-2 text-sm font-semibold`}
+                                >
+                                  <Layers className="h-4 w-4" aria-hidden="true" />
+                                  {isSeriesOpen ? "Close Tokens" : "Token Series"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openDocsPanel(deal)}
+                                  aria-pressed={isDocsOpen}
+                                  className={`${
+                                    isDocsOpen ? "btn-m3-primary" : "btn-m3-outlined"
+                                  } px-4 py-2 text-sm font-semibold`}
+                                >
+                                  <FileText className="h-4 w-4" aria-hidden="true" />
+                                  {isDocsOpen ? "Close Docs" : "Docs"}
+                                </button>
+                                {deal.status !== "open" && (
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      busyDealId === deal._id ||
+                                      deal.tokenSeries?.status !== "active"
+                                    }
+                                    title={
+                                      deal.tokenSeries?.status !== "active"
+                                        ? "Create and confirm an active Token Series before publishing"
+                                        : "Publish deal to Marketplace"
+                                    }
+                                    onClick={() => handleStatusChange(deal._id, "open")}
+                                    className="btn-m3-outlined px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                                  >
+                                    Publish
+                                  </button>
+                                )}
+                              </div>
+                              {deal.status !== "open" && deal.tokenSeries?.status !== "active" && (
+                                <p className="text-xs text-[var(--accent-amber-text)]">
+                                  Create &amp; confirm a Token Series before publishing to Marketplace.
+                                </p>
+                              )}
+
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+                                <select
+                                  aria-label={`Change status for ${deal.dealCode}`}
+                                  value={deal.status}
+                                  disabled={busyDealId === deal._id}
+                                  onChange={(e) => handleStatusChange(deal._id, e.target.value)}
+                                  className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface)] px-3.5 py-1.5 text-sm font-medium text-[var(--ink-primary)]"
+                                >
+                                  <option value="pending_review">Pending review</option>
+                                  <option value="draft">Draft</option>
+                                  <option value="open">Open</option>
+                                  <option value="funded">Funded</option>
+                                  <option value="closed">Closed</option>
+                                  <option value="declined">Declined</option>
+                                </select>
+
+                                {confirmDeleteId === deal._id ? (
+                                  <div className="flex items-center gap-1.5">
                                     <button
                                       type="button"
                                       disabled={busyDealId === deal._id}
-                                      onClick={() => handleStatusChange(deal._id, "open")}
-                                      className="btn-m3-tonal px-3 py-1 text-xs"
+                                      onClick={() => handleDeleteDeal(deal._id)}
+                                      className="rounded-full bg-[#b91c1c] px-3.5 py-1.5 text-sm font-semibold text-white"
                                     >
-                                      Publish
+                                      Confirm
                                     </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setManagingSeriesDeal((prev) => (prev?._id === deal._id ? null : deal))
-                                    }
-                                    className="btn-m3-outlined px-2.5 py-1 text-xs"
-                                  >
-                                    {managingSeriesDeal?._id === deal._id ? "Hide Tokens" : "Tokens"}
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => openDocsPanel(deal)}
-                                    className="btn-m3-outlined px-2.5 py-1 text-xs"
-                                  >
-                                    {managingDocsDeal?._id === deal._id ? "Hide Docs" : "Docs"}
-                                  </button>
-                                  <select
-                                    aria-label={`Change status for ${deal.dealCode}`}
-                                    value={deal.status}
-                                    disabled={busyDealId === deal._id}
-                                    onChange={(e) => handleStatusChange(deal._id, e.target.value)}
-                                    className="rounded-full border border-[#e2e2ea] bg-white px-2.5 py-1 text-xs text-[#141416]"
-                                  >
-                                    <option value="pending_review">Pending review</option>
-                                    <option value="draft">Draft</option>
-                                    <option value="open">Open</option>
-                                    <option value="funded">Funded</option>
-                                    <option value="closed">Closed</option>
-                                    <option value="declined">Declined</option>
-                                  </select>
-                                  {confirmDeleteId === deal._id ? (
-                                    <>
-                                      <button
-                                        type="button"
-                                        disabled={busyDealId === deal._id}
-                                        onClick={() => handleDeleteDeal(deal._id)}
-                                        className="rounded-full bg-[#b91c1c] px-2.5 py-1 text-xs font-medium text-white"
-                                      >
-                                        Confirm
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => setConfirmDeleteId(null)}
-                                        className="btn-m3-outlined px-2.5 py-1 text-xs"
-                                      >
-                                        Cancel
-                                      </button>
-                                    </>
-                                  ) : (
                                     <button
                                       type="button"
-                                      onClick={() => setConfirmDeleteId(deal._id)}
-                                      className="rounded-full px-2.5 py-1 text-xs font-medium text-[#b91c1c] hover:bg-[#fef2f2]"
+                                      onClick={() => setConfirmDeleteId(null)}
+                                      className="btn-m3-outlined px-3 py-1.5 text-sm font-medium"
                                     >
-                                      Delete
+                                      Cancel
                                     </button>
-                                  )}
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-
-              {managingSeriesDeal && (
-                <AdminTokenSeriesPanel
-                  key={managingSeriesDeal._id}
-                  deal={managingSeriesDeal}
-                  onClose={() => setManagingSeriesDeal(null)}
-                  onUpdated={() => setReloadKey((k) => k + 1)}
-                />
-              )}
-
-              {managingDocsDeal && (
-                <div className="m3-card p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ececf1] pb-4">
-                    <div>
-                      <h2 className="text-base font-semibold text-[#141416]">
-                        Data Room — {managingDocsDeal.dealCode}
-                      </h2>
-                      <p className="text-xs text-[#757882]">{managingDocsDeal.title}</p>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(deal._id)}
+                                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-[var(--accent-negative-text)] hover:bg-[var(--accent-negative-bg)]"
+                                  >
+                                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                    Delete
+                                  </button>
+                                )}
+                              </div>
+                            </footer>
+                          </article>
+                        );
+                      })}
                     </div>
-                    <Link href={`/marketplace/${managingDocsDeal._id}/data-room`} className="btn-m3-outlined px-3.5 py-1.5 text-xs">
-                      Open Data Room →
-                    </Link>
-                  </div>
-                  <div className="mt-5 grid gap-5 lg:grid-cols-2">
-                    <div>
-                      {loadingDocs ? (
-                        <p className="text-sm text-[#757882]">Loading documents...</p>
-                      ) : dealDocs.length === 0 ? (
-                        <p className="text-sm text-[#5c5f66]">No documents attached yet.</p>
-                      ) : (
-                        <ul className="space-y-2">
-                          {dealDocs.map((doc) => (
-                            <li key={doc._id} className="flex items-center justify-between gap-3 rounded-xl border border-[#ececf1] bg-[#faf9fd] p-3">
-                              <div>
-                                <p className="text-xs font-semibold text-[#141416]">{doc.title}</p>
-                                <p className="text-[11px] text-[#757882]">
-                                  {formatDocCategory(doc.category)} · {doc.visibility}
+
+                    {/* Side-by-Side Sticky Workspace Panel */}
+                    {hasSidePanel && (
+                      <aside
+                        ref={sidePanelRef}
+                        aria-label={
+                          managingSeriesDeal
+                            ? `Demo token series for ${managingSeriesDeal.dealCode}`
+                            : `Data room documents for ${managingDocsDeal.dealCode}`
+                        }
+                        className="min-w-0 xl:sticky xl:top-6 xl:max-h-[calc(100dvh-3rem)] xl:overflow-y-auto xl:overscroll-contain xl:[scrollbar-gutter:stable]"
+                      >
+                        {managingSeriesDeal && (
+                          <AdminTokenSeriesPanel
+                            key={managingSeriesDeal._id}
+                            deal={managingSeriesDeal}
+                            onClose={() => setManagingSeriesDeal(null)}
+                            onUpdated={() => setReloadKey((k) => k + 1)}
+                          />
+                        )}
+
+                        {managingDocsDeal && (
+                          <div className="dash-card space-y-5 p-6">
+                            <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+                              <div className="min-w-0">
+                                <span className="font-mono text-xs font-semibold text-[#5e3bee]">
+                                  {managingDocsDeal.dealCode}
+                                </span>
+                                <h2 className="mt-1 text-xl font-bold leading-snug text-[var(--ink-primary)]">
+                                  Data Room Documents
+                                </h2>
+                                <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">
+                                  {managingDocsDeal.title}
                                 </p>
                               </div>
                               <button
                                 type="button"
-                                onClick={() => handleToggleDocPublished(doc)}
-                                className={doc.isPublished ? "btn-m3-tonal px-3 py-1 text-[11px]" : "btn-m3-outlined px-3 py-1 text-[11px]"}
+                                onClick={() => {
+                                  setManagingDocsDeal(null);
+                                  setDealDocs([]);
+                                }}
+                                aria-label="Close data room panel"
+                                className="btn-m3-outlined shrink-0 px-3 py-1.5 text-sm font-medium"
                               >
-                                {doc.isPublished ? "Published" : "Hidden"}
+                                <X className="h-4 w-4" aria-hidden="true" />
+                                Close
                               </button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                    <form onSubmit={handleCreateDoc} className="space-y-3 rounded-xl border border-[#ececf1] bg-[#faf9fd] p-4">
-                      <input type="text" required placeholder="Document title *" value={docForm.title} onChange={(e) => setDocForm((p) => ({ ...p, title: e.target.value }))} className="w-full rounded-xl border border-[#e2e2ea] bg-white px-3 py-2 text-sm" />
-                      <div className="grid grid-cols-2 gap-2">
-                        <select value={docForm.category} onChange={(e) => setDocForm((p) => ({ ...p, category: e.target.value }))} className="rounded-xl border border-[#e2e2ea] bg-white px-3 py-2 text-xs">
-                          <option value="loan_summary">Loan Summary</option>
-                          <option value="property">Property</option>
-                          <option value="financial">Financial</option>
-                          <option value="legal">Legal</option>
-                          <option value="due_diligence">Due Diligence</option>
-                          <option value="other">Other</option>
-                        </select>
-                        <select value={docForm.visibility} onChange={(e) => setDocForm((p) => ({ ...p, visibility: e.target.value }))} className="rounded-xl border border-[#e2e2ea] bg-white px-3 py-2 text-xs">
-                          <option value="investors">Investors</option>
-                          <option value="public">Public</option>
-                          <option value="admin">Admin Only</option>
-                        </select>
-                      </div>
-                      <input type="text" required placeholder="Placeholder filename (e.g. memo.pdf) *" value={docForm.fileName} onChange={(e) => setDocForm((p) => ({ ...p, fileName: e.target.value }))} className="w-full rounded-xl border border-[#e2e2ea] bg-white px-3 py-2 text-sm" />
-                      <button type="submit" disabled={savingDoc} className="btn-m3-primary px-4 py-2 text-xs font-semibold">
-                        {savingDoc ? "Adding..." : "Add Document"}
-                      </button>
-                    </form>
+                            </div>
+
+                            <Link
+                              href={`/marketplace/${managingDocsDeal._id}/data-room`}
+                              className="btn-m3-outlined w-full justify-center py-2.5 text-sm font-semibold"
+                            >
+                              Open Full Data Room →
+                            </Link>
+
+                            <div>
+                              <h3 className="text-base font-semibold text-[var(--ink-primary)]">
+                                Attached Documents ({dealDocs.length})
+                              </h3>
+                              {loadingDocs ? (
+                                <p className="mt-3 text-sm text-[var(--ink-muted)]">
+                                  Loading documents...
+                                </p>
+                              ) : dealDocs.length === 0 ? (
+                                <p className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4 text-sm text-[var(--ink-secondary)]">
+                                  No documents attached yet.
+                                </p>
+                              ) : (
+                                <ul className="mt-3 space-y-2.5">
+                                  {dealDocs.map((doc) => (
+                                    <li
+                                      key={doc._id}
+                                      className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3.5"
+                                    >
+                                      <div className="min-w-0">
+                                        <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
+                                          {doc.title}
+                                        </p>
+                                        <p className="text-xs text-[var(--ink-muted)]">
+                                          {formatDocCategory(doc.category)} · {doc.visibility}
+                                        </p>
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleToggleDocPublished(doc)}
+                                        className={`${
+                                          doc.isPublished ? "btn-m3-tonal" : "btn-m3-outlined"
+                                        } shrink-0 px-3.5 py-1.5 text-xs font-semibold`}
+                                      >
+                                        {doc.isPublished ? "Published" : "Hidden"}
+                                      </button>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
+
+                            <form
+                              onSubmit={handleCreateDoc}
+                              className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-4"
+                            >
+                              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                                Add Document Metadata
+                              </h3>
+                              <input
+                                type="text"
+                                required
+                                placeholder="Document title *"
+                                value={docForm.title}
+                                onChange={(e) =>
+                                  setDocForm((p) => ({ ...p, title: e.target.value }))
+                                }
+                                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)]"
+                              />
+                              <div className="grid grid-cols-2 gap-2.5">
+                                <select
+                                  value={docForm.category}
+                                  onChange={(e) =>
+                                    setDocForm((p) => ({ ...p, category: e.target.value }))
+                                  }
+                                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+                                >
+                                  <option value="loan_summary">Loan Summary</option>
+                                  <option value="property">Property</option>
+                                  <option value="financial">Financial</option>
+                                  <option value="legal">Legal</option>
+                                  <option value="due_diligence">Due Diligence</option>
+                                  <option value="other">Other</option>
+                                </select>
+                                <select
+                                  value={docForm.visibility}
+                                  onChange={(e) =>
+                                    setDocForm((p) => ({ ...p, visibility: e.target.value }))
+                                  }
+                                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink-primary)]"
+                                >
+                                  <option value="investors">Investors</option>
+                                  <option value="public">Public</option>
+                                  <option value="admin">Admin Only</option>
+                                </select>
+                              </div>
+                              <input
+                                type="text"
+                                required
+                                placeholder="Placeholder filename (e.g. memo.pdf) *"
+                                value={docForm.fileName}
+                                onChange={(e) =>
+                                  setDocForm((p) => ({ ...p, fileName: e.target.value }))
+                                }
+                                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--ink-primary)]"
+                              />
+                              <button
+                                type="submit"
+                                disabled={savingDoc}
+                                className="btn-m3-primary w-full justify-center px-4 py-2.5 text-sm font-semibold"
+                              >
+                                {savingDoc ? "Adding..." : "Add Document"}
+                              </button>
+                            </form>
+                          </div>
+                        )}
+                      </aside>
+                    )}
                   </div>
-                </div>
-              )}
-            </section>
-          )}
+                )}
+              </section>
+            );
+          })()}
 
           {activeTab === "create" && (
             <section role="tabpanel" aria-labelledby="portal-tab-create" className="m3-card p-6">

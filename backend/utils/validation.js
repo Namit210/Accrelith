@@ -311,17 +311,17 @@ export const updateDocumentSchema = z
     { message: "Provide at least one field to update" }
   );
 
-export const ELIGIBLE_TOKEN_SERIES_DEAL_STATUSES = new Set(["open", "funded"]);
+export const ELIGIBLE_TOKEN_SERIES_DEAL_STATUSES = new Set(["draft", "open", "funded"]);
 
 export function isDealEligibleForTokenSeries(deal) {
   if (!deal) return { eligible: false, reason: "Deal not found" };
   if (!ELIGIBLE_TOKEN_SERIES_DEAL_STATUSES.has(deal.status)) {
     return {
       eligible: false,
-      reason: `Deal status "${deal.status}" has not passed approval or is not eligible for demo token series creation (must be open or funded)`,
+      reason: `Deal status "${deal.status}" has not passed approval or is not eligible for token series creation (must be draft, open, or funded)`,
     };
   }
-  return { eligible: true, reason: "Deal passed approval workflow" };
+  return { eligible: true, reason: "Deal is eligible for token series configuration" };
 }
 
 export function reconcileTokenSeriesValues({
@@ -435,13 +435,27 @@ export const tokenSeriesActionSchema = z.object({
     .default(""),
 });
 
+export function isWholeTokenAmount(amount, unitDenomination) {
+  const amt = Number(amount);
+  const denom = Number(unitDenomination);
+  if (!Number.isFinite(amt) || !Number.isFinite(denom) || amt <= 0 || denom <= 0) {
+    return false;
+  }
+  const units = amt / denom;
+  return Math.abs(units - Math.round(units)) < 1e-6;
+}
+
 export function computeSimulatedUnits(amount, unitDenomination) {
   const amt = Number(amount);
   const denom = Number(unitDenomination);
   if (!Number.isFinite(amt) || !Number.isFinite(denom) || amt <= 0 || denom <= 0) {
     return 0;
   }
-  return Number((amt / denom).toFixed(6));
+  const units = amt / denom;
+  if (Math.abs(units - Math.round(units)) < 1e-6) {
+    return Math.round(units);
+  }
+  return Number(units.toFixed(6));
 }
 
 /**

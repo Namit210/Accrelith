@@ -11,6 +11,7 @@ import Deal from "../models/Deal.js";
 import Investment from "../models/Investment.js";
 import LoanServicing from "../models/LoanServicing.js";
 import PaymentTransaction from "../models/PaymentTransaction.js";
+import TokenSeries from "../models/TokenSeries.js";
 import User from "../models/User.js";
 import { resetAllRateLimiters } from "../middleware/rateLimit.js";
 import { calculateProRataDistribution } from "../services/distributionService.js";
@@ -111,6 +112,7 @@ describe("Auto-Enroll & Pro-Rata Distribution API", () => {
       PaymentTransaction.deleteMany({}),
       Investment.deleteMany({}),
       LoanServicing.deleteMany({}),
+      TokenSeries.deleteMany({}),
       AuditEvent.deleteMany({}),
       Deal.deleteMany({}),
       User.deleteMany({}),
@@ -142,6 +144,22 @@ describe("Auto-Enroll & Pro-Rata Distribution API", () => {
       borrowerUser: borrower._id,
     });
 
+    await TokenSeries.create({
+      deal: deal._id,
+      dealCode: deal.dealCode,
+      dealVersion: 1,
+      seriesCode: "DIST-100-S1",
+      seriesName: "Hyderabad Commercial Series A",
+      symbol: "HYD-DIST1",
+      totalIllustrativePrincipal: 100000,
+      unitCount: 1000,
+      unitDenomination: 100,
+      status: "active",
+      createdBy: admin._id,
+      confirmedBy: admin._id,
+      confirmedAt: new Date(),
+    });
+
     server = http.createServer(app);
     await new Promise((resolve) => server.listen(0, resolve));
     baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -157,6 +175,7 @@ describe("Auto-Enroll & Pro-Rata Distribution API", () => {
       PaymentTransaction.deleteMany({}),
       Investment.deleteMany({}),
       LoanServicing.deleteMany({}),
+      TokenSeries.deleteMany({}),
       AuditEvent.deleteMany({}),
       Deal.deleteMany({}),
       User.deleteMany({}),

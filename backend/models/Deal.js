@@ -122,6 +122,42 @@ const dealSchema = new mongoose.Schema(
       ref: "User",
       default: null,
     },
+
+    // Borrower loan disbursement tracking
+    disbursementStatus: {
+      type: String,
+      enum: ["not_disbursed", "disbursed"],
+      default: "not_disbursed",
+    },
+
+    disbursedAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    disbursedAt: {
+      type: Date,
+      default: null,
+    },
+
+    disbursedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    disbursementRef: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    disbursementAnchorTxHash: {
+      type: String,
+      trim: true,
+      default: "",
+    },
   },
   {
     timestamps: true,

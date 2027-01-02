@@ -119,11 +119,11 @@ test("getCookieOptions switches to SameSite=None and Secure for HTTPS/Render dep
   }
 });
 
-test("isDealEligibleForTokenSeries allows open/funded deals and rejects others", () => {
+test("isDealEligibleForTokenSeries allows draft/open/funded deals and rejects others", () => {
+  assert.equal(isDealEligibleForTokenSeries({ status: "draft" }).eligible, true);
   assert.equal(isDealEligibleForTokenSeries({ status: "open" }).eligible, true);
   assert.equal(isDealEligibleForTokenSeries({ status: "funded" }).eligible, true);
   assert.equal(isDealEligibleForTokenSeries({ status: "pending_review" }).eligible, false);
-  assert.equal(isDealEligibleForTokenSeries({ status: "draft" }).eligible, false);
   assert.equal(isDealEligibleForTokenSeries({ status: "declined" }).eligible, false);
   assert.equal(isDealEligibleForTokenSeries({ status: "closed" }).eligible, false);
 });
@@ -164,6 +164,17 @@ test("computeSimulatedUnits calculates units safely with zero/invalid guards", (
   assert.equal(computeSimulatedUnits(1500, 1000), 1.5);
   assert.equal(computeSimulatedUnits(1000, 0), 0);
   assert.equal(computeSimulatedUnits(-100, 100), 0);
+});
+
+test("isWholeTokenAmount accepts exact whole-token multiples and rejects fractional amounts", async () => {
+  const { isWholeTokenAmount } = await import("../utils/validation.js");
+  assert.equal(isWholeTokenAmount(100, 100), true);
+  assert.equal(isWholeTokenAmount(500, 100), true);
+  assert.equal(isWholeTokenAmount(30.3, 10.1), true);
+  assert.equal(isWholeTokenAmount(250, 100), false);
+  assert.equal(isWholeTokenAmount(150.5, 100), false);
+  assert.equal(isWholeTokenAmount(0, 100), false);
+  assert.equal(isWholeTokenAmount(100, 0), false);
 });
 
 test("normalizeOrigin and getAllowedOrigins handle quotes, paths, casing, and multiple origins", () => {

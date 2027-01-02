@@ -188,9 +188,119 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    // Blockchain wallet & on-chain ERC-3643 identity registry metadata
+    walletAddress: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+    },
+
+    walletVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    walletLinkedAt: {
+      type: Date,
+      default: null,
+    },
+
+    walletVerificationNonce: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    kycOnChainStatus: {
+      type: String,
+      enum: ["not_registered", "verified", "frozen"],
+      default: "not_registered",
+    },
+
+    kycCountryCode: {
+      type: Number,
+      default: 840, // ISO 3166-1 numeric (840 = USA, 356 = IND)
+    },
+
+    kycRegisteredTxHash: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    // Embedded wallet (AES-256-GCM encrypted key at rest; never exposed in API responses)
+    // Production upgrade path: replace embedded key provider with MPC/TEE (e.g., Privy / Turnkey / Fireblocks).
+    walletType: {
+      type: String,
+      enum: ["none", "embedded", "metamask"],
+      default: "none",
+    },
+
+    embeddedWalletAddress: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+    },
+
+    embeddedEncryptedKey: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    embeddedKeyVersion: {
+      type: Number,
+      default: 1,
+    },
+
+    embeddedCreatedAt: {
+      type: Date,
+      default: null,
+    },
+
+    // Borrower payout destination (bank account number encrypted with AES-256-GCM at rest)
+    payoutDetails: {
+      type: new mongoose.Schema(
+        {
+          method: {
+            type: String,
+            enum: ["bank_transfer", "upi"],
+            default: "bank_transfer",
+          },
+          accountHolderName: { type: String, trim: true, default: "" },
+          bankName: { type: String, trim: true, default: "" },
+          accountNumberLast4: { type: String, trim: true, default: "" },
+          encryptedAccountNumber: { type: String, default: null, select: false },
+          ifscCode: { type: String, trim: true, uppercase: true, default: "" },
+          upiId: { type: String, trim: true, lowercase: true, default: "" },
+          updatedAt: { type: Date, default: null },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
   },
   {
     timestamps: true,
+  }
+);
+
+userSchema.index(
+  { embeddedWalletAddress: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { embeddedWalletAddress: { $type: "string" } },
+  }
+);
+
+userSchema.index(
+  { walletAddress: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { walletAddress: { $type: "string" } },
   }
 );
 

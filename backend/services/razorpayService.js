@@ -15,6 +15,11 @@ export function isRazorpayLiveConfigured() {
   return Boolean(keyId && keySecret);
 }
 
+export function isRazorpayXLiveConfigured() {
+  const accountNumber = (process.env.RAZORPAYX_ACCOUNT_NUMBER || "").trim();
+  return Boolean(isRazorpayLiveConfigured() && accountNumber);
+}
+
 export function isSandboxAllowed() {
   if (isRazorpayLiveConfigured()) return false;
   if (process.env.NODE_ENV === "production") {
@@ -218,5 +223,95 @@ export async function issueGatewayRefund({ paymentId, amountSubunits, provider, 
   return {
     refundId: `rfnd_sbx_${crypto.randomBytes(5).toString("hex")}`,
     status: "processed",
+  };
+}
+
+/**
+ * Initiates a borrower loan disbursement via RazorpayX Payouts API when live
+ * keys + RAZORPAYX_ACCOUNT_NUMBER are configured, or via labeled Sandbox mode.
+ */
+export async function createRazorpayXPayout({
+  amountSubunits,
+  currency = "INR",
+  method = "bank_transfer",
+  accountHolderName,
+  accountNumber,
+  ifscCode,
+  upiId,
+  referenceId,
+  narration = "Accrelith loan",
+}) {
+  if (isRazorpayXLiveConfigured()) {
+    const { keyId, keySecret } = getConfiguredKeys();
+    const sourceAccount = (process.env.RAZORPAYX_ACCOUNT_NUMBER || "").trim();
+    const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+
+    const fundAccount =
+      method === "upi"
+        ? {
+            account_type: "vpa",
+            vpa: { address: upiId },
+            contact: { name: accountHolderName, type: "vendor" },
+          }
+        : {
+            account_type: "bank_account",
+            bank_account: {
+              name: accountHolderName,
+              ifsc: ifscCode,
+              account_number: accountNumber,
+            },
+            contact: { name: accountHolderName, type: "vendor" },
+          };
+
+    const response = await fetch("https://api.razorpay.com/v1/payouts", {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${authHeader}`,
+        "Content-Type": "application/json",
+        "X-Payout-Idempotency": referenceId,
+      },
+      body: JSON.stringify({
+        account_number: sourceAccount,
+        amount: amountSubunits,
+        currency,
+        mode: method === "upi" ? "UPI" : "IMPS",
+        purpose: "payout",
+        fund_account: fundAccount,
+        queue_if_low_balance: true,
+        reference_id: referenceId,
+        narration: String(narration).slice(0, 30),
+      }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const err = new Error(
+        data?.error?.description || "RazorpayX payout request failed"
+      );
+      err.statusCode = response.status >= 400 ? response.status : 502;
+      err.code = "RAZORPAYX_PAYOUT_FAILED";
+      throw err;
+    }
+
+    return {
+      payoutId: data.id,
+      status: data.status || "processing",
+      provider: "razorpay",
+    };
+  }
+
+  if (!isSandboxAllowed()) {
+    const err = new Error(
+      "RazorpayX is not configured. Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, and RAZORPAYX_ACCOUNT_NUMBER."
+    );
+    err.statusCode = 503;
+    err.code = "PAYOUT_GATEWAY_DISABLED";
+    throw err;
+  }
+
+  return {
+    payoutId: `pout_sbx_disb_${crypto.randomBytes(6).toString("hex")}`,
+    status: "processed",
+    provider: "razorpay_sandbox",
   };
 }

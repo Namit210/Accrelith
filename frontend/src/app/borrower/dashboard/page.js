@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PortalShell from "@/components/layout/PortalShell";
+import BorrowerPayoutDetailsCard from "@/components/borrower/BorrowerPayoutDetailsCard";
 import {
   EmptyState,
   KpiStrip,
@@ -893,11 +894,12 @@ export default function BorrowerDashboard() {
               )}
 
               {activeTab === "transactions" && (
-                <section role="tabpanel" aria-labelledby="portal-tab-transactions">
+                <section role="tabpanel" aria-labelledby="portal-tab-transactions" className="space-y-5">
+                  <BorrowerPayoutDetailsCard />
                   <TransactionLedgerTable
                     transactions={transactions}
                     emptyTitle="No repayment transactions yet"
-                    emptyDescription="Installment payments made through Razorpay will appear here with downloadable receipts."
+                    emptyDescription="Installment payments and loan disbursements processed through Razorpay will appear here with downloadable receipts."
                   />
                 </section>
               )}

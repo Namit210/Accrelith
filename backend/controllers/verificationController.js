@@ -1,6 +1,7 @@
 import Deal from "../models/Deal.js";
 import DealDocument from "../models/DealDocument.js";
 import DealVerification from "../models/DealVerification.js";
+import TokenSeries from "../models/TokenSeries.js";
 import AuditEvent from "../models/AuditEvent.js";
 import { formatZodErrors, isValidObjectId } from "../utils/validation.js";
 import {
@@ -680,12 +681,27 @@ export const updateVerificationDecision = async (req, res, next) => {
     verification.markModified("decision");
     await verification.save();
 
-    // Sync verification status on Deal (and optionally publish/decline marketplace status)
+    // Sync verification status on Deal (and only publish to marketplace if an active Token Series exists)
     const dealUpdate = { verificationStatus: status };
-    if (status === "approved" && publishDeal && deal.status !== "funded" && deal.status !== "closed") {
-      dealUpdate.status = "open";
+    let publishBlockedByTokenSeries = false;
+    if (status === "approved" && deal.status !== "funded" && deal.status !== "closed") {
       dealUpdate.approvedAt = now;
       dealUpdate.approvedBy = actor.id;
+      if (publishDeal) {
+        const activeSeries = await TokenSeries.findOne({
+          deal: deal._id,
+          dealVersion: Number(deal.version || 1),
+          status: "active",
+        }).lean();
+        if (activeSeries) {
+          dealUpdate.status = "open";
+        } else {
+          dealUpdate.status = "draft";
+          publishBlockedByTokenSeries = true;
+        }
+      } else if (deal.status === "pending_review") {
+        dealUpdate.status = "draft";
+      }
     } else if (status === "rejected" && deal.status !== "funded" && deal.status !== "closed") {
       dealUpdate.status = "declined";
     }
@@ -735,7 +751,10 @@ export const updateVerificationDecision = async (req, res, next) => {
 
     return res.status(200).json({
       success: true,
-      message: `${deal.dealCode} marked as ${statusLabel}`,
+      message: publishBlockedByTokenSeries
+        ? `${deal.dealCode} approved as Draft — create & confirm an active Token Series before publishing to the Marketplace.`
+        : `${deal.dealCode} marked as ${statusLabel}`,
+      publishBlockedByTokenSeries,
       deal: updatedDeal,
       verification: verification.toObject(),
       progress,

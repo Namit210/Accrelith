@@ -224,7 +224,40 @@ describe("End-to-End Prototype Workflow: Borrower -> Admin -> Investor", () => {
     });
     assert.equal(nonAdminStatus.status, 403);
 
-    // Admin approves & publishes deal
+    // Admin cannot publish deal without an active Token Series
+    const blockedPublish = await request(`/admin/deals/${postedDealId}/status`, {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { status: "open" },
+    });
+    assert.equal(blockedPublish.status, 409);
+    assert.equal(blockedPublish.body.code, "TOKEN_SERIES_REQUIRED");
+
+    // Move to draft, create & confirm an active Token Series, then publish to open
+    const draftRes = await request(`/admin/deals/${postedDealId}/status`, {
+      method: "PATCH",
+      cookie: adminCookie,
+      body: { status: "draft" },
+    });
+    assert.equal(draftRes.status, 200);
+
+    const seriesRes = await request(`/admin/deals/${postedDealId}/token-series`, {
+      method: "POST",
+      cookie: adminCookie,
+      body: {
+        totalIllustrativePrincipal: 10000,
+        unitCount: 100,
+        unitDenomination: 100,
+      },
+    });
+    assert.equal(seriesRes.status, 201);
+    const confirmRes = await request(
+      `/admin/token-series/${seriesRes.body.tokenSeries._id}/confirm`,
+      { method: "POST", cookie: adminCookie, body: {} }
+    );
+    assert.equal(confirmRes.status, 200);
+
+    // Now Admin approves & publishes deal
     const approveRes = await request(`/admin/deals/${postedDealId}/status`, {
       method: "PATCH",
       cookie: adminCookie,

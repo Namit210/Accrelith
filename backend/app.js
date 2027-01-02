@@ -9,6 +9,7 @@ import documentRoutes from "./routes/documentRoutes.js";
 import portalRoutes from "./routes/portalRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import cmsRoutes from "./routes/cmsRoutes.js";
+import blockchainRoutes from "./routes/blockchainRoutes.js";
 import {
   attachCorrelationId,
   notFoundHandler,
@@ -118,6 +119,7 @@ app.use("/api/documents", documentRoutes);
 app.use("/api", portalRoutes);
 app.use("/api", paymentRoutes);
 app.use("/api", cmsRoutes);
+app.use("/api", blockchainRoutes);
 
 // 404 & central error handler
 app.use(notFoundHandler);

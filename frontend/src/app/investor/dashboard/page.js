@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import PortalShell from "@/components/layout/PortalShell";
+import WalletConnectCard from "@/components/blockchain/WalletConnectCard";
 import {
   EmptyState,
   KpiStrip,
@@ -906,11 +907,13 @@ export default function InvestorDashboard() {
                   aria-labelledby="portal-tab-tokens"
                   className="space-y-4"
                 >
+                  <WalletConnectCard />
+
                   {tokenHoldings.length === 0 ? (
                     <EmptyState
                       icon={Layers}
                       title="No active token series holdings"
-                      description="Confirmed demo token series attached to your invested deals will appear here."
+                      description="Confirmed demo or on-chain ERC-3643 token series attached to your invested deals will appear here."
                     />
                   ) : (
                     <div className="grid gap-4 md:grid-cols-2">
@@ -952,6 +955,26 @@ export default function InvestorDashboard() {
                               </dd>
                             </div>
                           </dl>
+                          {h.tokenSeries.contractAddress && (
+                            <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-3 text-xs">
+                              <p className="font-semibold text-[var(--accent-positive-text)]">
+                                On-Chain ERC-3643 · {h.tokenSeries.chainNetwork || "EVM"}
+                              </p>
+                              <p className="mt-0.5 break-all font-mono text-[var(--ink-secondary)]">
+                                {h.tokenSeries.contractAddress}
+                              </p>
+                              {h.tokenSeries.explorerBaseUrl && (
+                                <a
+                                  href={`${h.tokenSeries.explorerBaseUrl}/address/${h.tokenSeries.contractAddress}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="mt-1 inline-block font-semibold text-[#5e3bee] hover:underline"
+                                >
+                                  View on Block Explorer →
+                                </a>
+                              )}
+                            </div>
+                          )}
                         </article>
                       ))}
                     </div>

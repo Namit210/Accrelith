@@ -67,7 +67,11 @@ function DealDetailsContent() {
       .then(([data, cfg]) => {
         if (!active) return;
         setDeal(data.deal);
-        setInvestAmount(String(data.deal?.minimumInvestment || 100));
+        const unitDenom = Number(data.deal?.tokenSeries?.unitDenomination || 0);
+        const minInv = Number(data.deal?.minimumInvestment || 100);
+        const defaultAmt =
+          unitDenom > 0 ? Math.ceil(minInv / unitDenom) * unitDenom : minInv;
+        setInvestAmount(String(defaultAmt));
         if (cfg) {
           setPaymentConfig(cfg);
           setCheckoutCurrency(cfg.currency || "INR");
@@ -408,19 +412,47 @@ function DealDetailsContent() {
               <p className="mt-3 text-sm text-[#5c5f66]">
                 Signed in as <strong>{user.role}</strong>. Switch to an <strong>Investor</strong> account to invest.
               </p>
-            ) : (
+            ) : (() => {
+              const activeSeries =
+                deal.tokenSeries?.status === "active" ? deal.tokenSeries : null;
+              const unitDenom = activeSeries ? Number(activeSeries.unitDenomination) : 0;
+              const parsedAmount = Number(investAmount);
+              const rawUnits = unitDenom > 0 && parsedAmount > 0 ? parsedAmount / unitDenom : 0;
+              const isWholeTokenSelection =
+                !activeSeries ||
+                (parsedAmount > 0 && Math.abs(rawUnits - Math.round(rawUnits)) < 1e-6);
+              const roundedUnits = Math.max(1, Math.round(rawUnits || 1));
+              const roundedAmount =
+                unitDenom > 0
+                  ? Math.min(
+                      remainingCapacity,
+                      Math.max(
+                        Math.ceil(deal.minimumInvestment / unitDenom) * unitDenom,
+                        roundedUnits * unitDenom
+                      )
+                    )
+                  : parsedAmount;
+              const maxWholeAmount =
+                unitDenom > 0 ? Math.floor(remainingCapacity / unitDenom) * unitDenom : remainingCapacity;
+              const presetValues = [
+                unitDenom > 0 ? Math.ceil(deal.minimumInvestment / unitDenom) * unitDenom : deal.minimumInvestment,
+                unitDenom > 0 ? Math.floor(Math.min(5000, maxWholeAmount) / unitDenom) * unitDenom : Math.min(5000, remainingCapacity),
+                unitDenom > 0 ? Math.floor(Math.min(25000, maxWholeAmount) / unitDenom) * unitDenom : Math.min(25000, remainingCapacity),
+              ].filter((v, idx, arr) => v >= deal.minimumInvestment && v <= remainingCapacity && arr.indexOf(v) === idx);
+
+              return (
               <form onSubmit={handleSimulateInvest} className="mt-5 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div>
                     <label htmlFor="invest-amount" className="mb-1.5 block text-xs font-medium text-[#5c5f66]">
-                      Allocation Amount (USD)
+                      Allocation Amount (USD{unitDenom > 0 ? ` · multiples of $${unitDenom.toLocaleString()}` : ""})
                     </label>
                     <input
                       id="invest-amount"
                       type="number"
                       min={deal.minimumInvestment}
                       max={remainingCapacity}
-                      step="1"
+                      step={unitDenom > 0 ? unitDenom : 1}
                       required
                       value={investAmount}
                       onChange={(e) => setInvestAmount(e.target.value)}
@@ -459,30 +491,45 @@ function DealDetailsContent() {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5c5f66]">
                   <div className="flex flex-wrap gap-1.5">
-                    {[
-                      deal.minimumInvestment,
-                      Math.min(5000, remainingCapacity),
-                      Math.min(25000, remainingCapacity),
-                    ]
-                      .filter((v, idx, arr) => v >= deal.minimumInvestment && arr.indexOf(v) === idx)
-                      .map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => setInvestAmount(String(preset))}
-                          className="btn-m3-outlined px-3 py-1 text-xs"
-                        >
-                          {formatCurrency(preset)}
-                        </button>
-                      ))}
+                    {presetValues.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setInvestAmount(String(preset))}
+                        className="btn-m3-outlined px-3 py-1 text-xs"
+                      >
+                        {formatCurrency(preset)}
+                        {unitDenom > 0 ? ` (${Math.round(preset / unitDenom)} tok)` : ""}
+                      </button>
+                    ))}
                   </div>
-                  {deal.tokenSeries?.status === "active" && Number(investAmount) > 0 && (
-                    <span className="font-medium text-[#4b29d6]">
-                      Est. {formatUnits(Number(investAmount) / Number(deal.tokenSeries.unitDenomination))}{" "}
-                      {deal.tokenSeries.symbol}
+                  {activeSeries && parsedAmount > 0 && isWholeTokenSelection && (
+                    <span className="font-semibold text-[#4b29d6]">
+                      = {Math.round(rawUnits)} {activeSeries.symbol} token{Math.round(rawUnits) === 1 ? "" : "s"} @ ${unitDenom.toLocaleString()}/token
                     </span>
                   )}
                 </div>
+
+                {activeSeries && parsedAmount > 0 && !isWholeTokenSelection && (
+                  <div
+                    role="alert"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#f6aea9] bg-[#fce8e6] px-4 py-3 text-xs text-[#c5221f]"
+                  >
+                    <span>
+                      <strong>Whole tokens only:</strong> At ${unitDenom.toLocaleString()} per{" "}
+                      {activeSeries.symbol}, {formatCurrency(parsedAmount)} equals{" "}
+                      {formatUnits(rawUnits)} fractional tokens. Choose an exact multiple of $
+                      {unitDenom.toLocaleString()}.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setInvestAmount(String(roundedAmount))}
+                      className="rounded-full bg-[#c5221f] px-3 py-1 font-semibold text-white hover:bg-[#a51c19]"
+                    >
+                      Set to {formatCurrency(roundedAmount)} ({Math.round(roundedAmount / unitDenom)} tok)
+                    </button>
+                  </div>
+                )}
 
                 {lastReceiptTx && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#d8ccff] bg-[#f2ecff] px-3.5 py-2.5 text-xs text-[#4b29d6]">
@@ -505,12 +552,24 @@ function DealDetailsContent() {
                   </div>
                 )}
 
+                {!activeSeries && (
+                  <div
+                    role="status"
+                    className="rounded-xl border border-[#fde293] bg-[#fef7e0] px-4 py-3 text-sm text-[#8a4b00]"
+                  >
+                    <strong>Token Series Required:</strong>{" "}
+                    {deal.tokenSeries?.status === "paused"
+                      ? "This deal's Token Series is currently paused. Investing is temporarily unavailable."
+                      : "This deal does not have an active Token Series yet. Investing will open once an administrator confirms the Token Series."}
+                  </div>
+                )}
+
                 <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:gap-3">
                   <button
                     type="button"
-                    disabled={startingRazorpay || investing}
+                    disabled={startingRazorpay || investing || !activeSeries || !isWholeTokenSelection}
                     onClick={handleRazorpayInvest}
-                    className="btn-m3-razorpay w-full px-6 py-2.5 text-sm font-semibold sm:w-auto"
+                    className="btn-m3-razorpay w-full px-6 py-2.5 text-sm font-semibold sm:w-auto disabled:opacity-50"
                   >
                     <CreditCard className="h-4 w-4" aria-hidden="true" />
                     {startingRazorpay
@@ -520,15 +579,16 @@ function DealDetailsContent() {
 
                   <button
                     type="submit"
-                    disabled={investing || startingRazorpay}
-                    className="btn-m3-tonal w-full px-5 py-2.5 text-sm sm:w-auto"
+                    disabled={investing || startingRazorpay || !activeSeries || !isWholeTokenSelection}
+                    className="btn-m3-tonal w-full px-5 py-2.5 text-sm sm:w-auto disabled:opacity-50"
                   >
                     <Sparkles className="h-4 w-4" aria-hidden="true" />
                     {investing ? "Recording..." : "Simulate (No Checkout)"}
                   </button>
                 </div>
               </form>
-            )}
+              );
+            })()}
           </section>
 
           {deal.tokenSeries && (
@@ -542,8 +602,29 @@ function DealDetailsContent() {
                     Demo Token Series — {deal.tokenSeries.seriesName}
                   </h2>
                 </div>
-                <StatusPill tone="bronze">Simulation Only</StatusPill>
+                <StatusPill tone={deal.tokenSeries.contractAddress ? "green" : "bronze"}>
+                  {deal.tokenSeries.contractAddress
+                    ? `On-Chain ERC-3643 · ${deal.tokenSeries.chainNetwork || "EVM"}`
+                    : "Simulation Only"}
+                </StatusPill>
               </div>
+              {deal.tokenSeries.contractAddress && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ececf1] bg-white px-3.5 py-2.5 text-xs">
+                  <span className="break-all font-mono text-[#4b29d6]">
+                    Contract: {deal.tokenSeries.contractAddress}
+                  </span>
+                  {deal.tokenSeries.explorerBaseUrl && (
+                    <a
+                      href={`${deal.tokenSeries.explorerBaseUrl}/address/${deal.tokenSeries.contractAddress}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-[#5e3bee] hover:underline"
+                    >
+                      Block Explorer →
+                    </a>
+                  )}
+                </div>
+              )}
               <dl className="mt-4 grid gap-3 sm:grid-cols-3 text-xs">
                 <div className="rounded-xl bg-white p-3 border border-[#ececf1]">
                   <dt className="text-[#757882]">Illustrative Principal</dt>
